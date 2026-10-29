@@ -2,7 +2,7 @@
 
 > COMS 6998 — Networks for AI · Final Project · <Semester>
 
-**Team:** <Group name>
+**Team:** SplitNet
 
 | Name | UNI | GitHub |
 | ---- | --- | ------ |
@@ -12,7 +12,7 @@
 
 **One-line summary:** <What did you build / study, and what did you find?>
 
-**Dashboard:** `https://networks-for-ai-coms6998-hw.github.io/project-<group-name>/` (see [Dashboard](#dashboard))
+**Dashboard:** `https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/` (see [Dashboard](#dashboard))
 
 ---
 
