@@ -33,3 +33,9 @@ data/
 *.h5
 *.pt
 *.ckpt
+# SplitNet local files
+.pytest_cache/
+checkpoints/
+results/tmp/
+*.pth
+*.egg-info/

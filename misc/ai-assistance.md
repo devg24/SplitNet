@@ -1,0 +1,5 @@
+# AI assistance disclosure (team review required)
+
+Codex was used to review the project proposal and prior feedback chat, organize the Week 1 plan, extend the baseline evaluation code and tests, retrieve public pretrained weights and CIFAR-10, run local evaluations, and draft methodology and related-work text. Measured values are saved in `results/`; synthetic test results are distinct from pretrained test-set evaluations.
+
+Team members should review code, citations, assumptions, and paper wording before submission and adapt this disclosure to the course's actual AI-use policy. Teammate review and reproduction are not claimed by this automated run.

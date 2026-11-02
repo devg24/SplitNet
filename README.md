@@ -1,16 +1,16 @@
-# <Project Title>
+# SplitNet: Privacy-Preserving Edge–Cloud Split Inference
 
-> COMS 6998 — Networks for AI · Final Project · <Semester>
+> COMS 6998 — Networks for AI · Final Project · Fall 2026
 
 **Team:** SplitNet
 
 | Name | UNI | GitHub |
 | ---- | --- | ------ |
-|      |     |        |
-|      |     |        |
-|      |     |        |
+| Soaiba Nuzhat | sn3093 | TBD |
+| Anoushka | ak5446 | TBD |
+| Dev | dg3513 | TBD |
 
-**One-line summary:** <What did you build / study, and what did you find?>
+**One-line summary:** Evaluate how activation split depth, FP16 transmission, and Gaussian noise affect CIFAR-10 reconstruction leakage, classification accuracy, and transmission/latency costs. Findings pending.
 
 **Dashboard:** `https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/` (see [Dashboard](#dashboard))
 
@@ -32,11 +32,52 @@ This structure is a suggestion, not a straitjacket. Keep the top-level folders s
 
 ## Reproducing your work
 
-Fill this in. A reader should be able to go from a fresh clone to your main results.
+**Teammates starting here:** follow the [setup and weights-download guide](misc/teammate-setup.md)
+for cloning, downloading/extracting the exact checkpoint, verifying its checksum,
+and reproducing the baseline. Model weights are not included in Git.
 
-1. **Setup:** <Python version, `pip install -r requirements.txt`, etc.>
-2. **Data:** <where it comes from, how to download it, or where it lives in the repo. Don't commit large files.>
-3. **Run:** <the commands that produce your main results/figures>
+The Week 1 baseline code lives in `src/splitnet/`. The upstream model is the
+**28.15M-parameter CIFAR-10 VGG11-BN** from
+[huyvnphan/PyTorch_CIFAR10](https://github.com/huyvnphan/PyTorch_CIFAR10).
+Do not substitute an ImageNet checkpoint or the larger-model fork.
+
+**1. Setup** (Python 3.10+):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate             # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+python -m pytest -q                 # Does not require data, GPU, or checkpoint
+```
+
+On the course GPU machine, retain a working CUDA-enabled PyTorch installation;
+avoid overwriting it just to install the project.
+
+**2. Data/checkpoint:** The evaluation script automatically downloads the CIFAR-10
+test set to the git-ignored `data/` directory. Obtain the upstream `vgg11_bn.pt`
+checkpoint from the source repository's linked [weights archive](https://drive.google.com/file/d/17fmN8eQdLpq2jIMQ_X0IXDPXfI9oVWgq/view),
+extract it, and place the **single** file at `checkpoints/vgg11_bn.pt` (git-ignored).
+The original repository reports 92.39% validation accuracy. Our full
+10,000-image baseline measured **92.39%**; see
+[Week 1 results](results/week1_summary.md) for split/FP16 measurements and provenance.
+
+**3. Run:**
+
+```bash
+python -m splitnet.week1 --max-samples 256 --output results/tmp/smoke.json
+python -m splitnet.week1                     # full 10,000-image test set
+```
+
+The script writes `results/week1_baseline.json` containing accuracy, checkpoint
+SHA256, tensor dimensions, payload bytes, and split/FP16 logit differences.
+Every evaluated batch is checked at each split; per-split FP32/FP16 accuracy
+and prediction disagreements are recorded across the full requested dataset.
+Actual HTTP serialization and link latency are Week 2 tasks.
+
+**4. Notes:** Assumptions are recorded in `misc/decisions.md` and the paper
+structure is in `report/outline.md`. Tests are in `tests/`.
+The Week 1 checklist is in [misc/week1-plan.md](misc/week1-plan.md), and initial
+paper text is in [report/week1-draft.md](report/week1-draft.md).
 
 ## Final report (LaTeX + Overleaf)
 

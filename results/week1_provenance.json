@@ -1,0 +1,12 @@
+{
+  "weights_repository": "https://github.com/huyvnphan/PyTorch_CIFAR10",
+  "weights_archive_url": "https://drive.usercontent.google.com/download?id=17fmN8eQdLpq2jIMQ_X0IXDPXfI9oVWgq&export=download&confirm=t",
+  "archive_member": "state_dicts/vgg11_bn.pt",
+  "checkpoint_sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+  "dataset_canonical_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
+  "dataset_download_url": "https://huggingface.co/datasets/MIT-OL-AI-D/cifar-10-python/resolve/main/cifar-10-python.tar.gz",
+  "dataset_archive_md5": "c58f30108f718f92721af3b95e74349a",
+  "dataset_archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+  "dataset_archive_bytes": 170498071,
+  "note": "Primary weights link returned 404; used author-linked Google Drive backup. Dataset mirror bytes verified against TorchVision canonical MD5; individual dataset files verified by TorchVision."
+}
