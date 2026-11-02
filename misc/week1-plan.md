@@ -86,6 +86,8 @@ baseline whenever reporting the proposal's 50% byte-reduction target.
 
 ## Remaining five-week milestones
 
+Use the [five-week group checklist](five-week-checklist.md) to track later weeks, owners, and completion criteria.
+
 Week 2: working HTTP edge/cloud path, serialized byte accounting, timing, and
 network profiles. Week 3: one verified reconstruction attack, noise pilot, then
 additional splits as compute permits. Week 4: finish selected experiments and

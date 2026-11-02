@@ -14,6 +14,16 @@
 
 **Dashboard:** `https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/` (see [Dashboard](#dashboard))
 
+**Group progress:** [Five-week checklist, suggested owners, and weekly deliverables](misc/five-week-checklist.md)
+
+| Week | Main milestone |
+| --- | --- |
+| 1 | Verified baseline and agreed experimental setup (technical baseline complete; team review open) |
+| 2 | HTTP edge/cloud system, byte accounting, and latency baselines |
+| 3 | Reconstruction attacker and calibrated noise pilot |
+| 4 | Complete experiments, figures, and Results draft; freeze results |
+| 5 | Final paper, dashboard, slides, and reproduction review |
+
 ---
 
 ## Repository layout
