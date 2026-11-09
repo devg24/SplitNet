@@ -60,7 +60,7 @@ python -m splitnet.week1 --output results/tmp/my_baseline.json
 
 The first run automatically downloads CIFAR-10 into `data/`. CPU is sufficient for Week 1. `results/tmp/` is ignored by Git so your verification runs do not replace the team's recorded baseline.
 
-Our recorded full-test accuracy is **92.39% (9,239/10,000)**, with zero prediction changes after FP16 transmission at Pools 1/3/5. The smoke subset accuracy was 92.58%; use all 10,000 images when comparing the full baseline. Small numerical logit differences across hardware/software may occur; substantial accuracy differences need investigation.
+Our recorded full-test accuracy is **92.39% (9,239/10,000)**. Clean split inference matched the full model at all five pools. FP16 changed one prediction at Pool 2 and left predictions identical at the other four pools. The smoke subset accuracy was 92.58%. Use all 10,000 images when comparing the full baseline. Small logit differences across hardware and software are possible. See the [full-test results](../results/week1_summary.md) for per-pool accuracy and byte counts.
 
 ## If CIFAR-10 downloads very slowly
 

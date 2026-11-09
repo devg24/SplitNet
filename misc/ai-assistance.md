@@ -4,4 +4,6 @@ Codex was used to review the project proposal and prior feedback chat, organize 
 
 For Week 2, Codex implemented the HTTP inference pipeline and benchmark, ran the correctness and latency checks on the project laptop, and drafted the system architecture and measurement protocol. The benchmark logs distinguish real loopback HTTP measurements from added link emulation.
 
+When the team expanded to all five max-pooling splits, Codex added Pools 2 and 4 to the evaluation and HTTP transport, reran the Week 1 and Week 2 benchmarks, and updated the results and experiment plan.
+
 Team members should review code, citations, assumptions, and paper wording before submission and adapt this disclosure to the course's actual AI-use policy. Teammate review and reproduction are not claimed by this automated run.

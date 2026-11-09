@@ -8,14 +8,20 @@ def test_architecture_and_pool_indices():
     model = CifarVGG11BN().eval()
     assert sum(p.numel() for p in model.parameters()) == 28_149_514
     assert [i for i, layer in enumerate(model.features) if isinstance(layer, nn.MaxPool2d)] == [3, 7, 14, 21, 28]
-    assert [POOL_INDICES[pool] for pool in EXPERIMENT_SPLITS] == [3, 14, 28]
+    assert [POOL_INDICES[pool] for pool in EXPERIMENT_SPLITS] == [3, 7, 14, 21, 28]
 
 
 def test_clean_split_matches_unsplit():
     torch.manual_seed(0)
     model = CifarVGG11BN().eval()
     x = torch.randn(1, 3, 32, 32)
-    expected_shapes = {"pool1": (64, 16, 16), "pool3": (256, 4, 4), "pool5": (512, 1, 1)}
+    expected_shapes = {
+        "pool1": (64, 16, 16),
+        "pool2": (128, 8, 8),
+        "pool3": (256, 4, 4),
+        "pool4": (512, 2, 2),
+        "pool5": (512, 1, 1),
+    }
     with torch.inference_mode():
         ref = model(x)
         assert ref.shape == (1, 10)

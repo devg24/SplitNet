@@ -6,7 +6,7 @@ Does the choice of split depth, transport precision, and moderate activation noi
 ## Architecture and data
 - CIFAR-10, 32x32 RGB, normalized using mean `[0.4914, 0.4822, 0.4465]` and std `[0.2471, 0.2435, 0.2616]`.
 - CIFAR-10 VGG11-BN checkpoint from [huyvnphan/PyTorch_CIFAR10](https://github.com/huyvnphan/PyTorch_CIFAR10).
-- Selected split locations after Pool 1, Pool 3, and Pool 5 (0-based feature indices 3, 14, 28).
+- Evaluate splits after all five max-pooling layers (zero-based feature indices 3, 7, 14, 21, 28). The original baseline sampled Pools 1, 3, and 5. We added Pools 2 and 4 to compare every pooling boundary.
 - Reference baseline = full model evaluated in FP32; compare unmodified split to the same original model.
 
 ## Threat model

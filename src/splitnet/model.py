@@ -13,7 +13,7 @@ from torch import nn
 
 # VGG11-BN feature indices (0-based); each points to a MaxPool2d layer.
 POOL_INDICES = {"pool1": 3, "pool2": 7, "pool3": 14, "pool4": 21, "pool5": 28}
-EXPERIMENT_SPLITS = ("pool1", "pool3", "pool5")
+EXPERIMENT_SPLITS = tuple(POOL_INDICES)
 
 
 class CifarVGG11BN(nn.Module):

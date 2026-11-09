@@ -2,7 +2,7 @@
 
 Use this as the group's progress tracker. Check an item only after its result or document is saved in the repository and reviewed. Add a link to the relevant result, commit, or pull request when completing a task. Weeks are relative to the team's actual start; confirm the course submission date together.
 
-This plan follows the proposal and Project Feedback Analysis: CIFAR-10, VGG11-BN, Pools 1/3/5, FP32/FP16 transmission, calibrated Gaussian noise, and a reconstruction attacker representing the cloud provider. The working budget is **40 combined team-hours**, with experiments finished by the end of Week 4 and Week 5 reserved for final delivery.
+The experiment uses CIFAR-10, VGG11-BN, all five max-pooling layers, FP32/FP16 transmission, calibrated Gaussian noise, and a reconstruction attacker representing the cloud provider. The working budget is **40 combined team-hours**, with experiments finished by the end of Week 4 and Week 5 reserved for final delivery.
 
 ## Suggested responsibilities
 
@@ -22,7 +22,7 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 - [x] Add model/split code, dependencies, tests, and reproduction instructions. [Code](../src/splitnet/) · [Setup guide](teammate-setup.md)
 - [x] Load the original pretrained checkpoint and record its SHA256 and download source. [Provenance](../results/week1_provenance.json)
 - [x] Evaluate all 10,000 CIFAR-10 test images: **92.39% accuracy**. [Baseline](../results/week1_baseline.json)
-- [x] Verify Pool 1/3/5 clean logits match unsplit inference across every evaluated batch. [Results](../results/week1_summary.md)
+- [x] Verify clean logits at all five max-pooling splits against unsplit inference across every evaluated batch. [Results](../results/week1_summary.md)
 - [x] Measure activation shapes, FP32/FP16 bytes, and FP16 accuracy/prediction changes. [Results table](../results/week1_summary.md)
 - [x] Draft Introduction, Related Work, Threat Model, and Experimental Setup text. [Initial draft](../report/week1-draft.md)
 - [ ] **Everyone:** install the project and run the tests; have a second teammate reproduce the full baseline and record their environment/results.
@@ -37,7 +37,7 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 
 - [x] Implement the FastAPI cloud endpoint and edge client using the verified split model. [Server](../src/splitnet/server.py) · [Client](../src/splitnet/client.py)
 - [x] Transmit FP32/FP16 activations with explicit shape and dtype metadata. Restore received FP16 activations to FP32 for cloud computation. [Wire format](../src/splitnet/transport.py)
-- [x] Verify HTTP predictions against local references at all three splits and both precisions on 257 test images, including a final partial batch. [Results](../results/week2_summary.md)
+- [x] Verify HTTP predictions against local references at all five splits and both precisions on 257 test images, including a final partial batch. [Results](../results/week2_summary.md)
 - [x] Log tensor bytes, serialized request body bytes, and response body bytes separately. [Body size table](../results/week2_summary.md#correctness-and-http-body-sizes)
 - [x] Instrument edge compute, serialization and deserialization, cloud compute, and end-to-end latency. Synchronize timed CUDA stages when selected. [Benchmark JSON](../results/week2_baseline.json)
 - [x] Compare full local inference, raw image upload, and clean split inference on the same evaluation images. [Results](../results/week2_summary.md)
@@ -53,13 +53,13 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 **Goal:** verify one credible reconstruction attack before expanding experiments.
 
 - [ ] **Dev + Soaiba:** save deterministic TRAIN partitions for attack training, activation calibration, and validation. Reserve TEST for final reporting.
-- [ ] **Dev:** implement a lightweight reconstruction decoder; accommodate the different Pool 1/3/5 activation shapes, including Pool 5's 512 × 1 × 1 tensor.
+- [ ] **Dev:** implement a lightweight reconstruction decoder that handles the activation shape at each of the five pooling layers, including Pool 5's 512 × 1 × 1 tensor.
 - [ ] **Dev:** first train and validate one clean-activation decoder at one split; inspect held-out reconstructions and training/validation behavior.
 - [ ] **Dev + Soaiba:** implement SSIM and PSNR on a documented image range and normalization; save original/reconstructed image comparisons.
 - [ ] **Dev:** add Gaussian noise using a fixed per-split scale calibrated on TRAIN, followed by the selected transmission precision; record the exact formula and seed.
 - [ ] **Soaiba:** run a validation accuracy pilot; start with candidate relative noise levels 0, .05, .1, .2 and choose four levels based on utility, including zero.
 - [ ] **Dev:** train a noise-aware attacker with the noise/precision settings available to the cloud; document decoder architecture, training data, epochs, seeds, and compute budget.
-- [ ] **Dev:** extend the validated attack to additional splits as compute permits; record any reduced scope explicitly.
+- [ ] **Dev:** extend the validated attack to all five splits. Record any cases that remain unmeasured.
 - [ ] **Dev + Soaiba:** draft Privacy Methodology and evaluation setup, with preliminary reconstruction figures.
 
 **Complete when:** at least one working reconstruction attacker has held-out clean/noisy results and selected noise settings are documented. If attack training is unreliable, narrow the split/configuration scope now; report the limitation rather than treating attacker failure as proof of privacy.
@@ -68,8 +68,8 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 
 **Goal:** collect the evidence needed for the paper and finish figures.
 
-- [ ] **Soaiba + Dev:** freeze configuration choices before final TEST reporting; run accuracy for 3 splits × 2 precisions × 4 noise levels (**24 configurations**), or document an agreed scope reduction.
-- [ ] **Dev:** evaluate reconstruction on selected configurations with clean and noise-aware attacks; save SSIM, PSNR, examples, and all attacker training settings.
+- [ ] **Soaiba + Dev:** freeze configuration choices before final TEST reporting. Measure accuracy for 5 splits × 2 precisions × 4 noise levels (**40 configurations**).
+- [ ] **Dev:** evaluate reconstruction at all five splits using selected clean and noisy configurations. Save SSIM, PSNR, examples, and attacker training settings.
 - [ ] **Anoushka:** measure serialized bytes for each evaluated configuration; measure representative configurations across the three network profiles with repeated timings and p50/p95.
 - [ ] **Dev:** merge utility, privacy, bytes, and latency into a results table with configuration/run identifiers, sample counts, seeds, and environment metadata.
 - [ ] **Everyone:** repeat the most important configurations within the compute budget and document variability and missing measurements.

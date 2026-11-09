@@ -7,7 +7,7 @@
   "platform": "macOS-26.6.2-arm64-arm-64bit",
   "batch_size": 128,
   "cpu_threads": 8,
-  "evaluation_elapsed_seconds": 2.050783583894372,
+  "evaluation_elapsed_seconds": 2.985864999704063,
   "checkpoint_source": "https://github.com/huyvnphan/PyTorch_CIFAR10",
   "split_comparison_tolerance": {
     "rtol": 1e-06,
@@ -52,6 +52,26 @@
       "fp16_accuracy": 0.92578125,
       "fp16_accuracy_drop_percentage_points": 0.0
     },
+    "pool2": {
+      "feature_index_zero_based": 7,
+      "activation_shape_per_image": [
+        128,
+        8,
+        8
+      ],
+      "fp32_payload_bytes_per_image": 32768,
+      "fp16_payload_bytes_per_image": 16384,
+      "max_abs_logit_diff_fp32_split": 0.0,
+      "max_abs_logit_diff_fp16_transmission": 0.0013920068740844727,
+      "fp32_correct": 237,
+      "fp16_correct": 237,
+      "fp32_prediction_disagreements": 0,
+      "fp16_prediction_disagreements": 0,
+      "n_evaluated": 256,
+      "fp32_accuracy": 0.92578125,
+      "fp16_accuracy": 0.92578125,
+      "fp16_accuracy_drop_percentage_points": 0.0
+    },
     "pool3": {
       "feature_index_zero_based": 14,
       "activation_shape_per_image": [
@@ -63,6 +83,26 @@
       "fp16_payload_bytes_per_image": 8192,
       "max_abs_logit_diff_fp32_split": 0.0,
       "max_abs_logit_diff_fp16_transmission": 0.0011472702026367188,
+      "fp32_correct": 237,
+      "fp16_correct": 237,
+      "fp32_prediction_disagreements": 0,
+      "fp16_prediction_disagreements": 0,
+      "n_evaluated": 256,
+      "fp32_accuracy": 0.92578125,
+      "fp16_accuracy": 0.92578125,
+      "fp16_accuracy_drop_percentage_points": 0.0
+    },
+    "pool4": {
+      "feature_index_zero_based": 21,
+      "activation_shape_per_image": [
+        512,
+        2,
+        2
+      ],
+      "fp32_payload_bytes_per_image": 8192,
+      "fp16_payload_bytes_per_image": 4096,
+      "max_abs_logit_diff_fp32_split": 0.0,
+      "max_abs_logit_diff_fp16_transmission": 0.0006465911865234375,
       "fp32_correct": 237,
       "fp16_correct": 237,
       "fp32_prediction_disagreements": 0,

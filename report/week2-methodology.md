@@ -2,11 +2,11 @@
 
 ## System architecture
 
-The edge and cloud each load the same CIFAR-10 VGG11-BN checkpoint. The benchmark checks that their SHA256 hashes agree before sending images or activations. For split inference, the edge normalizes the input and runs through Pool 1, 3, or 5. The cloud runs the remaining layers and returns ten logits per image. FP16 applies to transmitted activations. The cloud converts them to FP32 before inference. The Week 2 experiment uses clean activations.
+The edge and cloud each load the same CIFAR-10 VGG11-BN checkpoint. The benchmark checks that their SHA256 hashes agree before sending images or activations. For split inference, the edge normalizes the input and runs through one of the five max-pooling layers. The cloud runs the remaining layers and returns ten logits per image. FP16 applies to transmitted activations. The cloud converts them to FP32 before inference. The Week 2 experiment uses clean activations.
 
 ```mermaid
 flowchart LR
-    A["CIFAR-10 RGB image"] --> B["Edge: normalize and run to Pool 1, 3, or 5"]
+    A["CIFAR-10 RGB image"] --> B["Edge normalizes and runs to the selected pool, 1 through 5"]
     B --> C["Encode FP32 or FP16 activation"]
     C -->|"HTTP POST /infer"| D["Cloud: validate shape and decode to FP32"]
     D --> E["Run remaining VGG11-BN layers"]

@@ -16,7 +16,9 @@ MAX_METADATA_BYTES = 512
 SAMPLE_SHAPES = {
     "raw": (3, 32, 32),
     "pool1": (64, 16, 16),
+    "pool2": (128, 8, 8),
     "pool3": (256, 4, 4),
+    "pool4": (512, 2, 2),
     "pool5": (512, 1, 1),
 }
 WIRE_DTYPES = {"uint8": np.dtype("u1"), "fp16": np.dtype("<f2"), "fp32": np.dtype("<f4")}

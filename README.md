@@ -99,7 +99,8 @@ python -m splitnet.server
 ```
 
 In a second terminal with the same environment active, run `python -m splitnet.week2`.
-It verifies the raw upload and all six split/precision cases, then records bytes
+It verifies raw upload and both transmission precisions at each of the five
+max-pooling layers, then records bytes
 and latency for unshaped HTTP and three emulated profiles. The default output
 goes to `results/tmp/`. See the [measurement protocol](report/week2-methodology.md)
 and [recorded results](results/week2_summary.md).

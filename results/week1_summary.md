@@ -1,22 +1,24 @@
 # Week 1 measured results
 
-Evaluated on November 2, 2026 using the real pretrained checkpoint and all 10,000 CIFAR-10 test images on CPU. No activation noise was added.
+The original run covered Pools 1, 3, and 5. On November 9, 2026, we reran the full evaluation at all five max-pooling layers on CPU using the same pretrained checkpoint. The run used all 10,000 CIFAR-10 test images and clean activations.
 
-Clean full-model accuracy: **92.39%** (9,239/10,000).
+Clean full-model accuracy was **92.39%** (9,239/10,000).
 
-| Split | FP32 accuracy | FP16 transmission accuracy | FP16 prediction changes vs. full model | FP32 bytes/image | FP16 bytes/image |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| pool1 | 92.39% | 92.39% | 0 | 65,536 | 32,768 |
-| pool3 | 92.39% | 92.39% | 0 | 16,384 | 8,192 |
-| pool5 | 92.39% | 92.39% | 0 | 2,048 | 1,024 |
+| Split | Activation shape | FP32 accuracy | FP16 transmission accuracy | FP16 prediction changes vs. full model | FP32 bytes/image | FP16 bytes/image |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Pool 1 | 64 × 16 × 16 | 92.39% | 92.39% | 0 | 65,536 | 32,768 |
+| Pool 2 | 128 × 8 × 8 | 92.39% | 92.40% | 1 | 32,768 | 16,384 |
+| Pool 3 | 256 × 4 × 4 | 92.39% | 92.39% | 0 | 16,384 | 8,192 |
+| Pool 4 | 512 × 2 × 2 | 92.39% | 92.39% | 0 | 8,192 | 4,096 |
+| Pool 5 | 512 × 1 × 1 | 92.39% | 92.39% | 0 | 2,048 | 1,024 |
 
-At all three splits, clean logits passed the all-image comparison with rtol=atol=1e-6. Maximum absolute clean logit difference was 0.0. FP32 prediction disagreements: 0 across the three comparisons. Maximum FP16 logit differences are recorded per split in the JSON.
+At all five splits, clean logits passed the comparison with rtol=atol=1e-6 across all batches. The maximum absolute clean logit difference was 0.0 and there were zero clean prediction disagreements. Maximum FP16 logit differences and prediction counts for each split are in the [baseline JSON](week1_baseline.json).
 
-FP16 means activation cast to float16 and restored to float32 before cloud computation. Bytes are tensor payload only, excluding serialization, HTTP headers, and network framing. Against a raw RGB image (3,072 bytes), Pool 5 FP16 is 66.67% smaller; Pools 1 and 3 are larger than raw RGB. FP16 halves bytes relative to FP32 at each split.
+FP16 casts the activation to float16 before transmission and restores float32 before cloud computation. Tensor payload sizes exclude serialization, HTTP headers, and network framing. Pool 5 FP16 uses 1,024 bytes per image, 66.67% less than the raw RGB baseline of 3,072 bytes. FP16 halves activation payload at each split.
 
-Checkpoint SHA256: `b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1`.
+Checkpoint SHA256 is `b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1`.
 
-Model parameters: 28,149,514. Python 3.11.4, PyTorch 2.15.0, TorchVision 0.29.2, batch size 128, seed 0. Full evaluation took 79.7 seconds locally; this is correctness/accuracy evaluation runtime, not end-to-end network latency.
+The model has 28,149,514 parameters. This CPU run used Python 3.11.4, PyTorch 2.15.0, TorchVision 0.29.2, batch size 128, and seed 0. Full evaluation took 115.9 seconds.
 
 ## Reproduce
 
