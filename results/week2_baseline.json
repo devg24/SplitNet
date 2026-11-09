@@ -1,0 +1,1324 @@
+{
+  "checkpoint_sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+  "edge": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.4",
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "device": "cpu",
+    "torch_threads": 4,
+    "device_name": "arm64"
+  },
+  "cloud": {
+    "checkpoint_sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+    "device": "cpu",
+    "device_name": "arm64",
+    "torch_threads": 4,
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "python": "3.11.4",
+    "torch": "2.15.0",
+    "fastapi": "0.162.2",
+    "uvicorn": "0.54.0"
+  },
+  "server_address": "127.0.0.1:8765",
+  "verification": {
+    "dataset": "CIFAR-10 test",
+    "test_index_range": [
+      0,
+      256
+    ],
+    "samples": 257,
+    "batch_size": 16,
+    "last_batch_size": 1,
+    "logit_rtol": 1e-05,
+    "logit_atol": 1e-05,
+    "cases": {
+      "raw_uint8": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "pool1_fp32": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "pool1_fp16": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "pool3_fp32": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "pool3_fp16": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "pool5_fp32": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "pool5_fp16": {
+        "correct": 238,
+        "reference_prediction_disagreements": 0,
+        "full_local_prediction_disagreements": 0,
+        "max_abs_logit_delta": 0.0,
+        "accuracy": 0.9260700389105059
+      },
+      "full_local": {
+        "correct": 238,
+        "accuracy": 0.9260700389105059
+      }
+    }
+  },
+  "benchmark": {
+    "batch_size": 1,
+    "requests_per_case": 100,
+    "warmup_per_case": 5,
+    "concurrency": 1,
+    "request_log": "week2_baseline.requests.csv",
+    "profiles": [
+      {
+        "name": "unshaped",
+        "mbps": null,
+        "rtt_ms": 0.0
+      },
+      {
+        "name": "lan_like",
+        "mbps": 100,
+        "rtt_ms": 1
+      },
+      {
+        "name": "bandwidth_limited",
+        "mbps": 5,
+        "rtt_ms": 20
+      },
+      {
+        "name": "high_latency",
+        "mbps": 100,
+        "rtt_ms": 80
+      }
+    ],
+    "emulation": "Application delay per direction = configured RTT/2 + HTTP body bits/link rate.",
+    "bytes_scope": "HTTP bodies only. Headers, transport framing, and retransmissions excluded.",
+    "cases": {
+      "unshaped": {
+        "raw_uint8": {
+          "requests": 100,
+          "request_tensor_bytes": 3072,
+          "request_body_bytes": 3126,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.00016577541828155518,
+            "p95": 0.00021066516637802113
+          },
+          "request_encode_ms": {
+            "p50": 0.02716667950153351,
+            "p95": 0.03345012664794922
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0366875,
+            "p95": 0.045350299999999996
+          },
+          "cloud_compute_ms": {
+            "p50": 6.628895999999999,
+            "p95": 7.19275765
+          },
+          "cloud_encode_ms": {
+            "p50": 0.015332499999999999,
+            "p95": 0.0186354
+          },
+          "response_decode_ms": {
+            "p50": 0.02454221248626709,
+            "p95": 0.0328106340020895
+          },
+          "http_ms": {
+            "p50": 7.494791876524687,
+            "p95": 8.069894276559353
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.55785359069705,
+            "p95": 8.133062673732638
+          }
+        },
+        "pool1_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 65536,
+          "request_body_bytes": 65592,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.4649166949093342,
+            "p95": 0.5464353132992982
+          },
+          "request_encode_ms": {
+            "p50": 0.03041652962565422,
+            "p95": 0.19966526888310906
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0587915,
+            "p95": 0.07356249999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 6.248479,
+            "p95": 6.66195245
+          },
+          "cloud_encode_ms": {
+            "p50": 0.015021,
+            "p95": 0.01952085
+          },
+          "response_decode_ms": {
+            "p50": 0.0241878442466259,
+            "p95": 0.03029401414096355
+          },
+          "http_ms": {
+            "p50": 7.304937113076448,
+            "p95": 7.738576782867312
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.874270435422659,
+            "p95": 8.321566274389625
+          }
+        },
+        "pool1_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 32768,
+          "request_body_bytes": 32824,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.46187546104192734,
+            "p95": 0.5230712704360485
+          },
+          "request_encode_ms": {
+            "p50": 0.034125056117773056,
+            "p95": 0.06609829142689669
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0754575,
+            "p95": 0.09307644999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 6.2309375,
+            "p95": 6.74339165
+          },
+          "cloud_encode_ms": {
+            "p50": 0.014625,
+            "p95": 0.019417
+          },
+          "response_decode_ms": {
+            "p50": 0.024270731955766678,
+            "p95": 0.03067580983042717
+          },
+          "http_ms": {
+            "p50": 7.200332824140787,
+            "p95": 7.709979172796011
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.716937456279993,
+            "p95": 8.285191794857383
+          }
+        },
+        "pool3_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 16384,
+          "request_body_bytes": 16439,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 1.5373127534985542,
+            "p95": 1.778659876435995
+          },
+          "request_encode_ms": {
+            "p50": 0.028687063604593277,
+            "p95": 0.037803687155246735
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0589585,
+            "p95": 0.06976519999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 5.219666500000001,
+            "p95": 5.50204445
+          },
+          "cloud_encode_ms": {
+            "p50": 0.014728999999999999,
+            "p95": 0.0188393
+          },
+          "response_decode_ms": {
+            "p50": 0.02366676926612854,
+            "p95": 0.0320222694426775
+          },
+          "http_ms": {
+            "p50": 6.135812494903803,
+            "p95": 6.496264226734638
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.7136666513979435,
+            "p95": 8.165199728682637
+          }
+        },
+        "pool3_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 8192,
+          "request_body_bytes": 8247,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 1.530749723315239,
+            "p95": 1.778399851173162
+          },
+          "request_encode_ms": {
+            "p50": 0.033395830541849136,
+            "p95": 0.04435018636286259
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0642295,
+            "p95": 0.07610299999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 5.212792,
+            "p95": 5.57669345
+          },
+          "cloud_encode_ms": {
+            "p50": 0.014292,
+            "p95": 0.018698149999999997
+          },
+          "response_decode_ms": {
+            "p50": 0.023624859750270844,
+            "p95": 0.031221145763993263
+          },
+          "http_ms": {
+            "p50": 6.108395755290985,
+            "p95": 6.4982750453054905
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.712187711149454,
+            "p95": 8.267081575468183
+          }
+        },
+        "pool5_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 2048,
+          "request_body_bytes": 2103,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 4.21829242259264,
+            "p95": 4.758244613185525
+          },
+          "request_encode_ms": {
+            "p50": 0.03437511622905731,
+            "p95": 0.04442720673978328
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0633755,
+            "p95": 0.07883605
+          },
+          "cloud_compute_ms": {
+            "p50": 2.569146,
+            "p95": 2.7556059
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0149375,
+            "p95": 0.01862805
+          },
+          "response_decode_ms": {
+            "p50": 0.023062340915203094,
+            "p95": 0.028960220515727993
+          },
+          "http_ms": {
+            "p50": 3.502811770886183,
+            "p95": 3.7477273494005203
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.847457658499479,
+            "p95": 8.342566760256886
+          }
+        },
+        "pool5_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 1024,
+          "request_body_bytes": 1079,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 4.2576659470796585,
+            "p95": 4.670781688764691
+          },
+          "request_encode_ms": {
+            "p50": 0.0380626879632473,
+            "p95": 0.05078921094536781
+          },
+          "cloud_decode_ms": {
+            "p50": 0.065938,
+            "p95": 0.07809855
+          },
+          "cloud_compute_ms": {
+            "p50": 2.5900410000000003,
+            "p95": 2.728058
+          },
+          "cloud_encode_ms": {
+            "p50": 0.014708,
+            "p95": 0.018425399999999998
+          },
+          "response_decode_ms": {
+            "p50": 0.023290980607271194,
+            "p95": 0.031012948602437966
+          },
+          "http_ms": {
+            "p50": 3.5364790819585323,
+            "p95": 3.695555543527007
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "end_to_end_ms": {
+            "p50": 7.8621674329042435,
+            "p95": 8.364798221737146
+          }
+        }
+      },
+      "local": {
+        "full_local": {
+          "requests": 100,
+          "request_tensor_bytes": 0,
+          "request_body_bytes": 0,
+          "response_body_bytes": 0,
+          "edge_compute_ms": {
+            "p50": 6.679208483546972,
+            "p95": 7.061002030968666
+          },
+          "end_to_end_ms": {
+            "p50": 6.679208483546972,
+            "p95": 7.061002030968666
+          }
+        }
+      },
+      "lan_like": {
+        "raw_uint8": {
+          "requests": 100,
+          "request_tensor_bytes": 3072,
+          "request_body_bytes": 3126,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.00016670674085617065,
+            "p95": 0.00021154992282390584
+          },
+          "request_encode_ms": {
+            "p50": 0.028541311621665955,
+            "p95": 0.03539412282407284
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0362705,
+            "p95": 0.0462657
+          },
+          "cloud_compute_ms": {
+            "p50": 6.623896,
+            "p95": 7.133327049999999
+          },
+          "cloud_encode_ms": {
+            "p50": 0.015083,
+            "p95": 0.019090199999999998
+          },
+          "response_decode_ms": {
+            "p50": 0.027437694370746613,
+            "p95": 0.03475826233625411
+          },
+          "http_ms": {
+            "p50": 7.485750131309032,
+            "p95": 7.9959065187722445
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 1.25328,
+            "p95": 1.25328
+          },
+          "end_to_end_ms": {
+            "p50": 9.147792123258114,
+            "p95": 9.664731426164508
+          }
+        },
+        "pool1_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 65536,
+          "request_body_bytes": 65592,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.4787505604326725,
+            "p95": 0.5932041909545659
+          },
+          "request_encode_ms": {
+            "p50": 0.03002118319272995,
+            "p95": 0.2132148016244173
+          },
+          "cloud_decode_ms": {
+            "p50": 0.066105,
+            "p95": 0.0813255
+          },
+          "cloud_compute_ms": {
+            "p50": 6.361396,
+            "p95": 6.75139995
+          },
+          "cloud_encode_ms": {
+            "p50": 0.014499999999999999,
+            "p95": 0.0190598
+          },
+          "response_decode_ms": {
+            "p50": 0.027603935450315475,
+            "p95": 0.03379625268280506
+          },
+          "http_ms": {
+            "p50": 7.448500022292137,
+            "p95": 7.924567209556699
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 6.250559999999999,
+            "p95": 6.250559999999999
+          },
+          "end_to_end_ms": {
+            "p50": 15.845874790102243,
+            "p95": 16.35320596396923
+          }
+        },
+        "pool1_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 32768,
+          "request_body_bytes": 32824,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.4752920940518379,
+            "p95": 0.5796982906758784
+          },
+          "request_encode_ms": {
+            "p50": 0.03420840948820114,
+            "p95": 0.22080577909946442
+          },
+          "cloud_decode_ms": {
+            "p50": 0.080646,
+            "p95": 0.09245565
+          },
+          "cloud_compute_ms": {
+            "p50": 6.2986875,
+            "p95": 6.6718806
+          },
+          "cloud_encode_ms": {
+            "p50": 0.015375,
+            "p95": 0.0204244
+          },
+          "response_decode_ms": {
+            "p50": 0.027437694370746613,
+            "p95": 0.034360308200120926
+          },
+          "http_ms": {
+            "p50": 7.338603958487511,
+            "p95": 7.739717559888959
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 3.62912,
+            "p95": 3.62912
+          },
+          "end_to_end_ms": {
+            "p50": 12.480458710342646,
+            "p95": 12.87602474913001
+          }
+        },
+        "pool3_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 16384,
+          "request_body_bytes": 16439,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 1.5576044097542763,
+            "p95": 1.9237397704273462
+          },
+          "request_encode_ms": {
+            "p50": 0.02916622906923294,
+            "p95": 0.03793314099311828
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0612075,
+            "p95": 0.07718534999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 5.271312999999999,
+            "p95": 5.60626905
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0149585,
+            "p95": 0.0183854
+          },
+          "response_decode_ms": {
+            "p50": 0.0263960100710392,
+            "p95": 0.031985202804207795
+          },
+          "http_ms": {
+            "p50": 6.2272087670862675,
+            "p95": 6.616006093099713
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 2.31832,
+            "p95": 2.31832
+          },
+          "end_to_end_ms": {
+            "p50": 10.761770885437727,
+            "p95": 11.328744562342763
+          }
+        },
+        "pool3_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 8192,
+          "request_body_bytes": 8247,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 1.6556880436837673,
+            "p95": 2.035997388884425
+          },
+          "request_encode_ms": {
+            "p50": 0.03779120743274689,
+            "p95": 0.04984010010957718
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0722495,
+            "p95": 0.0886333
+          },
+          "cloud_compute_ms": {
+            "p50": 5.402208,
+            "p95": 5.851585350000001
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0147695,
+            "p95": 0.01938955
+          },
+          "response_decode_ms": {
+            "p50": 0.029271002858877182,
+            "p95": 0.04000863991677761
+          },
+          "http_ms": {
+            "p50": 6.397791672497988,
+            "p95": 6.923373369500041
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 1.6629600000000002,
+            "p95": 1.6629600000000002
+          },
+          "end_to_end_ms": {
+            "p50": 10.28779149055481,
+            "p95": 10.948695614933968
+          }
+        },
+        "pool5_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 2048,
+          "request_body_bytes": 2103,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 4.425687249749899,
+            "p95": 4.816170781850815
+          },
+          "request_encode_ms": {
+            "p50": 0.04064571112394333,
+            "p95": 0.050432002171874046
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0688335,
+            "p95": 0.08858719999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 2.6711039999999997,
+            "p95": 2.8084648999999997
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0151465,
+            "p95": 0.01872565
+          },
+          "response_decode_ms": {
+            "p50": 0.028646085411310196,
+            "p95": 0.03963289782404899
+          },
+          "http_ms": {
+            "p50": 3.678770735859871,
+            "p95": 3.895362839102745
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 1.1714400000000003,
+            "p95": 1.1714400000000003
+          },
+          "end_to_end_ms": {
+            "p50": 9.709250181913376,
+            "p95": 10.170479724183679
+          }
+        },
+        "pool5_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 1024,
+          "request_body_bytes": 1079,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 4.707333631813526,
+            "p95": 5.531390756368637
+          },
+          "request_encode_ms": {
+            "p50": 0.0494164414703846,
+            "p95": 0.06309002637863159
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0737915,
+            "p95": 0.101933
+          },
+          "cloud_compute_ms": {
+            "p50": 2.7372490000000003,
+            "p95": 3.0234295
+          },
+          "cloud_encode_ms": {
+            "p50": 0.016125,
+            "p95": 0.01913125
+          },
+          "response_decode_ms": {
+            "p50": 0.03077089786529541,
+            "p95": 0.049301795661449425
+          },
+          "http_ms": {
+            "p50": 3.845332656055689,
+            "p95": 4.234907263889909
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 1.08952,
+            "p95": 1.08952
+          },
+          "end_to_end_ms": {
+            "p50": 10.055458638817072,
+            "p95": 10.821583168581128
+          }
+        }
+      },
+      "bandwidth_limited": {
+        "raw_uint8": {
+          "requests": 100,
+          "request_tensor_bytes": 3072,
+          "request_body_bytes": 3126,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.00016763806343078613,
+            "p95": 0.0003343448042869568
+          },
+          "request_encode_ms": {
+            "p50": 0.038292258977890015,
+            "p95": 0.050946371629834175
+          },
+          "cloud_decode_ms": {
+            "p50": 0.0647085,
+            "p95": 0.09512534999999998
+          },
+          "cloud_compute_ms": {
+            "p50": 7.912895,
+            "p95": 10.6391896
+          },
+          "cloud_encode_ms": {
+            "p50": 0.018749000000000002,
+            "p95": 0.024308949999999996
+          },
+          "response_decode_ms": {
+            "p50": 0.047895126044750214,
+            "p95": 0.06764582358300686
+          },
+          "http_ms": {
+            "p50": 9.14262467995286,
+            "p95": 12.28288016282022
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 25.0656,
+            "p95": 25.0656
+          },
+          "end_to_end_ms": {
+            "p50": 40.061583276838064,
+            "p95": 43.44301726669073
+          }
+        },
+        "pool1_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 65536,
+          "request_body_bytes": 65592,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.8888328447937965,
+            "p95": 1.4766273088753221
+          },
+          "request_encode_ms": {
+            "p50": 0.06435392424464226,
+            "p95": 0.5136689171195029
+          },
+          "cloud_decode_ms": {
+            "p50": 0.2289585,
+            "p95": 0.58277265
+          },
+          "cloud_compute_ms": {
+            "p50": 14.1938335,
+            "p95": 17.01289345
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0375,
+            "p95": 0.05359345
+          },
+          "response_decode_ms": {
+            "p50": 0.07102126255631447,
+            "p95": 0.1357203349471092
+          },
+          "http_ms": {
+            "p50": 17.16185361146927,
+            "p95": 22.446664283052087
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 125.01119999999999,
+            "p95": 125.01119999999999
+          },
+          "end_to_end_ms": {
+            "p50": 149.92875000461936,
+            "p95": 156.5187644213438
+          }
+        },
+        "pool1_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 32768,
+          "request_body_bytes": 32824,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.8168122731149197,
+            "p95": 1.1996751185506582
+          },
+          "request_encode_ms": {
+            "p50": 0.07208297029137611,
+            "p95": 0.3389434888958925
+          },
+          "cloud_decode_ms": {
+            "p50": 0.261917,
+            "p95": 0.41197404999999987
+          },
+          "cloud_compute_ms": {
+            "p50": 14.0922915,
+            "p95": 16.01439615
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0369585,
+            "p95": 0.0565521
+          },
+          "response_decode_ms": {
+            "p50": 0.06845872849225998,
+            "p95": 0.14925487339496613
+          },
+          "http_ms": {
+            "p50": 16.94947900250554,
+            "p95": 19.55608120188117
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 72.5824,
+            "p95": 72.5824
+          },
+          "end_to_end_ms": {
+            "p50": 97.8926457464695,
+            "p95": 100.72152246721089
+          }
+        },
+        "pool3_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 16384,
+          "request_body_bytes": 16439,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 2.247166819870472,
+            "p95": 3.2811181154102087
+          },
+          "request_encode_ms": {
+            "p50": 0.0463961623609066,
+            "p95": 0.08066482841968536
+          },
+          "cloud_decode_ms": {
+            "p50": 0.1456465,
+            "p95": 0.2483896
+          },
+          "cloud_compute_ms": {
+            "p50": 9.369125499999999,
+            "p95": 13.26190145
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0237085,
+            "p95": 0.049301450000000004
+          },
+          "response_decode_ms": {
+            "p50": 0.054395757615566254,
+            "p95": 0.11360258795320988
+          },
+          "http_ms": {
+            "p50": 11.623478960245848,
+            "p95": 15.702058328315616
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 46.3664,
+            "p95": 46.3664
+          },
+          "end_to_end_ms": {
+            "p50": 66.77275011315942,
+            "p95": 72.62597857043147
+          }
+        },
+        "pool3_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 8192,
+          "request_body_bytes": 8247,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 2.1222499199211597,
+            "p95": 2.8476352337747812
+          },
+          "request_encode_ms": {
+            "p50": 0.04885392263531685,
+            "p95": 0.07367911748588084
+          },
+          "cloud_decode_ms": {
+            "p50": 0.119417,
+            "p95": 0.2304146
+          },
+          "cloud_compute_ms": {
+            "p50": 7.4407084999999995,
+            "p95": 11.8490681
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0228545,
+            "p95": 0.04536635
+          },
+          "response_decode_ms": {
+            "p50": 0.05102111026644707,
+            "p95": 0.07579824887216091
+          },
+          "http_ms": {
+            "p50": 8.900478947907686,
+            "p95": 13.91539229080081
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 33.2592,
+            "p95": 33.2592
+          },
+          "end_to_end_ms": {
+            "p50": 51.38306273147464,
+            "p95": 57.19043496064842
+          }
+        },
+        "pool5_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 2048,
+          "request_body_bytes": 2103,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 5.329916253685951,
+            "p95": 6.2881148885935545
+          },
+          "request_encode_ms": {
+            "p50": 0.044374726712703705,
+            "p95": 0.0625955406576395
+          },
+          "cloud_decode_ms": {
+            "p50": 0.088979,
+            "p95": 0.14185689999999992
+          },
+          "cloud_compute_ms": {
+            "p50": 2.967604,
+            "p95": 5.0759604000000005
+          },
+          "cloud_encode_ms": {
+            "p50": 0.017541,
+            "p95": 0.024462849999999998
+          },
+          "response_decode_ms": {
+            "p50": 0.04808371886610985,
+            "p95": 0.06839432753622532
+          },
+          "http_ms": {
+            "p50": 4.174854140728712,
+            "p95": 6.927114212885499
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 23.4288,
+            "p95": 23.4288
+          },
+          "end_to_end_ms": {
+            "p50": 38.381395395845175,
+            "p95": 41.581538785248995
+          }
+        },
+        "pool5_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 1024,
+          "request_body_bytes": 1079,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 5.210249684751034,
+            "p95": 6.103499233722687
+          },
+          "request_encode_ms": {
+            "p50": 0.053188297897577286,
+            "p95": 0.06850473582744598
+          },
+          "cloud_decode_ms": {
+            "p50": 0.09210399999999999,
+            "p95": 0.14924549999999995
+          },
+          "cloud_compute_ms": {
+            "p50": 3.135396,
+            "p95": 4.01891105
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0193955,
+            "p95": 0.024189599999999995
+          },
+          "response_decode_ms": {
+            "p50": 0.049625057727098465,
+            "p95": 0.07674680091440678
+          },
+          "http_ms": {
+            "p50": 4.3677291832864285,
+            "p95": 5.414809612557292
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 21.7904,
+            "p95": 21.7904
+          },
+          "end_to_end_ms": {
+            "p50": 36.34637501090765,
+            "p95": 38.75853349454701
+          }
+        }
+      },
+      "high_latency": {
+        "raw_uint8": {
+          "requests": 100,
+          "request_tensor_bytes": 3072,
+          "request_body_bytes": 3126,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.0002705492079257965,
+            "p95": 0.000833580270409584
+          },
+          "request_encode_ms": {
+            "p50": 0.06056297570466995,
+            "p95": 0.12647188268601892
+          },
+          "cloud_decode_ms": {
+            "p50": 0.128875,
+            "p95": 0.3530125
+          },
+          "cloud_compute_ms": {
+            "p50": 12.6882075,
+            "p95": 16.984112099999997
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0243335,
+            "p95": 0.05595799999999998
+          },
+          "response_decode_ms": {
+            "p50": 0.08620833978056908,
+            "p95": 0.15286658890545368
+          },
+          "http_ms": {
+            "p50": 14.847750309854746,
+            "p95": 21.402172930538654
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 80.25328,
+            "p95": 80.25328
+          },
+          "end_to_end_ms": {
+            "p50": 102.64720814302564,
+            "p95": 111.62670003250241
+          }
+        },
+        "pool1_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 65536,
+          "request_body_bytes": 65592,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 1.0099168866872787,
+            "p95": 1.8672175239771605
+          },
+          "request_encode_ms": {
+            "p50": 0.07508322596549988,
+            "p95": 0.435455609112978
+          },
+          "cloud_decode_ms": {
+            "p50": 0.245542,
+            "p95": 0.5452437499999999
+          },
+          "cloud_compute_ms": {
+            "p50": 14.5398335,
+            "p95": 16.20434675
+          },
+          "cloud_encode_ms": {
+            "p50": 0.038729,
+            "p95": 0.05525215
+          },
+          "response_decode_ms": {
+            "p50": 0.10704156011343002,
+            "p95": 0.18858956173062325
+          },
+          "http_ms": {
+            "p50": 18.407042138278484,
+            "p95": 20.987690007314086
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 85.25056000000001,
+            "p95": 85.25056000000001
+          },
+          "end_to_end_ms": {
+            "p50": 114.06089598312974,
+            "p95": 117.46863746084273
+          }
+        },
+        "pool1_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 32768,
+          "request_body_bytes": 32824,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 0.9901663288474083,
+            "p95": 1.7024856526404615
+          },
+          "request_encode_ms": {
+            "p50": 0.08031260222196579,
+            "p95": 0.6273208186030387
+          },
+          "cloud_decode_ms": {
+            "p50": 0.282187,
+            "p95": 0.5493106999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 14.565187,
+            "p95": 16.6529261
+          },
+          "cloud_encode_ms": {
+            "p50": 0.039333,
+            "p95": 0.05638575
+          },
+          "response_decode_ms": {
+            "p50": 0.09485334157943726,
+            "p95": 0.23210253566503522
+          },
+          "http_ms": {
+            "p50": 17.914395313709974,
+            "p95": 21.207691403105855
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 82.62912,
+            "p95": 82.62912
+          },
+          "end_to_end_ms": {
+            "p50": 111.06985434889793,
+            "p95": 115.59654823504388
+          }
+        },
+        "pool3_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 16384,
+          "request_body_bytes": 16439,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 3.0971039086580276,
+            "p95": 5.912137916311622
+          },
+          "request_encode_ms": {
+            "p50": 0.06116693839430809,
+            "p95": 0.09797476232051848
+          },
+          "cloud_decode_ms": {
+            "p50": 0.2326665,
+            "p95": 0.61565315
+          },
+          "cloud_compute_ms": {
+            "p50": 12.3293745,
+            "p95": 15.197285399999998
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0368125,
+            "p95": 0.05638605
+          },
+          "response_decode_ms": {
+            "p50": 0.10595843195915222,
+            "p95": 0.21135164424777025
+          },
+          "http_ms": {
+            "p50": 15.050562098622322,
+            "p95": 20.040623750537634
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 81.31832,
+            "p95": 81.31832
+          },
+          "end_to_end_ms": {
+            "p50": 108.65568742156029,
+            "p95": 115.51159368827939
+          }
+        },
+        "pool3_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 8192,
+          "request_body_bytes": 8247,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 3.1835418194532394,
+            "p95": 6.313906190916896
+          },
+          "request_encode_ms": {
+            "p50": 0.07133372128009796,
+            "p95": 0.12148297391831875
+          },
+          "cloud_decode_ms": {
+            "p50": 0.24845899999999999,
+            "p95": 0.5717312499999999
+          },
+          "cloud_compute_ms": {
+            "p50": 12.295562499999999,
+            "p95": 15.101029149999999
+          },
+          "cloud_encode_ms": {
+            "p50": 0.032584,
+            "p95": 0.053546149999999994
+          },
+          "response_decode_ms": {
+            "p50": 0.10366691276431084,
+            "p95": 0.2393767703324556
+          },
+          "http_ms": {
+            "p50": 15.225020702928305,
+            "p95": 19.917889405041933
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 80.66296000000001,
+            "p95": 80.66296000000001
+          },
+          "end_to_end_ms": {
+            "p50": 108.838124666363,
+            "p95": 114.89261807873845
+          }
+        },
+        "pool5_fp32": {
+          "requests": 100,
+          "request_tensor_bytes": 2048,
+          "request_body_bytes": 2103,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 9.27745783701539,
+            "p95": 11.785606946796179
+          },
+          "request_encode_ms": {
+            "p50": 0.07814634591341019,
+            "p95": 0.1151737757027149
+          },
+          "cloud_decode_ms": {
+            "p50": 0.23785499999999998,
+            "p95": 0.5338520999999999
+          },
+          "cloud_compute_ms": {
+            "p50": 6.6923125,
+            "p95": 10.08088335
+          },
+          "cloud_encode_ms": {
+            "p50": 0.0396455,
+            "p95": 0.053817
+          },
+          "response_decode_ms": {
+            "p50": 0.12868782505393028,
+            "p95": 0.26853312738239765
+          },
+          "http_ms": {
+            "p50": 9.411770850419998,
+            "p95": 14.482608623802662
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 80.17144,
+            "p95": 80.17144
+          },
+          "end_to_end_ms": {
+            "p50": 108.28258330002427,
+            "p95": 114.46438925340772
+          }
+        },
+        "pool5_fp16": {
+          "requests": 100,
+          "request_tensor_bytes": 1024,
+          "request_body_bytes": 1079,
+          "response_body_bytes": 40,
+          "edge_compute_ms": {
+            "p50": 9.424124844372272,
+            "p95": 12.892139190807939
+          },
+          "request_encode_ms": {
+            "p50": 0.08539622649550438,
+            "p95": 0.13061454519629478
+          },
+          "cloud_decode_ms": {
+            "p50": 0.243,
+            "p95": 0.5998038499999999
+          },
+          "cloud_compute_ms": {
+            "p50": 6.571313,
+            "p95": 9.56022945
+          },
+          "cloud_encode_ms": {
+            "p50": 0.036146,
+            "p95": 0.05026035
+          },
+          "response_decode_ms": {
+            "p50": 0.12435391545295715,
+            "p95": 0.2972342073917388
+          },
+          "http_ms": {
+            "p50": 9.322375059127808,
+            "p95": 14.078420447185636
+          },
+          "scheduled_link_delay_ms": {
+            "p50": 80.08952,
+            "p95": 80.08952
+          },
+          "end_to_end_ms": {
+            "p50": 108.78722975030541,
+            "p95": 116.16270635277033
+          }
+        }
+      }
+    }
+  }
+}

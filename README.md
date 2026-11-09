@@ -82,12 +82,27 @@ The script writes `results/week1_baseline.json` containing accuracy, checkpoint
 SHA256, tensor dimensions, payload bytes, and split/FP16 logit differences.
 Every evaluated batch is checked at each split; per-split FP32/FP16 accuracy
 and prediction disagreements are recorded across the full requested dataset.
-Actual HTTP serialization and link latency are Week 2 tasks.
+Week 2 measures HTTP request sizes and latency separately from these tensor sizes.
 
 **4. Notes:** Assumptions are recorded in `misc/decisions.md` and the paper
 structure is in `report/outline.md`. Tests are in `tests/`.
 The Week 1 checklist is in [misc/week1-plan.md](misc/week1-plan.md), and initial
 paper text is in [report/week1-draft.md](report/week1-draft.md).
+
+### Week 2 HTTP benchmark
+
+Install the networking dependencies and start the server from the repository root:
+
+```bash
+python -m pip install -e ".[network]"
+python -m splitnet.server
+```
+
+In a second terminal with the same environment active, run `python -m splitnet.week2`.
+It verifies the raw upload and all six split/precision cases, then records bytes
+and latency for unshaped HTTP and three emulated profiles. The default output
+goes to `results/tmp/`. See the [measurement protocol](report/week2-methodology.md)
+and [recorded results](results/week2_summary.md).
 
 ## Final report (LaTeX + Overleaf)
 

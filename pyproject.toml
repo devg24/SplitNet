@@ -14,6 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+network = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "numpy>=1.26"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

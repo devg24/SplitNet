@@ -35,17 +35,18 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 
 **Goal:** make inference work over HTTP and measure its actual costs.
 
-- [ ] **Anoushka:** implement the FastAPI cloud endpoint and edge client using the verified split model.
-- [ ] **Anoushka:** transmit FP32/FP16 activations with explicit shape/dtype metadata; restore received FP16 activations to FP32 for cloud computation.
-- [ ] **Anoushka + Soaiba:** verify HTTP predictions against local clean and FP16 references at all three splits, including a final partial batch.
-- [ ] **Anoushka:** log tensor bytes, serialized request-body bytes, response bytes, and any measured protocol overhead separately; state what each count includes.
-- [ ] **Anoushka:** instrument edge compute, serialization/deserialization, cloud compute, and end-to-end latency; synchronize GPU timing where needed.
-- [ ] **Soaiba:** establish full-local, raw-image-upload/cloud-only, and clean split baselines on the same evaluation images.
-- [ ] **Anoushka + Dev:** define reproducible LAN-like, bandwidth-limited, and high-latency profiles; record bandwidth, RTT, placement, batch size, and warm-up policy.
-- [ ] **Dev:** add a repeatable benchmark command and save structured logs with configuration/environment information in `results/`.
-- [ ] **Anoushka:** draft the System Architecture and Implementation sections, network measurement protocol, and architecture figure in `report/`.
+- [x] Implement the FastAPI cloud endpoint and edge client using the verified split model. [Server](../src/splitnet/server.py) · [Client](../src/splitnet/client.py)
+- [x] Transmit FP32/FP16 activations with explicit shape and dtype metadata. Restore received FP16 activations to FP32 for cloud computation. [Wire format](../src/splitnet/transport.py)
+- [x] Verify HTTP predictions against local references at all three splits and both precisions on 257 test images, including a final partial batch. [Results](../results/week2_summary.md)
+- [x] Log tensor bytes, serialized request body bytes, and response body bytes separately. [Body size table](../results/week2_summary.md#correctness-and-http-body-sizes)
+- [x] Instrument edge compute, serialization and deserialization, cloud compute, and end-to-end latency. Synchronize timed CUDA stages when selected. [Benchmark JSON](../results/week2_baseline.json)
+- [x] Compare full local inference, raw image upload, and clean split inference on the same evaluation images. [Results](../results/week2_summary.md)
+- [x] Benchmark unshaped loopback and three reproducible emulated profiles. Record rate, added RTT, placement, batch size, warm-up, p50, and p95. [Latency table](../results/week2_summary.md#end-to-end-latency)
+- [x] Add a repeatable benchmark command and save structured logs with configuration and environment information. [Run instructions](../report/week2-methodology.md#reproduce) · [Request log](../results/week2_baseline.requests.csv)
+- [x] Draft the System Architecture and Implementation sections, measurement protocol, and architecture figure. [Report draft](../report/week2-methodology.md)
+- [ ] **Another teammate:** follow the run instructions, reproduce the smoke test, and review the results and report draft.
 
-**Complete when:** a repeatable HTTP run works at each split/precision and produces byte/timing logs plus baseline comparisons. Save p50/p95 latency from repeated measurements; local-only timings must be labeled as such.
+**Status:** the technical benchmark is complete on one laptop. The HTTP exchange used loopback and the three network profiles used added application delays. Teammate reproduction and review remain open.
 
 ## Week 3 — Reconstruction attack and noise pilot (9 hours)
 

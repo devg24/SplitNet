@@ -11,12 +11,13 @@ Neurosurgeon, Shredder, model inversion in collaborative inference. Add precise 
 
 ## 3. System and threat model (Weeks 1–2)
 Honest-but-curious cloud server; raw image retained locally; clear attack assumptions; what is out of scope.
+The [Week 2 architecture and measurement draft](week2-methodology.md) includes the pipeline figure, wire format, baselines, and benchmark settings.
 
 ## 4. Methodology (Weeks 1–3)
 CIFAR-10 checkpoint/source SHA; data normalization; VGG11-BN; selected pools; transport precision; noise calibration; decoder setup; eval split; metrics; emulated link profiles.
 
 ## 5. Results (Week 4)
-Week 1 baseline accuracy: 92.39%; payload table and clean split checks: see `../results/week1_summary.md`; measured privacy/accuracy/latency: TODO.
+Week 1 measured 92.39% full-test accuracy. The [Week 1 summary](../results/week1_summary.md) has the tensor payload table and clean split checks. The [Week 2 summary](../results/week2_summary.md) has HTTP verification, body sizes, and latency under controlled profiles. Privacy measurements and final experiments are pending.
 
 ## 6. Discussion / limitations (Week 5)
 Trade-offs, failure modes, one model/dataset, empirical privacy only, emulated links, shared T4 variation.
