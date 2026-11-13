@@ -52,17 +52,17 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 
 **Goal:** verify one credible reconstruction attack before expanding experiments.
 
-- [ ] **Dev + Soaiba:** save deterministic TRAIN partitions for attack training, activation calibration, and validation. Reserve TEST for final reporting.
-- [ ] **Dev:** implement a lightweight reconstruction decoder that handles the activation shape at each of the five pooling layers, including Pool 5's 512 × 1 × 1 tensor.
-- [ ] **Dev:** first train and validate one clean-activation decoder at one split; inspect held-out reconstructions and training/validation behavior.
-- [ ] **Dev + Soaiba:** implement SSIM and PSNR on a documented image range and normalization; save original/reconstructed image comparisons.
-- [ ] **Dev:** add Gaussian noise using a fixed per-split scale calibrated on TRAIN, followed by the selected transmission precision; record the exact formula and seed.
-- [ ] **Soaiba:** run a validation accuracy pilot; start with candidate relative noise levels 0, .05, .1, .2 and choose four levels based on utility, including zero.
-- [ ] **Dev:** train a noise-aware attacker with the noise/precision settings available to the cloud; document decoder architecture, training data, epochs, seeds, and compute budget.
-- [ ] **Dev:** extend the validated attack to all five splits. Record any cases that remain unmeasured.
-- [ ] **Dev + Soaiba:** draft Privacy Methodology and evaluation setup, with preliminary reconstruction figures.
+- [x] Save disjoint TRAIN partitions for training, calibration, utility validation, decoder tuning, and reconstruction evaluation. Reserve TEST for final reporting. [Partition indices](../results/week3/partitions.json)
+- [x] Implement a lightweight decoder for all five activation shapes, including Pool 5's 512 × 1 × 1 tensor. [Decoder](../src/splitnet/privacy.py)
+- [x] Train a Pool 1 clean decoder, check tuning loss, and inspect held-out reconstructions. [Examples](../results/week3/pool1_examples.png)
+- [x] Implement SSIM and PSNR on RGB in [0, 1] and save reconstruction grids. [Results](../results/week3/summary.md)
+- [x] Calibrate Gaussian noise using fixed TRAIN activation statistics per pool and apply it before transmission rounding. [Formula and protocol](../report/week3-privacy-methodology.md)
+- [x] Run the utility pilot and select relative levels 0, 0.05, 0.20, and 0.50. [Validation measurements](../results/week3/utility_pilot.csv)
+- [x] Train noise-aware decoders and record architecture, data, epochs, seeds, and compute time. [Run manifest](../results/week3/run.json)
+- [x] Measure clean and noise-aware reconstruction for all five pools and both precisions on 512 holdout images. [Reconstruction measurements](../results/week3/reconstruction_metrics.csv)
+- [x] Draft the privacy methodology, evaluation setup, and preliminary figures. [Report draft](../report/week3-privacy-methodology.md)
 
-**Complete when:** at least one working reconstruction attacker has held-out clean/noisy results and selected noise settings are documented. If attack training is unreliable, narrow the split/configuration scope now; report the limitation rather than treating attacker failure as proof of privacy.
+**Status:** the local pilot is complete. The results cover all five pools, including 40 reconstruction conditions and five mean-image controls. Week 4 uses frozen settings for final TEST reporting.
 
 ## Week 4 — Experiments, analysis, and results freeze (9 hours)
 

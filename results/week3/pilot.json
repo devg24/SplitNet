@@ -1,0 +1,60 @@
+{
+  "checkpoint_sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+  "seed": 303,
+  "device": "cpu",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.11.4",
+  "torch": "2.15.0",
+  "torchvision": "0.29.2",
+  "threads": 4,
+  "batch_size": 64,
+  "partition_sizes": {
+    "decoder_train": 4096,
+    "calibration": 512,
+    "utility_validation": 2048,
+    "decoder_tuning": 256,
+    "reconstruction_holdout": 512
+  },
+  "calibration_std": {
+    "pool1": 0.04258202836811751,
+    "pool2": 0.02572517335521954,
+    "pool3": 0.018648950796133944,
+    "pool4": 0.015037768512852689,
+    "pool5": 0.21950976775943268
+  },
+  "candidate_alphas": [
+    0.0,
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5
+  ],
+  "selected_alphas": [
+    0.0,
+    0.05,
+    0.2,
+    0.5
+  ],
+  "worst_validation_correct_per_alpha": {
+    "0.0": 2048,
+    "0.05": 2048,
+    "0.1": 2047,
+    "0.2": 2046,
+    "0.3": 2046,
+    "0.5": 2039
+  },
+  "full_local_validation_correct": 2048,
+  "full_local_validation_accuracy": 1.0,
+  "accuracy_budget_pp": 2.0,
+  "decoder_width": 24,
+  "epochs": 8,
+  "decoder_learning_rate": 0.001,
+  "preview_train_indices": [
+    18714,
+    12673,
+    38045,
+    10547
+  ],
+  "pools": {}
+}

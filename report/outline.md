@@ -15,9 +15,10 @@ The [Week 2 architecture and measurement draft](week2-methodology.md) includes t
 
 ## 4. Methodology (Weeks 1–3)
 CIFAR-10 checkpoint/source SHA; data normalization; VGG11-BN; selected pools; transport precision; noise calibration; decoder setup; eval split; metrics; emulated link profiles.
+The [Week 3 privacy methodology](week3-privacy-methodology.md) describes the TRAIN partitions, pilot selection rule, decoder training, and reconstruction metrics.
 
 ## 5. Results (Week 4)
-Week 1 measured 92.39% full-test accuracy. The [Week 1 summary](../results/week1_summary.md) has the tensor payload table and clean split checks. The [Week 2 summary](../results/week2_summary.md) has HTTP verification, body sizes, and latency under controlled profiles. Privacy measurements and final experiments are pending.
+Week 1 measured 92.39% full-test accuracy. The [Week 1 summary](../results/week1_summary.md) has the tensor payload table and clean split checks. The [Week 2 summary](../results/week2_summary.md) has HTTP verification, body sizes, and latency under controlled profiles. The [Week 3 pilot](../results/week3/summary.md) has TRAIN-derived utility validation and held-out reconstruction metrics. Final TEST experiments are planned for Week 4.
 
 ## 6. Discussion / limitations (Week 5)
 Trade-offs, failure modes, one model/dataset, empirical privacy only, emulated links, shared T4 variation.

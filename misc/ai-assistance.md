@@ -6,4 +6,6 @@ For Week 2, Codex implemented the HTTP inference pipeline and benchmark, ran the
 
 When the team expanded to all five max-pooling splits, Codex added Pools 2 and 4 to the evaluation and HTTP transport, reran the Week 1 and Week 2 benchmarks, and updated the results and experiment plan.
 
+For Week 3, Codex implemented the data partitions, activation noise pilot, decoder training and reconstruction metrics. It ran the pilot across all five pools and both precisions, and drafted the privacy methodology and results summary.
+
 Team members should review code, citations, assumptions, and paper wording before submission and adapt this disclosure to the course's actual AI-use policy. Teammate review and reproduction are not claimed by this automated run.

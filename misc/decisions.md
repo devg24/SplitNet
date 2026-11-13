@@ -25,10 +25,10 @@ Does the choice of split depth, transport precision, and moderate activation noi
 - Privacy: Week 3-4, SSIM, PSNR, visually audited reconstruction, including an attacker trained with knowledge of noise.
 - FP16 is TRANSMISSION only: convert incoming activation to FP32 for FP32 cloud layers.
 
-## Noise pilot (Week 3, not Week 1)
-- Candidates: sigma relative to a fixed/calibrated per-split activation std, e.g., 0, .05, .1, .2. Adjust from an accuracy pilot.
-- State whether using a population calibration from TRAIN data, not per-target/test image statistics.
-- Pool 5 is 512x1x1: a privacy decoder must have a suitable architecture for this shape.
+## Noise pilot (Week 3)
+- Use Gaussian noise with standard deviation alpha times the fixed per-pool activation standard deviation estimated from 512 calibration images in TRAIN. Apply noise before casting to the wire dtype.
+- The 2,048-image utility validation pilot measured six relative levels and selected **0, 0.05, 0.20, and 0.50**. The worst validation drop at 0.50 was 0.44 percentage points. The frozen classifier's clean accuracy was 100% on this TRAIN-derived subset.
+- The reconstruction decoder handles all five pool shapes, including Pool 5's 512 × 1 × 1 input. Use the saved partitions and training settings for reproduction. [Privacy methodology](../report/week3-privacy-methodology.md)
 
 ## Scope
 Do not add additional architectures, datasets, modalities, INT8, or multiple attacker families before completing the core experiments.

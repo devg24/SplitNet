@@ -105,6 +105,20 @@ and latency for unshaped HTTP and three emulated profiles. The default output
 goes to `results/tmp/`. See the [measurement protocol](report/week2-methodology.md)
 and [recorded results](results/week2_summary.md).
 
+### Week 3 noise and reconstruction pilot
+
+From the project root with the environment active and the checkpoint installed:
+
+```bash
+python -m splitnet.week3 --output results/tmp/week3_repro --decoder-dir checkpoints/week3_repro
+```
+
+The runner measures the utility pilot and trains clean and noise-aware decoders
+at all five pooling layers. The [Week 3 results](results/week3/summary.md)
+include selected levels, held-out reconstruction metrics and examples. The
+[privacy methodology](report/week3-privacy-methodology.md) explains the data
+partitions, calibration, decoder training and scoring.
+
 ## Final report (LaTeX + Overleaf)
 
 - Write the report in **LaTeX using [Overleaf](https://www.overleaf.com/)**.
