@@ -10,6 +10,7 @@ Usage:
 """
 import argparse
 import hashlib
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -81,8 +82,9 @@ def get_checkpoint(dest: Path, force: bool = False):
             return dest
         print(f"Existing file SHA256 mismatch ({current_sha} != {EXPECTED_SHA256}). Re-downloading...")
 
-    # Download archive to a temporary file, extract only vgg11_bn.pt
-    with tempfile.TemporaryDirectory() as tmpdir:
+    # Download archive to /tmp (scratch space) to avoid user disk quota limits
+    tmp_parent = Path("/tmp") if Path("/tmp").is_dir() and os.access("/tmp", os.W_OK) else None
+    with tempfile.TemporaryDirectory(dir=tmp_parent) as tmpdir:
         tmp_zip = Path(tmpdir) / "state_dicts.zip"
         download_with_progress(ARCHIVE_URL, tmp_zip)
 

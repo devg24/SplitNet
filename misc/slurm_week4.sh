@@ -1,3 +1,4 @@
+
 #!/bin/bash
 #==============================================================================
 # SplitNet Week 4 — SLURM submission script for T4 GPU
@@ -31,7 +32,10 @@
 set -euo pipefail
 mkdir -p results/week4
 
-# Activate virtual environment
+# Add src to PYTHONPATH so no pip install is required
+export PYTHONPATH="$PWD/src:${PYTHONPATH:-}"
+
+# Activate virtual environment if present (optional)
 if [ -d ".venv" ]; then
     source .venv/bin/activate
 elif [ -d "venv" ]; then
