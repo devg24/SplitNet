@@ -1,0 +1,33 @@
+{
+  "checkpoint_sha256": "b92b952ecd5337b132bbdd668e25974308e7733e9b4cb2fa8677591d21d5c0d1",
+  "seed": 404,
+  "device": "cuda",
+  "platform": "Linux-7.0.0-1014-gcp-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "torch": "2.14.0+cu130",
+  "torchvision": "not_installed",
+  "threads": 4,
+  "batch_size": 128,
+  "dataset": "CIFAR-10 TEST",
+  "accuracy_samples": 10000,
+  "reconstruction_samples": 512,
+  "week3_run": "results/week3/run.json",
+  "decoder_dir": "checkpoints/week3",
+  "decoder_width": 24,
+  "calibration_std": {
+    "pool1": 0.04258202836811751,
+    "pool2": 0.02572517335521954,
+    "pool3": 0.018648950796133944,
+    "pool4": 0.015037768512852689,
+    "pool5": 0.21950976775943268
+  },
+  "selected_alphas": [
+    0.0,
+    0.05,
+    0.2,
+    0.5
+  ],
+  "clean_correct": 9239,
+  "clean_accuracy": 0.9239,
+  "elapsed_seconds": 28.235589420888573
+}

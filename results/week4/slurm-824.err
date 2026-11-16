@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/dg3513/project-SplitNet/src/splitnet/week3.py", line 26, in <module>
+    from .transport import SAMPLE_SHAPES, preprocess
+  File "/home/dg3513/project-SplitNet/src/splitnet/transport.py", line 10, in <module>
+    from .week1 import MEAN, STD
+  File "/home/dg3513/project-SplitNet/src/splitnet/week1.py", line 17, in <module>
+    import torchvision
+ModuleNotFoundError: No module named 'torchvision'
