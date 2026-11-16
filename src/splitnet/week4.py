@@ -17,11 +17,20 @@ from pathlib import Path
 import platform
 import time
 
-from PIL import Image, ImageDraw
-import torch
-from torchvision import __version__ as torchvision_version
-from torchvision.datasets import CIFAR10
+try:
+    from PIL import Image, ImageDraw
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
 
+import torch
+
+try:
+    from torchvision import __version__ as torchvision_version
+except ImportError:
+    torchvision_version = "not_installed"
+
+from .data import get_cifar10
 from .model import EXPERIMENT_SPLITS, POOL_INDICES, load_model
 from .privacy import ReconstructionDecoder, image_metrics, transmit
 from .transport import SAMPLE_SHAPES, preprocess
@@ -204,6 +213,9 @@ def reconstruction_eval(model, decoder_dir, width, images, scales, levels,
 
 def save_example_grids(output_dir, images, all_previews, max_alpha):
     """Save side-by-side reconstruction example grids for each pool."""
+    if not HAS_PIL:
+        print("PIL is not installed on this machine; skipping image grid PNG export. Reconstruction metrics are saved.")
+        return
     for pool, previews in all_previews.items():
         columns = ("Original", "TEST mean", "Clean FP16",
                    f"Noisy FP16 (\u03b1 {max_alpha:g})")
@@ -290,7 +302,7 @@ def main():
     )
 
     # Load CIFAR-10 TEST
-    dataset = CIFAR10(args.data_root, train=False, download=True)
+    dataset = get_cifar10(args.data_root, train=False, download=True)
     n_samples = (
         len(dataset) if args.max_samples == 0
         else min(args.max_samples, len(dataset))

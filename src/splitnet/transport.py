@@ -6,9 +6,11 @@ import time
 
 import numpy as np
 import torch
-from torchvision.transforms.functional import normalize
 
 from .week1 import MEAN, STD
+
+MEAN_TENSOR = torch.tensor(MEAN, dtype=torch.float32).view(1, 3, 1, 1)
+STD_TENSOR = torch.tensor(STD, dtype=torch.float32).view(1, 3, 1, 1)
 
 MEDIA_TYPE = "application/octet-stream"
 MAX_BATCH = 128
@@ -26,7 +28,9 @@ MAX_BODY_BYTES = 4 + MAX_METADATA_BYTES + MAX_BATCH * math.prod(SAMPLE_SHAPES["p
 
 
 def preprocess(images: torch.Tensor) -> torch.Tensor:
-    return normalize(images.to(torch.float32).div_(255), MEAN, STD)
+    mean = MEAN_TENSOR.to(images.device)
+    std = STD_TENSOR.to(images.device)
+    return (images.to(torch.float32).div(255) - mean) / std
 
 
 def sync(device: torch.device) -> None:

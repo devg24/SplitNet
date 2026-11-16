@@ -6,12 +6,21 @@ from pathlib import Path
 import platform
 import time
 
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
+
 import torch
 from torch import nn
-from torchvision import __version__ as torchvision_version
-from torchvision.datasets import CIFAR10
 
+try:
+    from torchvision import __version__ as torchvision_version
+except ImportError:
+    torchvision_version = "not_installed"
+
+from .data import get_cifar10
 from .model import EXPERIMENT_SPLITS, POOL_INDICES, load_model
 from .privacy import ReconstructionDecoder, image_metrics, noise_levels, transmit
 from .transport import SAMPLE_SHAPES, preprocess
@@ -190,6 +199,8 @@ def evaluate_decoder(decoders, cached, images, mean_image, scale, levels, args, 
 
 
 def save_examples(path, originals, previews, max_alpha):
+    if not HAS_PIL:
+        return
     columns = ("Original", "TRAIN mean", "Clean FP16", f"Noisy FP16 (alpha {max_alpha:g})")
     images = (
         originals[:4].float().div_(255), previews["mean", "none", 0.0],
@@ -240,7 +251,7 @@ def main():
     device = torch.device(args.device)
     started = time.perf_counter()
     model = load_model(args.checkpoint, device)
-    dataset = CIFAR10(args.data_root, train=True, download=True)
+    dataset = get_cifar10(args.data_root, train=True, download=True)
     partitions = make_partitions(len(dataset), counts)
     args.output.mkdir(parents=True, exist_ok=True)
     args.decoder_dir.mkdir(parents=True, exist_ok=True)

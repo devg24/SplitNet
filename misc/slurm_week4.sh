@@ -97,9 +97,16 @@ python -m splitnet.week4 \
 
 echo ""
 echo "=== Stage 2: Generate figures ==="
-python -m splitnet.figures \
-    --results-dir results/week4 \
-    --output results/week4/figures
+if python -c "import matplotlib" 2>/dev/null; then
+    python -m splitnet.figures \
+        --results-dir results/week4 \
+        --output results/week4/figures
+else
+    echo "Notice: matplotlib not installed on server (running headless without figures extra)."
+    echo "All numerical results (accuracy_sweep.csv, reconstruction_metrics.csv, run.json) are complete."
+    echo "You can generate the plots on your local laptop using:"
+    echo "  python -m splitnet.figures --results-dir results/week4 --output results/week4/figures"
+fi
 
 echo ""
 echo "======================================"
