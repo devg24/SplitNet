@@ -18,8 +18,9 @@
 #SBATCH --job-name=splitnet-w4
 #SBATCH --output=results/week4/slurm-%j.out
 #SBATCH --error=results/week4/slurm-%j.err
+#SBATCH --partition=gpu
 #SBATCH --gres=gpu:1
-#SBATCH --time=01:00:00
+#SBATCH --time=00:30:00
 #SBATCH --mem=8G
 #SBATCH --cpus-per-task=4
 
