@@ -1,4 +1,3 @@
-
 #!/bin/bash
 #==============================================================================
 # SplitNet Week 4 — SLURM submission script for T4 GPU
