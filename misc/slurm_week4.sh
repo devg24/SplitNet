@@ -50,10 +50,17 @@ echo "Checkpoint: $(ls -lh checkpoints/vgg11_bn.pt 2>/dev/null || echo 'MISSING'
 echo "Decoders:   $(ls checkpoints/week3/*.pt 2>/dev/null | wc -l) files"
 echo "======================================"
 
-# Stage 0: Train Week 3 decoders if missing (since .pt checkpoints are git-ignored)
+# Stage 0a: Download VGG11-BN checkpoint if missing
+if [ ! -f "checkpoints/vgg11_bn.pt" ]; then
+    echo ""
+    echo "=== Stage 0a: Downloading VGG11-BN checkpoint ==="
+    python misc/download_checkpoint.py
+fi
+
+# Stage 0b: Train Week 3 decoders if missing (since .pt checkpoints are git-ignored)
 if [ "$(ls checkpoints/week3/*.pt 2>/dev/null | wc -l)" -lt 10 ]; then
     echo ""
-    echo "=== Stage 0: Training Week 3 decoders on GPU (seed 303) ==="
+    echo "=== Stage 0b: Training Week 3 decoders on GPU (seed 303) ==="
     mkdir -p checkpoints/week3 results/tmp/week3_slurm
     python -m splitnet.week3 \
         --checkpoint checkpoints/vgg11_bn.pt \
