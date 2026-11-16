@@ -14,22 +14,20 @@ import time
 from pathlib import Path
 
 import torch
-import torchvision
 from torch.utils.data import DataLoader, Subset
-from torchvision import datasets, transforms
+
+try:
+    import torchvision
+    from torchvision import datasets, transforms
+    torchvision_version = torchvision.__version__
+except ImportError:
+    torchvision = None
+    datasets = None
+    transforms = None
+    torchvision_version = "not_installed"
 
 from .model import EXPERIMENT_SPLITS, POOL_INDICES, load_model
-
-MEAN = (0.4914, 0.4822, 0.4465)
-STD = (0.2471, 0.2435, 0.2616)
-
-
-def checksum(path: Path) -> str:
-    sha = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            sha.update(block)
-    return sha.hexdigest()
+from .transport import MEAN, STD, checksum
 
 
 @torch.inference_mode()

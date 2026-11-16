@@ -1,13 +1,25 @@
 """Wire format and preprocessing shared by the edge and cloud."""
+import hashlib
 import json
 import math
+from pathlib import Path
 import struct
 import time
 
 import numpy as np
 import torch
 
-from .week1 import MEAN, STD
+MEAN = (0.4914, 0.4822, 0.4465)
+STD = (0.2471, 0.2435, 0.2616)
+
+
+def checksum(path: Path | str) -> str:
+    path = Path(path)
+    sha = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            sha.update(block)
+    return sha.hexdigest()
 
 MEAN_TENSOR = torch.tensor(MEAN, dtype=torch.float32).view(1, 3, 1, 1)
 STD_TENSOR = torch.tensor(STD, dtype=torch.float32).view(1, 3, 1, 1)

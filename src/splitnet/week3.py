@@ -23,8 +23,7 @@ except ImportError:
 from .data import get_cifar10
 from .model import EXPERIMENT_SPLITS, POOL_INDICES, load_model
 from .privacy import ReconstructionDecoder, image_metrics, noise_levels, transmit
-from .transport import SAMPLE_SHAPES, preprocess
-from .week1 import checksum
+from .transport import SAMPLE_SHAPES, checksum, preprocess
 
 PRECISIONS = ("fp32", "fp16")
 CANDIDATES = (0.0, 0.05, 0.10, 0.20, 0.30, 0.50)
