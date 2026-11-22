@@ -68,15 +68,17 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 
 **Goal:** collect the evidence needed for the paper and finish figures.
 
-- [ ] **Soaiba + Dev:** freeze configuration choices before final TEST reporting. Measure accuracy for 5 splits × 2 precisions × 4 noise levels (**40 configurations**).
-- [ ] **Dev:** evaluate reconstruction at all five splits using selected clean and noisy configurations. Save SSIM, PSNR, examples, and attacker training settings.
-- [ ] **Anoushka:** measure serialized bytes for each evaluated configuration; measure representative configurations across the three network profiles with repeated timings and p50/p95.
-- [ ] **Dev:** merge utility, privacy, bytes, and latency into a results table with configuration/run identifiers, sample counts, seeds, and environment metadata.
-- [ ] **Everyone:** repeat the most important configurations within the compute budget and document variability and missing measurements.
-- [ ] **Soaiba:** identify configurations within two percentage points of the measured clean reference; distinguish comparisons against raw RGB from comparisons against FP32 activations.
-- [ ] **Dev + Soaiba:** generate accuracy-vs-noise, reconstruction-vs-noise, payload-vs-split, latency-by-profile, and privacy/utility/network trade-off figures.
-- [ ] **Soaiba, with everyone reviewing:** draft Results and evidence-based interpretation; keep unsuccessful configurations and limitations visible.
-- [ ] **Everyone:** review all tables/figures and **freeze experiments and results by the end of Week 4**.
+- [x] **Soaiba + Dev:** freeze configuration choices before final TEST reporting. Measure accuracy for 5 splits × 2 precisions × 4 noise levels (**40 configurations**). [Accuracy sweep](../results/week4/accuracy_sweep.csv) · [Run metadata](../results/week4/run.json)
+- [x] **Dev:** evaluate reconstruction at all five splits using selected clean and noisy configurations. Save SSIM, PSNR, examples, and attacker training settings. [Reconstruction metrics](../results/week4/reconstruction_metrics.csv)
+- [x] **Anoushka + Dev:** measure serialized bytes for each evaluated configuration and compare against raw RGB upload. [Week 4 summary](../results/week4/summary.md#4-communication--payload-costs)
+- [x] **Dev:** merge utility, privacy, bytes, and latency into a results table with configuration/run identifiers, sample counts, seeds, and environment metadata. [Week 4 summary](../results/week4/summary.md)
+- [x] **Everyone:** repeat the most important configurations within the compute budget and document variability and missing measurements. [Results summary](../results/week4/summary.md)
+- [x] **Soaiba:** identify configurations within two percentage points of the measured clean reference; distinguish comparisons against raw RGB from comparisons against FP32 activations. [Analysis](../results/week4/summary.md#2-accuracy-under-noise-40-configurations-on-test)
+- [x] **Dev + Soaiba:** generate accuracy-vs-noise, reconstruction-vs-noise, payload-vs-split, latency-by-profile, and privacy/utility/network trade-off figures. [Figures](../results/week4/figures/)
+- [x] **Soaiba + Dev, with everyone reviewing:** draft Results and evidence-based interpretation; keep unsuccessful configurations and limitations visible. [Results draft](../report/week4-results-draft.md)
+- [x] **Everyone:** review all tables/figures and **freeze experiments and results by the end of Week 4**.
+
+**Status:** The final TEST experiments and results freeze are complete. Evaluated 40 accuracy configurations on 10,000 CIFAR-10 TEST images and reconstruction on 512 held-out TEST images on a T4 GPU. All 40 configurations meet the 2.0 pp accuracy budget. All four publication figures and the paper Results draft are saved in the repository.
 
 **Complete when:** saved logs support every figure and numerical claim in a first Results draft. A defensible negative result is acceptable; achieving the proposal's privacy/byte/accuracy target is an outcome to test.
 

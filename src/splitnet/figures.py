@@ -252,6 +252,54 @@ def plot_tradeoff(accuracy_rows, recon_rows, output_path):
     print(f"Saved {output_path}")
 
 
+def plot_payload_vs_split(output_path):
+    """Bar chart: transmitted tensor bytes per image across splits.
+
+    Compares FP32 and FP16 with a reference line for raw RGB (3,072 bytes).
+    """
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    x = range(len(POOLS))
+    width = 0.35
+
+    fp32_bytes = [PAYLOAD_BYTES[(p, "fp32")] for p in POOLS]
+    fp16_bytes = [PAYLOAD_BYTES[(p, "fp16")] for p in POOLS]
+
+    rects1 = ax.bar([i - width/2 for i in x], fp32_bytes, width, label="FP32", color="#4c72b0")
+    rects2 = ax.bar([i + width/2 for i in x], fp16_bytes, width, label="FP16", color="#55a868")
+
+    # Raw RGB reference line (3,072 bytes)
+    raw_bytes = PAYLOAD_BYTES[("raw", "uint8")]
+    ax.axhline(y=raw_bytes, color="crimson", linestyle="--", linewidth=1.5, label=f"Raw RGB ({raw_bytes:,} B)")
+
+    ax.set_ylabel("Payload bytes per image (log scale)", fontsize=11)
+    ax.set_title("Transmission Payload Size by Split Depth", fontsize=12)
+    ax.set_xticks(list(x))
+    ax.set_xticklabels([POOL_LABELS[p] for p in POOLS], rotation=15, ha="right", fontsize=9)
+    ax.set_yscale("log")
+    ax.legend(fontsize=9)
+    ax.grid(True, which="both", axis="y", alpha=0.3)
+
+    # Annotate reductions on Pool 4 and Pool 5
+    p5_fp16 = PAYLOAD_BYTES[("pool5", "fp16")]
+    reduction = 100 * (1 - p5_fp16 / raw_bytes)
+    ax.annotate(
+        f"-{reduction:.1f}% vs raw",
+        xy=(4 + width/2, p5_fp16),
+        xytext=(4 + width/2, p5_fp16 * 0.4),
+        ha="center", fontsize=8, color="#55a868", fontweight="bold",
+        arrowprops=dict(arrowstyle="->", color="#55a868", lw=1),
+    )
+
+    try:
+        fig.tight_layout()
+    except Exception:
+        pass
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {output_path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -285,6 +333,9 @@ def main():
     plot_tradeoff(
         accuracy_rows, recon_rows,
         args.output / "tradeoff_scatter.png",
+    )
+    plot_payload_vs_split(
+        args.output / "payload_vs_split.png",
     )
 
     print(f"All figures saved to {args.output}")
