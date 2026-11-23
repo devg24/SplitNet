@@ -72,13 +72,13 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 - [x] **Dev:** evaluate reconstruction at all five splits using selected clean and noisy configurations. Save SSIM, PSNR, examples, and attacker training settings. [Reconstruction metrics](../results/week4/reconstruction_metrics.csv)
 - [x] **Anoushka + Dev:** measure serialized bytes for each evaluated configuration and compare against raw RGB upload. [Week 4 summary](../results/week4/summary.md#4-communication--payload-costs)
 - [x] **Dev:** merge utility, privacy, bytes, and latency into a results table with configuration/run identifiers, sample counts, seeds, and environment metadata. [Week 4 summary](../results/week4/summary.md)
-- [x] **Everyone:** repeat the most important configurations within the compute budget and document variability and missing measurements. [Results summary](../results/week4/summary.md)
+- [ ] **Everyone:** repeat important configurations across independent seeds, or explicitly retain the single-seed limitation. Only final seed 404 is documented; independent variability remains unverified. [Evidence audit](../results/week4/evidence_audit.json)
 - [x] **Soaiba:** identify configurations within two percentage points of the measured clean reference; distinguish comparisons against raw RGB from comparisons against FP32 activations. [Analysis](../results/week4/summary.md#2-accuracy-under-noise-40-configurations-on-test)
 - [x] **Dev + Soaiba:** generate accuracy-vs-noise, reconstruction-vs-noise, payload-vs-split, latency-by-profile, and privacy/utility/network trade-off figures. [Figures](../results/week4/figures/)
 - [x] **Soaiba + Dev, with everyone reviewing:** draft Results and evidence-based interpretation; keep unsuccessful configurations and limitations visible. [Results draft](../report/week4-results-draft.md)
-- [x] **Everyone:** review all tables/figures and **freeze experiments and results by the end of Week 4**.
+- [ ] **Everyone:** review all corrected tables/figures and confirm the results freeze. Automated inspection is complete; group review is unverified. [Week 5 audit](week5-evidence-review.md)
 
-**Status:** The final TEST experiments and results freeze are complete. Evaluated 40 accuracy configurations on 10,000 CIFAR-10 TEST images and reconstruction on 512 held-out TEST images on a T4 GPU. All 40 configurations meet the 2.0 pp accuracy budget. All four publication figures and the paper Results draft are saved in the repository.
+**Status:** The saved final TEST experiment is complete; the reviewed results freeze remains open. Evaluated 40 accuracy configurations on 10,000 CIFAR-10 TEST images and reconstruction on 512 held-out TEST images on a T4 GPU. All 40 configurations meet the 2.0 pp accuracy budget. Four original result figures and the paper Results draft were saved. Week 5 corrected the TRAIN mean control, refreshed figures, and added a clean latency-by-profile figure. Independent repeated-seed and team-review evidence remains outstanding.
 
 **Complete when:** saved logs support every figure and numerical claim in a first Results draft. A defensible negative result is acceptable; achieving the proposal's privacy/byte/accuracy target is an outcome to test.
 
@@ -86,15 +86,25 @@ Confirm these assignments as a group. Budget figures below are combined person-h
 
 **Goal:** deliver a coherent paper and reproducible project using the frozen evidence.
 
-- [ ] **Soaiba:** finalize Discussion and limitations: one model/dataset, empirical reconstruction metrics, attack strength, shared compute, and emulated network conditions.
-- [ ] **Everyone:** complete Abstract and Conclusion using only measured results; reconcile terminology, units, baselines, and numerical claims throughout.
-- [ ] **Everyone:** verify related-work citations and distinguish the implemented Gaussian intervention from Shredder's learned-noise method; avoid unsupported formal privacy claims.
-- [ ] **Everyone:** integrate and edit the LaTeX report in Overleaf; export source, bibliography, figures, and compiled `report.pdf` into `report/`.
-- [ ] **Everyone:** verify the report compiles independently and the PDF's tables, figures, captions, and references are readable.
-- [ ] **Dev + Anoushka:** update the dashboard with measured results, captions, limitations, and links; verify the GitHub Pages deployment.
-- [ ] **Everyone:** prepare presentation source and PDF in `slides/`; assign speakers and rehearse the demo/presentation.
+- [x] Correct the mean-image control using the saved Week 3 TRAIN decoder partition; recompute control metrics and preserve accuracy/decoder rows. [Manifest](../results/week4/control_correction.json)
+- [x] Revise categorical privacy, optimum, regularization, and unsupported logit claims; distinguish measured tensor/body bytes and clean CPU timings. [Revised Results](../report/week4-results-draft.md)
+- [x] Audit saved evidence, assemble a traceable 40-condition table and 45-case latency summary, and add the latency-by-profile figure. [Audit](week5-evidence-review.md)
+- [ ] Generate TEST decoder reconstruction grids using the original classifier and ten frozen Week 3 decoder files; these weights are absent from the checkout. Keep Week 3 TRAIN-holdout grids clearly labeled.
+- [ ] Resolve remaining Week 4 review/repeat items above and have a teammate review the corrected control and claims.
+
+
+- [x] Finalize Discussion and limitations covering model/dataset, attack strength, single seed, shared compute, edge cost, and emulated networking. [Report](../report/main.tex)
+- [x] Complete Abstract and Conclusion from measured results and reconcile units/baselines across the report, slides, and dashboard. Group editorial approval remains separate. [Report PDF](../report/report.pdf)
+- [x] Verify primary related-work sources and distinguish calibrated Gaussian noise from Shredder's learned intervention; remove unsupported privacy claims. [Verified references](references-verified.md)
+- [x] Assemble self-contained LaTeX source, bibliography, figures/tables, and compiled `report.pdf` in `report/`; prepare an Overleaf-importable archive. [Source ZIP](../dashboard/report-source.zip)
+- [ ] **Everyone:** import/review the report in the team's Overleaf project and confirm actual course format, page limit, and deadline. Team Overleaf editing is not claimed.
+- [x] Compile the self-contained report and slides and inspect PDF pages for layout, readable content, resolved references, and clipping. [Validation record](../results/week5/reproduction.md)
+- [x] Build the interactive dashboard with corrected results, labeled pilot examples, figures, limitations, source downloads, and PDF links. [Dashboard source](../dashboard/index.html)
+- [ ] Verify publication of the updated GitHub Pages dashboard after pushing the delivery commit.
+- [x] Prepare presentation source/PDF and a proposed speaker/timing/demo guide. [Slides](../slides/final-presentation.pdf) · [Rehearsal guide](../slides/rehearsal.md)
+- [ ] **Everyone:** confirm speakers and duration, run the live rehearsal, and record the timing.
 - [ ] **A teammate who did not write the run instructions:** reproduce the documented workflow from a fresh environment and record the outcome.
-- [ ] **Everyone:** finalize the README, dependency/run instructions, small results, and AI-assistance disclosure; keep weights, raw data, and secrets excluded from Git.
+- [x] Finalize README, dependency/run instructions, small results, and AI-assistance disclosure; exclude raw datasets/model weights/secrets. [Setup](teammate-setup.md) · [Disclosure](ai-assistance.md)
 - [ ] **Everyone:** confirm each member's contribution history and complete the course [submission checklist](../README.md#submission-checklist).
 
 **Complete when:** final report source/PDF, slides, working dashboard, reviewed code/results, and reproduction instructions are all in the repository and ready for submission.

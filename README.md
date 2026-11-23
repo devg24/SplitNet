@@ -4,13 +4,17 @@
 
 **Team:** SplitNet
 
-| Name | UNI | GitHub |
-| ---- | --- | ------ |
-| Soaiba Nuzhat | sn3093 | TBD |
-| Anoushka | ak5446 | TBD |
-| Dev | dg3513 | TBD |
+| Name | UNI |
+| ---- | --- |
+| Soaiba Nuzhat | sn3093 |
+| Anoushka Khajanchi | ak5446 |
+| Dev Goyal | dg3513 |
 
-**One-line summary:** Evaluate how activation split depth, FP16 transmission, and Gaussian noise affect CIFAR-10 reconstruction leakage, classification accuracy, and transmission/latency costs. Findings pending.
+**Measured summary:** All 40 final TEST configurations meet the two-percentage-point accuracy budget. Pool 5 FP16 at alpha 0.50 scores 92.38% accuracy, 0.1453 reconstruction SSIM under the tested decoder, and 1,024 tensor bytes/image. The corrected TRAIN mean scores 0.1341 SSIM. These empirical results do not establish formal privacy or resistance to every attacker.
+
+**Report:** [PDF](report/report.pdf) · [LaTeX source](report/main.tex) · [Bibliography](report/references.bib)
+
+**Presentation:** [PDF](slides/final-presentation.pdf) · [Source](slides/main.tex) · [Rehearsal guide](slides/rehearsal.md)
 
 **Dashboard:** `https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/` (see [Dashboard](#dashboard))
 
@@ -45,6 +49,11 @@ This structure is a suggestion, not a straitjacket. Keep the top-level folders s
 **Teammates starting here:** follow the [setup and weights-download guide](misc/teammate-setup.md)
 for cloning, downloading/extracting the exact checkpoint, verifying its checksum,
 and reproducing the baseline. Model weights are not included in Git.
+
+For a complete local setup, including networking, plotting, and checks, install
+`python -m pip install -e '.[dev,network,figures]'`.
+[Fresh-environment validation](results/week5/environment.json) and
+[test output](results/week5/pytest.txt) record the tested versions; they do not replace independent teammate review.
 
 The Week 1 baseline code lives in `src/splitnet/`. The upstream model is the
 **28.15M-parameter CIFAR-10 VGG11-BN** from
@@ -119,6 +128,40 @@ include selected levels, held-out reconstruction metrics and examples. The
 [privacy methodology](report/week3-privacy-methodology.md) explains the data
 partitions, calibration, decoder training and scoring.
 
+### Week 5 control correction and evidence tables
+
+The original Week 4 control used its TEST evaluation subset to construct a mean image.
+The corrected control uses the saved Week 3 `decoder_train` TRAIN indices instead.
+See [correction and evidence review](misc/week5-evidence-review.md) before reusing results.
+
+```bash
+# Control-only correction/recheck: CIFAR-10 required; classifier/decoder weights not needed.
+python -m splitnet.correct_control --results-dir results/week4
+# Rebuild combined table and audit from saved measurements; no weights/data needed.
+python -m splitnet.evidence
+# Refresh result plots and clean HTTP latency comparison.
+python -m pip install -e '.[figures]'
+python -m splitnet.figures
+```
+
+The correction command is idempotent for an already-corrected matching result folder.
+For a new full TEST run, `python -m splitnet.week4` now constructs the control from
+`results/week3/partitions.json`. This full run requires the classifier and frozen decoders.
+
+### Dashboard and release checks
+
+```bash
+# Rebuild data, plots copied from saved results, source ZIPs, and dashboard PDF copies.
+python misc/build_deliverables.py
+python misc/validate_release.py
+# Actual HTTP protocol smoke using a random model; no data/weights needed.
+python misc/smoke_http.py
+# Preview the static site (separate port from the inference server).
+python -m http.server 8766 --directory dashboard
+```
+
+Open `http://127.0.0.1:8766/`. The dashboard supports all 40 settings, clean latency reference profiles, table filtering/sorting, labeled pilot images, downloadable results, and the paper/slides. Source CSVs remain authoritative. Rebuild after updating any report or slide PDF.
+
 ## Final report (LaTeX + Overleaf)
 
 - Write the report in **LaTeX using [Overleaf](https://www.overleaf.com/)**.
@@ -138,10 +181,10 @@ If your site needs a build step (e.g. `npm run build`), edit the marked section 
 
 ## Submission checklist
 
-- [ ] README filled in (team, summary, how to reproduce)
-- [ ] Code in `src/` runs from a clean clone
-- [ ] Final report source **and** PDF in `report/`
-- [ ] Slides (PDF) in `slides/`
+- [x] README filled in (team, measured summary, reproduction commands)
+- [ ] Independent teammate reproduction from a clean clone (agent fresh-environment tests and synthetic HTTP smoke are recorded; pretrained/frozen-weight reproduction pending)
+- [x] Self-contained final report source **and** compiled PDF in `report/` (group review and course-format confirmation pending)
+- [x] Slides PDF and editable source in `slides/`; speaker plan/rehearsal checklist prepared
 - [ ] Dashboard live on GitHub Pages and linked at the top of this README
 - [ ] No secrets, API keys, or large raw datasets committed
 - [ ] Every team member has commits in the repo

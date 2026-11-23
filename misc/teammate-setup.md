@@ -1,4 +1,4 @@
-# Teammate setup: Week 1
+# Teammate setup and final reproduction
 
 You need a local copy of the weights only if you will run model inference on that machine. Tests and paper/results review work without weights. A shared GPU machine needs one shared copy.
 
@@ -15,7 +15,7 @@ python -m pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` instead of the two environment creation/activation commands above. The remaining Python commands are the same. On an existing checkout, use `git pull --ff-only` from the project root to get updates; finish or save any local changes first. Expected test result: **3 passed**. No GPU, data, or weights are needed for these tests.
+On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` instead of the two environment creation/activation commands above. The remaining Python commands are the same. On an existing checkout, use `git pull --ff-only` from the project root to get updates; finish or save any local changes first. The current suite includes **13 tests**; see the recorded [test output](../results/week5/pytest.txt). No GPU, data, or weights are needed for these tests.
 
 ## 2. Download the pretrained weights
 
@@ -75,3 +75,43 @@ Then rerun the evaluation commands. Keep the checksum check enabled. Download lo
 ## What to send back to the team
 
 Record whether tests passed, your full-test accuracy, checkpoint SHA256, device, and any installation issues. Review [the measured results](../results/week1_summary.md) and [Week 1 checklist](week1-plan.md). Coordinate the shared GPU schedule and Week 2 deployment placement together.
+
+## Final delivery workflow
+
+For networking, figures, and tests, install `python -m pip install -e '.[dev,network,figures]'`.
+The exact locally tested versions are in [requirements-tested.txt](requirements-tested.txt).
+The GPU evaluation intentionally ran without torchvision; retain the shared CUDA PyTorch and use
+`python -m pip install --no-deps -e .` only after verifying the needed NumPy/dependencies are already installed.
+Do not replace the shared CUDA environment with the laptop package versions.
+
+Weight-free checks:
+
+```bash
+python -m pytest -q
+python misc/smoke_http.py
+python -m splitnet.evidence
+python misc/build_deliverables.py
+python misc/validate_release.py
+```
+
+The smoke uses a seeded random classifier and actual localhost HTTP, checking raw RGB and all
+five pools/both precisions on batches of three and one. It verifies protocol behavior, not pretrained utility.
+
+With data but no model weights, `python -m splitnet.correct_control --results-dir results/week4`
+rechecks the fixed TRAIN control without changing matching corrected files.
+
+For pretrained smoke evaluation use the Week 1 commands above. For final reconstruction you also need all ten
+original `checkpoints/week3/pool*_clean.pt` and `pool*_noise_aware.pt` files from Anoushka, or retrain using the saved
+Week 3 configuration into a different output folder. Retrained weights must not be represented as the exact original
+frozen decoder run. Use `python -m splitnet.week4 --output results/tmp/week4_check --max-samples 256 --recon-count 64`
+for a small frozen-weight check. Full defaults evaluate all 10,000 TEST images and 512 reconstructions.
+
+To verify the report independently, copy `report/` to a clean directory and compile `main.tex` with Tectonic or latexmk.
+Use `report/README.md` for the Overleaf import. Slides have their own self-contained source and rehearsal guide.
+
+## Independent review record (teammate to complete)
+
+The agent has run fresh-environment validation; an independent teammate has not yet signed off.
+Record your name/date, environment, test outcome, pretrained smoke/baseline accuracy, checkpoint hash,
+which decoder files you used, installation issues, and any numerical differences in a new reviewed result file.
+Do not check off independent reproduction based only on the agent's recorded run.

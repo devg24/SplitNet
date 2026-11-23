@@ -171,3 +171,46 @@ def test_normal_like_shape_and_seed():
     g3 = torch.Generator().manual_seed(456)
     n3 = normal_like(activation, g3)
     assert not torch.allclose(n1, n3)
+
+
+def test_mean_control_uses_only_saved_train_partition(tmp_path, monkeypatch):
+    import numpy as np
+    from splitnet import week4
+
+    train_data = np.stack([np.full((32, 32, 3), v, dtype=np.uint8)
+                           for v in (0, 60, 120, 255)])
+    calls = []
+    class Dataset:
+        data = train_data
+        def __len__(self):
+            return len(self.data)
+    def loader(root, *, train, download):
+        calls.append(train)
+        assert train is True
+        return Dataset()
+    monkeypatch.setattr(week4, "get_cifar10", loader)
+    partitions = tmp_path / "partitions.json"
+    partitions.write_text(json.dumps({"dataset": "CIFAR-10 TRAIN",
+                                      "indices": {"decoder_train": [1, 2]}}))
+    mean, source = week4.load_training_mean("unused", partitions)
+    torch.testing.assert_close(mean, torch.full((1, 3, 32, 32), 90 / 255))
+    assert source["partition"] == "decoder_train" and source["samples"] == 2
+    assert source["dataset"] == "CIFAR-10 TRAIN"
+    original = mean.clone()
+    for value in (0, 255):
+        test = torch.full((3, 3, 32, 32), value, dtype=torch.uint8)
+        metrics = week4.evaluate_mean_control(mean, test, batch_size=2)
+        assert all(torch.isfinite(torch.tensor(v)) for v in metrics.values())
+        expected = week4.image_metrics(mean.expand(3, -1, -1, -1), test.float() / 255).mean(0)
+        torch.testing.assert_close(torch.tensor(list(metrics.values())), expected)
+        torch.testing.assert_close(mean, original)
+    assert calls == [True]
+
+
+def test_mean_control_rejects_test_partition(tmp_path):
+    import pytest
+    from splitnet.week4 import load_training_mean
+    path = tmp_path / "wrong.json"
+    path.write_text(json.dumps({"dataset": "CIFAR-10 TEST", "indices": {"decoder_train": [0]}}))
+    with pytest.raises(ValueError, match="TRAIN"):
+        load_training_mean("unused", path)

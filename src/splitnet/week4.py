@@ -10,6 +10,7 @@ Usage:
 """
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -71,6 +72,40 @@ def load_week3_config(path):
     return scales, levels, width
 
 
+def load_training_mean(data_root, partitions_path):
+    """Build an input-independent control from the frozen decoder TRAIN indices."""
+    with open(partitions_path, encoding="utf-8") as stream:
+        partitions = json.load(stream)
+    if partitions["dataset"] != "CIFAR-10 TRAIN":
+        raise ValueError("Mean-image control requires CIFAR-10 TRAIN partitions")
+    dataset = get_cifar10(data_root, train=True, download=True)
+    indices = partitions["indices"]["decoder_train"]
+    if (not indices or len(set(indices)) != len(indices)
+            or any(type(i) is not int or i < 0 or i >= len(dataset) for i in indices)):
+        raise ValueError("Invalid decoder_train indices")
+    train = torch.from_numpy(dataset.data[indices]).permute(0, 3, 1, 2).contiguous()
+    mean_image = train.float().mean(dim=0, keepdim=True).div_(255)
+    provenance = {
+        "dataset": "CIFAR-10 TRAIN", "partition": "decoder_train",
+        "samples": len(indices), "partitions_path": str(partitions_path),
+        "partitions_sha256": checksum(partitions_path),
+        "indices_sha256": hashlib.sha256(json.dumps(indices).encode()).hexdigest(),
+    }
+    return mean_image, provenance
+
+
+@torch.inference_mode()
+def evaluate_mean_control(mean_image, images, batch_size=128):
+    """Score a fixed TRAIN mean on TEST; never fit anything on TEST."""
+    if len(images) < 1 or batch_size < 1:
+        raise ValueError("Non-empty images and positive batch size required")
+    batches = []
+    for batch in images.split(batch_size):
+        target = batch.float().div(255)
+        batches.append(image_metrics(mean_image.expand_as(target), target))
+    return dict(zip(METRICS, torch.cat(batches).mean(0).tolist()))
+
+
 def load_decoder(pool, name, decoder_dir, width):
     """Load a frozen Week 3 decoder from its saved state dict."""
     shape = SAMPLE_SHAPES[pool]
@@ -124,7 +159,7 @@ def accuracy_sweep(model, images, labels, scales, levels, device, batch_size):
 
 @torch.inference_mode()
 def reconstruction_eval(model, decoder_dir, width, images, scales, levels,
-                        device, batch_size, seed):
+                        device, batch_size, seed, *, mean_image):
     """Evaluate frozen Week 3 decoders on TEST images at all five pools.
 
     Uses the same evaluation conditions as Week 3 (mean-image control, clean
@@ -134,10 +169,7 @@ def reconstruction_eval(model, decoder_dir, width, images, scales, levels,
     all_rows = []
     all_previews = {}
 
-    # Mean-image control computed from the evaluation subset.
-    # Ideally this would use TRAIN (since the attacker has TRAIN), but the
-    # difference is negligible for CIFAR-10. Documented in the summary.
-    mean_image = images.float().mean(dim=0, keepdim=True).div_(255)
+    # Caller supplies the fixed TRAIN-derived control, independent of TEST.
 
     for pool_index, pool in enumerate(EXPERIMENT_SPLITS):
         print(f"Reconstruction: processing {pool}", flush=True)
@@ -216,8 +248,8 @@ def save_example_grids(output_dir, images, all_previews, max_alpha):
         print("PIL is not installed on this machine; skipping image grid PNG export. Reconstruction metrics are saved.")
         return
     for pool, previews in all_previews.items():
-        columns = ("Original", "TEST mean", "Clean FP16",
-                   f"Noisy FP16 (\u03b1 {max_alpha:g})")
+        columns = ("Original TEST", "TRAIN mean", "Clean FP16",
+                   f"Noisy FP16 (alpha {max_alpha:g})")
         grid_images = (
             images[:4].float().div(255),
             previews["mean", "none", 0.0],
@@ -266,6 +298,8 @@ def main():
         help="Week 3 run.json with calibration scales and selected noise levels",
     )
     parser.add_argument("--output", type=Path, default=Path("results/week4"))
+    parser.add_argument("--week3-partitions", type=Path,
+                        default=Path("results/week3/partitions.json"))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=64)
@@ -330,10 +364,11 @@ def main():
     # --- 2. Reconstruction evaluation on a TEST subset ---
     recon_count = min(args.recon_count, n_samples)
     recon_images = all_images[:recon_count]
+    mean_image, mean_provenance = load_training_mean(args.data_root, args.week3_partitions)
 
     recon_rows, all_previews = reconstruction_eval(
         model, args.decoder_dir, width, recon_images,
-        scales, levels, device, args.batch_size, SEED,
+        scales, levels, device, args.batch_size, SEED, mean_image=mean_image,
     )
     save_csv(args.output / "reconstruction_metrics.csv", recon_rows)
     save_example_grids(args.output, recon_images, all_previews, levels[-1])
@@ -356,6 +391,8 @@ def main():
         "dataset": "CIFAR-10 TEST",
         "accuracy_samples": n_samples,
         "reconstruction_samples": recon_count,
+        "reconstruction_test_indices": list(range(recon_count)),
+        "mean_image_control": mean_provenance,
         "week3_run": str(args.week3_run),
         "decoder_dir": str(args.decoder_dir),
         "decoder_width": width,

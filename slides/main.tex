@@ -1,0 +1,180 @@
+\documentclass[aspectratio=169,14pt]{beamer}
+\geometry{paperwidth=254mm,paperheight=142.875mm}
+\setbeamerfont{normal text}{size=\fontsize{18}{23}}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{ink}{HTML}{142B3C}\definecolor{ocean}{HTML}{005E77}\definecolor{warm}{HTML}{D66E33}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=ocean}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\raise1pt\hbox{\textbullet}}
+\setbeamertemplate{footline}{\hspace{5mm}\scriptsize SplitNet \hfill COMS 6998 \hspace{5mm}\insertframenumber\hspace{5mm}\vspace{3mm}}
+\setbeamertemplate{frametitle}{\vspace{5mm}\insertframetitle\par\vspace{2mm}}
+\setbeamerfont{frametitle}{size=\fontsize{26}{30},series=\bfseries}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{18}{23}}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\newcommand{\source}[1]{\par\vspace{2mm}{\tiny\color{gray}#1}}
+\title{SplitNet}
+\subtitle{Reconstruction, accuracy, and communication\\in edge--cloud inference}
+\author{Soaiba Nuzhat \quad Anoushka Khajanchi \quad Dev Goyal}
+\date{Columbia University \quad COMS 6998 \quad Fall 2026}
+\begin{document}
+\begin{frame}[plain]
+\vspace{8mm}{\small\color{ocean}NETWORKS FOR AI / FINAL PROJECT}\par
+\vspace{8mm}{\fontsize{42}{46}\selectfont SplitNet}\par
+\vspace{5mm}{\Large What does the cloud get to see?}\par
+\vspace{8mm}{\normalsize Reconstruction, utility, and communication\\in a controlled CIFAR-10 / VGG11-BN study}\par
+\vfill{\small Soaiba Nuzhat \quad Anoushka Khajanchi \quad Dev Goyal}\par
+{\small Columbia University \quad Fall 2026}
+\end{frame}
+
+\begin{frame}{Raw images stay local; activations can still leak}
+\begin{itemize}\setlength\itemsep{5mm}
+\item Split inference sends an intermediate representation to the cloud.
+\item The receiving cloud can attempt to reconstruct the original image.
+\item We measure accuracy, reconstruction, bytes, and clean HTTP latency together.
+\end{itemize}
+\vspace{4mm}{\color{ocean}\large Question: how do split depth, FP16, and Gaussian noise change these outcomes?}
+\source{Related work: Kang et al., ASPLOS 2017; Mireshghallah et al., ASPLOS 2020; He et al., ACSAC 2019. Full citations in report/references.bib.}
+\end{frame}
+
+\begin{frame}{System and cloud attacker}
+\begin{tikzpicture}[every node/.style={font=\normalsize,align=center},box/.style={draw=ink,rounded corners,minimum height=15mm,text width=39mm},>={Latex}]
+\node[box] (edge) {Edge\\RGB to selected pool};
+\node[box,right=7mm of edge] (wire) {Noise, then\\FP32 or FP16};
+\node[box,right=7mm of wire] (cloud) {Cloud\\finish classifier};
+\draw[->,thick] (edge)--(wire);\draw[->,thick] (wire)--(cloud);
+\node[below=7mm of wire,text width=110mm] {Cloud knows weights, split, precision, and noise.\\Auxiliary TRAIN data fits the reconstruction decoder.};
+\end{tikzpicture}
+\vspace{3mm}\begin{itemize}
+\item Honest-but-curious recipient; raw target RGB is hidden.
+\item Low reconstruction scores are empirical evidence, not a privacy guarantee.
+\end{itemize}
+\source{Implementation: src/splitnet/model.py, transport.py, privacy.py. No external-interceptor or formal-DP evaluation.}
+\end{frame}
+
+\begin{frame}{Forty frozen settings on the TEST partition}
+\begin{columns}[T]
+\column{.48\textwidth}
+{\color{ocean}\large 5 splits $\times$ 2 precisions $\times$ 4 noise levels}
+\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
+\item All five max-pooling boundaries
+\item FP32 / FP16 transmission
+\item $\alpha=0,0.05,0.20,0.50$
+\item Noise scale fixed on TRAIN
+\end{itemize}
+\column{.48\textwidth}
+{\color{ocean}\large Evaluation scope}
+\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
+\item 10,000 TEST images: accuracy
+\item 512 TEST images: reconstruction
+\item Reference accuracy: 92.39\%
+\item Acceptance threshold: 90.39\%
+\end{itemize}
+\end{columns}
+\source{Final seed 404, Tesla T4. TRAIN partitions and decoder settings frozen in Week 3; TEST manifest: results/week4/run.json.}
+\end{frame}
+
+\begin{frame}{All 40 settings meet the two-point accuracy budget}
+\begin{columns}
+\column{.66\textwidth}\includegraphics[width=\linewidth]{figures/accuracy_vs_noise.png}
+\column{.30\textwidth}
+{\color{ocean}\LARGE 91.03\%}\par Worst accuracy\\Pool 1, $\alpha=0.50$
+\vspace{5mm}\par
+{\color{ocean}\LARGE 1.36 pp}\par Largest drop\\against 92.39\%
+\end{columns}
+\source{10,000 TEST images per condition; one final seed. A one-image increase has no established causal explanation.}
+\end{frame}
+
+\begin{frame}{Depth reduces reconstruction under this decoder}
+\includegraphics[width=\textwidth,height=.60\textheight,keepaspectratio]{figures/reconstruction_vs_noise.png}
+\par\small Clean FP16 SSIM: \textbf{0.918 at Pool 1} versus \textbf{0.146 at Pool 5}.
+\source{512 TEST images. Alpha zero uses a separately trained clean decoder; positive levels share noise-aware weights. Corrected TRAIN mean: 0.1341 SSIM.}
+\end{frame}
+
+\begin{frame}{Pool 5 is close to the mean control, not proof of privacy}
+\begin{center}
+\begin{tabular}{lrr}\toprule
+& SSIM & PSNR (dB)\\\midrule
+Pool 5 FP16, $\alpha=0.50$ & 0.1453 & 13.0632\\
+Fixed TRAIN mean & 0.1341 & 12.6516\\\midrule
+Observed gap & 0.0112 & 0.4116\\\bottomrule
+\end{tabular}
+\end{center}
+\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
+\item One decoder family and training budget; stronger attacks are untested.
+\item The control was corrected to use saved TRAIN indices.
+\item No statistical-equivalence or formal-privacy claim.
+\end{itemize}
+\source{results/week4/reconstruction\_metrics.csv and control\_correction.json. Decoder and accuracy rows were preserved.}
+\end{frame}
+
+\begin{frame}{Only the deepest split beats raw RGB tensor bytes}
+\begin{columns}
+\column{.64\textwidth}\includegraphics[width=\linewidth]{figures/payload_vs_split.png}
+\column{.32\textwidth}
+{\color{ocean}\LARGE 1,024 B}\par Pool 5 FP16\\versus 3,072 B RGB
+\vspace{4mm}\par
+\textbf{66.7\% fewer tensor bytes}\par
+\vspace{3mm}\small Actual request bodies:\\1,079 B versus 3,126 B\\\textbf{65.5\% fewer body bytes}
+\end{columns}
+\source{Body bytes exclude HTTP headers and lower-layer framing. FP16 halves each activation, but Pools 1--4 still exceed raw RGB tensor bytes.}
+\end{frame}
+
+\begin{frame}{Latency depends on the link and computation placement}
+\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{figures/latency_by_profile.png}
+\source{Week 2 laptop CPU, clean HTTP only. Bars p50; marks p95; 100 sequential requests/case after five warm-ups. Loopback with application-level delay emulation.}
+\end{frame}
+
+\begin{frame}{A useful measured candidate, with limits}
+\begin{columns}[T]
+\column{.48\textwidth}{\color{ocean}\large Pool 5 / FP16 / $\alpha=0.50$}
+\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
+\item 92.38\% TEST accuracy
+\item 0.1453 reconstruction SSIM
+\item 1,024 tensor bytes/image
+\item Nearly all features computed on edge
+\end{itemize}
+\column{.48\textwidth}{\color{ocean}\large What remains uncertain}
+\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
+\item Other architectures and datasets
+\item Other attackers and seeds
+\item Physical network conditions
+\item Edge energy and constrained hardware
+\end{itemize}
+\end{columns}
+\source{No universal optimum or dominance claim. Clean CPU HTTP timings are not noisy GPU inference timings.}
+\end{frame}
+
+\begin{frame}{Takeaways and reproducible artifacts}
+\begin{itemize}\setlength\itemsep{5mm}
+\item Deeper splits reconstruct less faithfully under the measured attacker.
+\item FP16 halves activation bytes with almost unchanged accuracy.
+\item Tested Gaussian noise adds modest changes relative to depth.
+\item Deployment decisions still depend on edge compute and the link.
+\end{itemize}
+\vspace{4mm}{\small\color{ocean}\url{https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/}}
+\source{Dashboard links report, source, corrected results, and reproduction instructions. Final TEST decoder images and independent team review remain pending.}
+\end{frame}
+
+\appendix
+\begin{frame}{Appendix: data and attacker protocol}
+\small
+\begin{tabular}{lr}\toprule TRAIN role & Images\\\midrule
+Decoder training & 4,096\\Calibration & 512\\Utility validation & 2,048\\Decoder tuning & 256\\Reconstruction holdout & 512\\\bottomrule\end{tabular}
+\vspace{4mm}\par
+Decoder width 24; eight epochs; Adam 0.001; RGB MSE; tuning selects the best epoch. Noise is added before the wire cast. SSIM uses an $11\times11$ Gaussian window, sigma 1.5, valid windows, and RGB averaging.
+\source{Exact partitions: results/week3/partitions.json. The TRAIN-derived utility pilot is distinct from final TEST evaluation.}
+\end{frame}
+
+\begin{frame}{Appendix: references}
+\small
+Kang et al. \emph{Neurosurgeon: Collaborative Intelligence Between the Cloud and Mobile Edge}. ASPLOS, 2017.\par\vspace{3mm}
+Mireshghallah et al. \emph{Shredder: Learning Noise Distributions to Protect Inference Privacy}. ASPLOS, 2020.\par\vspace{3mm}
+He, Zhang, and Lee. \emph{Model Inversion Attacks Against Collaborative Inference}. ACSAC, 2019.\par\vspace{3mm}
+Wang et al. \emph{Image Quality Assessment: From Error Visibility to Structural Similarity}. IEEE TIP, 2004.\par\vspace{3mm}
+Phan. \emph{PyTorch\_CIFAR10}. GitHub pretrained model repository.
+\end{frame}
+\end{document}

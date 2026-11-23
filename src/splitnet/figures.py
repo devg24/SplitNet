@@ -161,12 +161,12 @@ def plot_reconstruction_vs_noise(recon_rows, output_path):
     if mean_ssim is not None:
         ax1.axhline(
             y=mean_ssim, color="gray", linestyle=":",
-            label=f"Mean-image ({mean_ssim:.3f})",
+            label=f"TRAIN mean ({mean_ssim:.3f})",
         )
     if mean_psnr is not None:
         ax2.axhline(
             y=mean_psnr, color="gray", linestyle=":",
-            label=f"Mean-image ({mean_psnr:.1f} dB)",
+            label=f"TRAIN mean ({mean_psnr:.1f} dB)",
         )
 
     for ax, ylabel, title in [
@@ -179,7 +179,8 @@ def plot_reconstruction_vs_noise(recon_rows, output_path):
         ax.legend(fontsize=8)
         ax.grid(True, alpha=0.3)
 
-    fig.tight_layout()
+    fig.text(0.5, 0.01, "Alpha 0: separately trained clean decoder; positive alpha: shared noise-aware decoder. TEST n=512.", ha="center", fontsize=9)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print(f"Saved {output_path}")
@@ -190,7 +191,7 @@ def plot_tradeoff(accuracy_rows, recon_rows, output_path):
 
     Each point is one (pool, precision, alpha) configuration.
     Point size is proportional to payload bytes; color by pool.
-    Lower SSIM = more private; lower drop = less accuracy cost.
+    Lower SSIM = lower reconstruction under the evaluated decoder; lower drop = less accuracy cost.
     """
     fig, ax = plt.subplots(figsize=(9, 6))
 
@@ -238,7 +239,7 @@ def plot_tradeoff(accuracy_rows, recon_rows, output_path):
             fontsize=8, alpha=0.7, va="top")
 
     ax.set_xlabel("Accuracy drop (percentage points)", fontsize=11)
-    ax.set_ylabel("Reconstruction SSIM (lower = more private)", fontsize=11)
+    ax.set_ylabel("Reconstruction SSIM (evaluated decoder)", fontsize=11)
     ax.set_title("Privacy\u2013Utility Trade-off (CIFAR-10 TEST)", fontsize=12)
     ax.legend(fontsize=8, loc="upper right")
     ax.grid(True, alpha=0.3)
@@ -300,6 +301,35 @@ def plot_payload_vs_split(output_path):
     print(f"Saved {output_path}")
 
 
+
+def plot_latency_by_profile(network, output_path):
+    """Clean HTTP median and p95 on laptop CPU; link shaping is emulated."""
+    profiles = network["benchmark"]["profiles"]
+    cases = ["raw_uint8"] + [f"{p}_fp16" for p in POOLS]
+    labels = ["Raw RGB"] + [f"Pool {i} FP16" for i in range(1, 6)]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+    local = network["benchmark"]["cases"]["local"]["full_local"]["end_to_end_ms"]["p50"]
+    for ax, profile in zip(axes.flat, profiles):
+        values = network["benchmark"]["cases"][profile["name"]]
+        medians = [values[c]["end_to_end_ms"]["p50"] for c in cases]
+        p95 = [values[c]["end_to_end_ms"]["p95"] for c in cases]
+        ax.bar(range(6), medians, color=["#777777"] + [POOL_COLORS[p] for p in POOLS])
+        ax.scatter(range(6), p95, color="black", marker="_", s=100, label="p95")
+        ax.axhline(local, color="gray", linestyle=":", label="Full local p50")
+        ax.set_xticks(range(6), labels, rotation=25, ha="right", fontsize=8)
+        title = profile["name"].replace("_", " ")
+        if profile["mbps"] is not None:
+            title += f" ({profile['mbps']} Mbps, +{profile['rtt_ms']} ms RTT)"
+        ax.set_title(title, fontsize=10)
+        ax.set_ylabel("End-to-end latency (ms)")
+        ax.legend(fontsize=8)
+    fig.suptitle("Clean HTTP inference: p50 bars and p95 markers (100 requests/case)")
+    fig.text(0.5, 0.01, "Week 2 laptop CPU; loopback with application delay emulation. No noisy HTTP measurements.", ha="center", fontsize=9)
+    fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+    fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -310,6 +340,7 @@ def main():
         "--output", type=Path, default=Path("results/week4/figures"),
         help="Output directory for generated figures",
     )
+    parser.add_argument("--week2-results", type=Path, default=Path("results/week2_baseline.json"))
     args = parser.parse_args()
 
     args.output.mkdir(parents=True, exist_ok=True)
@@ -337,6 +368,9 @@ def main():
     plot_payload_vs_split(
         args.output / "payload_vs_split.png",
     )
+
+    with args.week2_results.open() as stream:
+        plot_latency_by_profile(json.load(stream), args.output / "latency_by_profile.png")
 
     print(f"All figures saved to {args.output}")
 

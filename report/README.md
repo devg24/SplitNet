@@ -1,12 +1,23 @@
-# report/
+# SplitNet report
 
-Final report, written in **LaTeX on [Overleaf](https://www.overleaf.com/)**.
+`report.pdf` is the compiled research report. `main.tex`, `references.bib`, `tables/`, and `figures/` are self-contained source.
 
-Put here:
+## Compile independently
 
-- the full LaTeX source: `main.tex` (or similar), `.bib`, figures, `.sty`/`.cls` files
-- the compiled PDF: `report.pdf`
+From this folder, use either:
 
-Export from Overleaf via *Menu → Download → Source*, unzip into this folder, and commit. Remember to re-export after your last edit so the repo matches your final submitted version.
+```bash
+tectonic main.tex
+# Or a conventional TeX Live installation:
+latexmk -pdf main.tex
+```
 
-Delete this README once the real files are in.
+Both produce `main.pdf`; copy/rename it to `report.pdf` for the final repository deliverable.
+
+## Open in Overleaf
+
+Download `dashboard/report-source.zip`, create an Overleaf project using **New Project → Upload Project**, and select that archive. The main document is `main.tex`. Choose pdfLaTeX or XeLaTeX. This archive contains the bibliography, generated tables, and all referenced figures; it needs no files outside the project.
+
+The source is ready for Overleaf import. An upload to a team Overleaf account and team editing/sign-off are not claimed. Confirm the actual course page limit, required template/citation style, and deadline before submitting; the repository did not specify them.
+
+Tables and figure assets are refreshed by `python misc/build_deliverables.py` from the repository root. If underlying results change, regenerate assets, recompile the PDFs, then rerun the builder to refresh the dashboard copies and source ZIPs.

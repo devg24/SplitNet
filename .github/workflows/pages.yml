@@ -25,13 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # --- Optional build step -------------------------------------------
-      # If your dashboard is generated (notebook export, npm build, etc.),
-      # add steps here and change `path` below to the output folder.
-      # - uses: actions/setup-python@v5
-      #   with: { python-version: "3.11" }
-      # - run: pip install -r requirements.txt && python src/build_dashboard.py
-      # ---------------------------------------------------------------------
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Rebuild and validate static delivery assets
+        run: |
+          python misc/build_deliverables.py
+          python misc/validate_release.py
 
       - uses: actions/configure-pages@v5
 

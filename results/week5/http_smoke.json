@@ -1,0 +1,164 @@
+{
+  "scope": "Synthetic random-model HTTP protocol smoke; not pretrained accuracy or final experiment reproduction",
+  "python": "3.14.6",
+  "torch": "2.15.0",
+  "device": "cpu",
+  "cases": [
+    {
+      "mode": "raw",
+      "precision": "uint8",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool1",
+      "precision": "fp32",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool1",
+      "precision": "fp16",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool2",
+      "precision": "fp32",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool2",
+      "precision": "fp16",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool3",
+      "precision": "fp32",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool3",
+      "precision": "fp16",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool4",
+      "precision": "fp32",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool4",
+      "precision": "fp16",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool5",
+      "precision": "fp32",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "pool5",
+      "precision": "fp16",
+      "samples": 3,
+      "logits_match": true,
+      "response_body_bytes": 120
+    },
+    {
+      "mode": "raw",
+      "precision": "uint8",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool1",
+      "precision": "fp32",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool1",
+      "precision": "fp16",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool2",
+      "precision": "fp32",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool2",
+      "precision": "fp16",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool3",
+      "precision": "fp32",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool3",
+      "precision": "fp16",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool4",
+      "precision": "fp32",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool4",
+      "precision": "fp16",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool5",
+      "precision": "fp32",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    },
+    {
+      "mode": "pool5",
+      "precision": "fp16",
+      "samples": 1,
+      "logits_match": true,
+      "response_body_bytes": 40
+    }
+  ],
+  "passed": true,
+  "pretrained_or_frozen_decoder_reproduction": false
+}
