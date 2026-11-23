@@ -173,6 +173,8 @@ Open `http://127.0.0.1:8766/`. The dashboard supports all 40 settings, clean lat
 
 ## Dashboard
 
+**Live dashboard:** [Open the SplitNet dashboard](https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/)
+
 The `dashboard/` folder is published as a static site with **GitHub Pages**. There is no required template: show your results however you like (plain HTML/JS, a notebook export, Plotly/Altair/D3 output, a static-site generator build, ...).
 
 To turn it on, once, per repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. After that, every push to `main` redeploys. Check the **Actions** tab if something fails.
