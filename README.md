@@ -186,8 +186,8 @@ If your site needs a build step (e.g. `npm run build`), edit the marked section 
 - [x] Self-contained final report source **and** compiled PDF in `report/` (group review and course-format confirmation pending)
 - [x] Slides PDF and editable source in `slides/`; speaker plan/rehearsal checklist prepared
 - [ ] Dashboard live on GitHub Pages and linked at the top of this README
-- [ ] No secrets, API keys, or large raw datasets committed
-- [ ] Every team member has commits in the repo
+- [x] Checked tracked files for raw datasets/model weights, large files, and recognizable credential patterns
+- [x] Every team member has authored commits in local history (Week 5 delivery commit awaits push authorization)
 
 ## Notes
 

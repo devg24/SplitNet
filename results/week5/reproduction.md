@@ -8,7 +8,7 @@ Date: November 23, 2026. This is an **agent-run validation**, not independent te
 - Ran the current suite: **13 passed**. Full output is in `pytest.txt`.
 - Ran **22 actual localhost HTTP smoke cases** using a seeded random model: raw RGB and all five splits/both precisions, batches of three and one, comparing returned logits with precision-matched local references. All passed. `http_smoke.json` explicitly labels these synthetic checks; they are not pretrained utility results.
 - Built static dashboard data and assets from saved results. Validated all 40 displayed accuracy/reconstruction conditions against CSVs, corrected control values, local asset references, PDF copies, and source ZIP integrity.
-- Compiled the report and Beamer deck with Tectonic 0.17.0. Both resolve their source assets and bibliography independently of model weights. PDF pages were rendered and inspected. No overfull boxes or undefined references remained in the final compile logs; benign underfull paragraph warnings occur in the report.
+- Compiled the six-page report and 13-slide Beamer deck with Tectonic 0.17.0, then extracted each source ZIP into a clean temporary directory and compiled it independently. Both resolve their included source assets and bibliography without model weights. PDF pages were rendered and inspected. No overfull boxes or undefined references remained in the final compile logs; benign underfull paragraph warnings occur in the report.
 - Browser-tested configuration selection, clean/noisy timing captions, table filtering/sorting, and the existing narrow/mobile and 1280px desktop layouts. The site has no backend or runtime CDN dependencies.
 
 ## Still requires original weights or people
