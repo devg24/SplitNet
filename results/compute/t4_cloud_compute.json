@@ -1,0 +1,14 @@
+{
+  "device": "cuda",
+  "vit_implementation": "deit_lite",
+  "vit_preprocess": "plain PyTorch (deit_lite.preprocess_uint8)",
+  "backbone_state_sha256": "312971a8ba07a912582d3dbc800897fdc102baaa67c16ebfd71877b1a5b84fe8",
+  "device_name": "Tesla T4",
+  "torch": "2.14.0+cu130",
+  "python": "3.14.4",
+  "images": 300,
+  "warmup": 20,
+  "start_index": 2000,
+  "batch_size": 1,
+  "span": "decode + model + logits copy to CPU (cloud_infer), same as the netem server's X-Compute-Ms"
+}
