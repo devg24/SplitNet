@@ -96,7 +96,7 @@ def save_csv(path: Path, rows: list[dict]):
 
 def setup(args):
     torch.set_num_threads(args.threads)
-    models = load_models(args.models, args.vgg_checkpoint, args.vit_head, random_weights=args.random_weights)
+    models = load_models(args.models, args.vgg_checkpoint, args.vit_head, device="cpu", random_weights=args.random_weights)
     test = CIFAR10Dataset(args.data, train=False, download=False)
     cloud = Cloud(args.host, args.port)
     return models, test, cloud
@@ -214,7 +214,7 @@ def main():
         p.add_argument("--label", required=True)
         p.add_argument("--output", default="results/netem/static" if name == "static" else "results/netem/policy")
         p.add_argument("--data", default="data")
-        p.add_argument("--threads", type=int, default=2)
+        p.add_argument("--threads", type=int, default=2, help="edge CPU threads (the edge always runs on CPU)")
         p.add_argument("--vgg-checkpoint", default="checkpoints/vgg11_bn.pt")
         p.add_argument("--vit-head", default="results/vit/accuracy_full/cifar10_head.pt")
         p.add_argument("--random-weights", action="store_true", help="smoke tests only")

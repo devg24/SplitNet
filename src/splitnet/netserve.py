@@ -117,14 +117,16 @@ def main():
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--threads", type=int, default=2, help="torch CPU threads")
+    parser.add_argument("--device", default="cpu", help="cloud device: cpu or cuda (T4)")
     parser.add_argument("--vgg-checkpoint", default="checkpoints/vgg11_bn.pt")
     parser.add_argument("--vit-head", default="results/vit/accuracy_full/cifar10_head.pt")
     parser.add_argument("--random-weights", action="store_true", help="smoke tests only")
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
-    models = load_models(args.models, args.vgg_checkpoint, args.vit_head, random_weights=args.random_weights)
+    models = load_models(args.models, args.vgg_checkpoint, args.vit_head, device=args.device, random_weights=args.random_weights)
     metadata = dict(
-        role="cloud", tcp_nodelay=True, models=args.models, threads=args.threads, random_weights=args.random_weights,
+        role="cloud", tcp_nodelay=True, models=args.models, threads=args.threads, device=args.device,
+        device_name=torch.cuda.get_device_name(0) if args.device.startswith("cuda") else platform.machine(), random_weights=args.random_weights,
         python=platform.python_version(), torch=torch.__version__, numpy=np.__version__, machine=platform.machine(),
     )
     server = ThreadingHTTPServer((args.host, args.port), make_handler(models, threading.Lock(), metadata))
