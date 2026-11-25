@@ -170,6 +170,7 @@ def run_policy(args):
             link.update(int(first["recv_bytes"]), first["recv_ms"], first["network_ms"], first["request_bytes"])
             times.update(budget, first["edge_ms"], first["server_ms"])
             final, escalated, total_ms, sent = first, False, first["total_ms"], first["request_bytes"]
+            parts = {k: first[k] for k in ("edge_ms", "network_ms", "server_ms", "recv_ms")}
             if policy.escalate(budget, first["confidence"]):
                 second = timed_request(cloud, models, "vit", "196", image, index)
                 link.update(int(second["recv_bytes"]), second["recv_ms"], second["network_ms"], second["request_bytes"])
@@ -177,6 +178,7 @@ def run_policy(args):
                 final, escalated = second, True
                 total_ms += second["total_ms"]
                 sent += second["request_bytes"]
+                parts = {k: parts[k] + second[k] for k in parts}
             rows.append(dict(
                 label=args.label, policy=policy.name, t_s=round(t_start, 3), image=index, target=target,
                 budget=budget, escalated=int(escalated), request_bytes=sent, total_ms=round(total_ms, 3),
@@ -184,6 +186,9 @@ def run_policy(args):
                 final_confidence=round(final["confidence"], 5),
                 correct=int(int(np.argmax(final["logits"])) == target),
                 deadline_miss=int(total_ms > args.deadline_ms),  # one deadline for every policy, fixed ones included
+                # Where the time went (summed over both requests when escalated):
+                edge_ms=round(parts["edge_ms"], 3), network_ms=round(parts["network_ms"], 3),
+                server_ms=round(parts["server_ms"], 3), recv_ms=round(parts["recv_ms"], 3),
                 estimate_mbps_before=round(estimate, 3) if estimate is not None else "",
                 base_ms=round(link.base_ms, 3) if link.base_ms is not None else "",
             ))

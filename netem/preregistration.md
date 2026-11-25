@@ -46,3 +46,17 @@ All three are reported whether or not they hold. Per-image rows are kept for eve
   `results/netem/policy/` are reported as a secondary configuration showing hardware sensitivity.
 - **Scoring fix (before the CPU-cloud test runs):** every policy, fixed ones included, is scored against
   the same 100 ms deadline (`--deadline-ms`). The calibration dry run had not counted misses for fixed policies.
+
+## Amendment 2, 2026-11-25, before any complete T4-cloud run
+
+The first T4-cloud attempt was stopped after one policy (fixed-49, step_test r1) and its partial results were
+deleted, for two protocol improvements that apply to all T4-cloud runs:
+
+- Every per-image row now records edge, network, server and body-arrival milliseconds, so deadline misses can
+  be attributed to the edge machine or to the link. In the stopped attempt the fastest requests were
+  11-14 ms faster than the CPU-cloud run (the expected T4 saving) but median edge time was higher, from load on
+  the MacBook running the edge.
+- Policy order is shuffled per trace and repeat (seeded by trace name and repeat number) so drift in the edge
+  machine's speed does not always fall on the same policies.
+
+Settings, hypotheses and scoring are otherwise unchanged. The MacBook is kept plugged in and otherwise idle.

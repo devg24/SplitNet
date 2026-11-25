@@ -37,7 +37,11 @@ for T in $TRACES; do
   DURATION=$((LEN * STEP))
   for R in $(seq 1 $REPEATS); do
     START=$((3000 + 2000 * R))   # each repeat streams different TEST images, same for every policy
-    for P in $POLICIES; do
+    # Policy order is shuffled per trace and repeat (seeded, reproducible) so slow drift in the
+    # edge machine's speed is spread across policies instead of always hitting the same ones.
+    ORDER=$(python3 -c 'import random, sys; p = sys.argv[3:]; random.Random(sys.argv[1] + "-" + sys.argv[2]).shuffle(p); print(" ".join(p))' "$T" "$R" $POLICIES)
+    echo "Order for ${T} r${R}: $ORDER"
+    for P in $ORDER; do
       $DC exec -T edge sh netem/shape.sh 10 20 0     # neutral link during warm-up
       $DC exec -T edge python -m splitnet.netbench policy --policy "$P" --trace netem/traces/$T.csv \
         --delay-ms 10 --duration $DURATION --start $START --deadline-ms $DEADLINE --label ${T}_r$R --output $OUT
