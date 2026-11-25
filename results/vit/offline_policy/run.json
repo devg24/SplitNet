@@ -1,0 +1,7 @@
+{
+  "validation": "results/vit/accuracy_train_validation/train_validation_predictions.npz",
+  "test": "results/vit/accuracy_full/test_predictions.npz",
+  "thresholds": "0.0..1.0 step 0.005",
+  "selection": "On TRAIN validation only; TEST used once with the frozen thresholds.",
+  "escalation_bytes": "bytes(base) + bytes(196) for each escalated image; no partial resend."
+}

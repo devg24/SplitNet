@@ -5,6 +5,7 @@ services:
   cloud:
     build: .
     image: splitnet-netem
+    pull_policy: build
     command: python -m splitnet.netserve --models both --host 0.0.0.0 --port 8080 --threads 2
     cap_add: [NET_ADMIN]
     cpus: 2
@@ -14,6 +15,7 @@ services:
       - ${HOME}/.cache/huggingface:/root/.cache/huggingface:ro
   edge:
     image: splitnet-netem
+    pull_policy: never   # built by the cloud service; never pulled from a registry
     command: sleep infinity
     cap_add: [NET_ADMIN]
     cpus: 2

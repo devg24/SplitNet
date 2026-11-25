@@ -1,0 +1,6 @@
+case,transmitted_tokens,tensor_bytes,bytes_vs_raw_cifar,correct,samples,accuracy_pct,ci95_low_pct,ci95_high_pct,mean_confidence,drop_vs_196_pts,drop_ci95_low,drop_ci95_high,ref_right_budget_wrong,ref_wrong_budget_right,mcnemar_p,within_2pt_budget
+full_fp32,,3072,1.0,451,512,88.086,84.992,90.612,0.9068,,,,,,,
+196,197,75648,24.625,451,512,88.086,84.992,90.612,0.9068,,,,,,,
+147,148,56832,18.5,452,512,88.281,85.206,90.786,0.8996,-0.195,-1.575,1.185,6,7,1,yes
+98,99,38016,12.375,441,512,86.133,82.869,88.858,0.8908,1.953,0.166,3.741,16,6,0.0525,uncertain
+49,50,19200,6.25,409,512,79.883,76.194,83.127,0.8447,8.203,5.324,11.082,51,9,3.09e-08,no
