@@ -13,3 +13,9 @@ Team members should review code, citations, assumptions, and paper wording befor
 For the Week 5 evidence correction, Codex changed the mean-image control to use the saved Week 3 TRAIN decoder indices, recomputed only the five control rows on the original 512 TEST images, and preserved accuracy and decoder rows. It added provenance metadata, focused regression checks, a combined table, a clean latency figure from saved Week 2 logs, and revised claims/checklist status. The correction was run on laptop CPU, separate from the original GPU evaluation. Independent teammate reproduction, repeated-seed experiments, and frozen-weight TEST decoder grids are not claimed.
 
 For the remaining Week 5 deliverables, Codex assembled the LaTeX paper/bibliography, built a static interactive dashboard from saved CSV/JSON evidence, prepared Beamer slides and a proposed rehearsal guide, updated reproduction instructions, and ran package/tests, HTTP protocol, PDF, and asset checks. Primary related-work papers were consulted to verify their attribution and distinction from this experiment. The dashboard labels Week 3 reconstruction images as TRAIN holdout. Human rehearsal, confirmed course requirements, team Overleaf editing, independent teammate review, and missing frozen-weight TEST image generation are not claimed by this automated work.
+
+## Branch `extension-artic`
+
+Claude (Anthropic) helped with this branch: reviewing the existing work and planning the extension, writing and
+debugging code, tests and the network testbed, checking and analyzing results, and drafting documentation.
+Experiments were run by Dev on his MacBook and the course T4.
