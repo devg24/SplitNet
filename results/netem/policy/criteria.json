@@ -1,0 +1,18 @@
+{
+  "step_test": {
+    "H1_not_dominated": true,
+    "H1_dominated_by": [],
+    "H1_fewer_misses_than_fixed196": true,
+    "H1_holds": true,
+    "H2_escalate_more_accurate": true,
+    "note": "Point estimates, as preregistered; see the intervals before reading small differences as real."
+  },
+  "lte_test": {
+    "H1_not_dominated": true,
+    "H1_dominated_by": [],
+    "H1_fewer_misses_than_fixed196": true,
+    "H1_holds": true,
+    "H2_escalate_more_accurate": true,
+    "note": "Point estimates, as preregistered; see the intervals before reading small differences as real."
+  }
+}

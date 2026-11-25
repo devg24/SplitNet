@@ -1,0 +1,18 @@
+{
+  "label": "lte_test_r2",
+  "policy": "fixed-196",
+  "images": 389,
+  "accuracy": 0.8946,
+  "mean_bytes": 75648.0,
+  "p50_ms": 168.337,
+  "p95_ms": 295.73,
+  "deadline_miss_rate": 1.0,
+  "escalation_rate": 0.0,
+  "trace": "netem/traces/lte_test.csv",
+  "delay_ms": 10.0,
+  "start_index": 7000,
+  "duration_s": 70.0,
+  "alpha": 0.3,
+  "deadline_ms": 100.0,
+  "random_weights": false
+}

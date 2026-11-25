@@ -1,0 +1,18 @@
+{
+  "label": "step_test_r2",
+  "policy": "escalate-100ms-t0.835",
+  "images": 592,
+  "accuracy": 0.8682,
+  "mean_bytes": 53279.4,
+  "p50_ms": 94.554,
+  "p95_ms": 295.86,
+  "deadline_miss_rate": 0.2821,
+  "escalation_rate": 0.1841,
+  "trace": "netem/traces/step_test.csv",
+  "delay_ms": 10.0,
+  "start_index": 7000,
+  "duration_s": 80.0,
+  "alpha": 0.3,
+  "deadline_ms": 100.0,
+  "random_weights": false
+}
