@@ -26,14 +26,34 @@ def wilson(k: int, n: int, z: float = 1.959963984540054):
     return 100 * (centre - half), 100 * (centre + half)
 
 
+def time_weighted_miss(data, step_s: float = 0.05):
+    """Secondary metric (not preregistered): share of the run's time during which the request in
+    flight would miss the deadline. The per-image rate under-weights slow stretches for policies
+    that send large payloads, because they complete few images there; this weights time instead."""
+    hits = total = 0
+    for run in data:
+        spans = [(float(r["t_s"]), float(r["t_s"]) + float(r["total_ms"]) / 1000, int(r["deadline_miss"])) for r in run]
+        i, t, end = 0, 0.0, spans[-1][1]
+        while t < end:
+            while i < len(spans) - 1 and spans[i][1] <= t:
+                i += 1
+            start, stop, miss = spans[i]
+            if start <= t < stop:
+                total += 1
+                hits += miss
+            t += step_s
+    return 100 * hits / total if total else float("nan")
+
+
 def summarize(root: Path, trace: str, repeats: int, policies=POLICIES):
     rows = []
     for policy in policies:
-        data = []
+        data, runs = [], []
         for r in range(1, repeats + 1):
             path = root / f"{trace}_r{r}" / f"{policy}.csv"
             if path.exists():
-                data += list(csv.DictReader(path.open()))
+                runs.append(list(csv.DictReader(path.open())))
+                data += runs[-1]
         if not data:
             continue
         n = len(data)
@@ -48,6 +68,7 @@ def summarize(root: Path, trace: str, repeats: int, policies=POLICIES):
             trace=trace, policy=policy, images=n,
             accuracy_pct=round(100 * correct / n, 2), accuracy_ci_low=round(acc_lo, 2), accuracy_ci_high=round(acc_hi, 2),
             miss_pct=round(100 * miss / n, 2), miss_ci_low=round(miss_lo, 2), miss_ci_high=round(miss_hi, 2),
+            time_miss_pct_secondary=round(time_weighted_miss(runs), 2),
             mean_kb=round(statistics.mean(float(d["request_bytes"]) for d in data) / 1000, 2),
             p50_ms=round(statistics.median(float(d["total_ms"]) for d in data), 1),
             escalation_pct=round(100 * statistics.mean(int(d["escalated"]) for d in data), 1),

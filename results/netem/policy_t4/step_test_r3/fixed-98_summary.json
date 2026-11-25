@@ -1,0 +1,43 @@
+{
+  "label": "step_test_r3",
+  "policy": "fixed-98",
+  "images": 743,
+  "accuracy": 0.8775,
+  "mean_bytes": 38016.0,
+  "p50_ms": 93.272,
+  "p95_ms": 222.725,
+  "deadline_miss_rate": 0.3472,
+  "escalation_rate": 0.0,
+  "trace": "netem/traces/step_test.csv",
+  "delay_ms": 10.0,
+  "start_index": 9000,
+  "duration_s": 80.0,
+  "alpha": 0.3,
+  "deadline_ms": 100.0,
+  "random_weights": false,
+  "cloud": {
+    "role": "cloud",
+    "tcp_nodelay": true,
+    "models": "both",
+    "threads": 2,
+    "device": "cpu",
+    "device_name": "aarch64",
+    "random_weights": false,
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4",
+    "machine": "aarch64",
+    "mode": "t4-replay",
+    "replay_sources": [
+      "results/vit/accuracy_full/test_predictions.npz",
+      "results/compute/t4_cloud_compute.csv"
+    ],
+    "replay_compute_ms": {
+      "vit/raw": 5.096,
+      "vit/196": 2.366,
+      "vit/147": 2.226,
+      "vit/98": 2.181,
+      "vit/49": 2.203
+    }
+  }
+}
