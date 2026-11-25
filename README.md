@@ -196,3 +196,16 @@ If your site needs a build step (e.g. `npm run build`), edit the marked section 
 - Commit early and often; use branches/PRs if it helps your team. Contribution history may be looked at.
 - Don't commit credentials. Use environment variables and a `.env` file (already git-ignored).
 - If you used AI tools, note how in `misc/` per the course policy.
+
+### ViT extension (branch `extension-artic`)
+
+```bash
+python -m pip install -e '.[dev,vit]'
+python -m pytest -q
+python -m splitnet.compute_cost        # edge vs cloud parameters and MACs -> results/compute/
+python -m splitnet.vit_accuracy        # 10,000 TEST images, all token budgets -> results/vit/accuracy_full/
+```
+
+`vit_accuracy` downloads the DeiT-Tiny weights through timm on first use and refuses to run if
+they differ from the original run's backbone fingerprint. On a MacBook it uses the MPS GPU
+automatically. See [results/vit/README.md](results/vit/README.md).

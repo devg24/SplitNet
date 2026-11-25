@@ -16,6 +16,7 @@ dependencies = [
 dev = ["pytest>=8"]
 network = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "numpy>=1.26"]
 figures = ["matplotlib>=3.8"]
+vit = ["timm>=1.0.22"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
