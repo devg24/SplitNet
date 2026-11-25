@@ -1,0 +1,19 @@
+{
+  "label": "lte_calibration_r1",
+  "policy": "bandwidth-100ms",
+  "images": 642,
+  "accuracy": 0.824,
+  "mean_bytes": 23391.1,
+  "p50_ms": 95.508,
+  "p95_ms": 157.89,
+  "deadline_miss_rate": 0.405,
+  "escalation_rate": 0.0,
+  "trace": "netem/traces/lte_calibration.csv",
+  "delay_ms": 10.0,
+  "start_index": 5000,
+  "duration_s": 70.0,
+  "alpha": 0.3,
+  "random_weights": false,
+  "deadline_ms": 100.0,
+  "note": "deadline_miss recomputed from total_ms after fixing a bug that never counted misses for fixed policies"
+}

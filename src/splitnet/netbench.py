@@ -180,7 +180,7 @@ def run_policy(args):
                 first_total_ms=round(first["total_ms"], 3), first_confidence=round(first["confidence"], 5),
                 final_confidence=round(final["confidence"], 5),
                 correct=int(int(np.argmax(final["logits"])) == target),
-                deadline_miss=int(total_ms > getattr(policy, "deadline_ms", float("inf"))),
+                deadline_miss=int(total_ms > args.deadline_ms),  # one deadline for every policy, fixed ones included
                 estimate_mbps_before=round(estimate, 3) if estimate is not None else "",
                 base_ms=round(link.base_ms, 3) if link.base_ms is not None else "",
             ))
@@ -199,7 +199,7 @@ def run_policy(args):
                    deadline_miss_rate=round(float(np.mean([r["deadline_miss"] for r in rows])), 4),
                    escalation_rate=round(float(np.mean([r["escalated"] for r in rows])), 4),
                    trace=args.trace, delay_ms=args.delay_ms, start_index=args.start, duration_s=args.duration,
-                   alpha=args.alpha, random_weights=args.random_weights)
+                   alpha=args.alpha, deadline_ms=args.deadline_ms, random_weights=args.random_weights)
     (out / f"{policy.name}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(summary)
 
@@ -232,6 +232,7 @@ def main():
     policy.add_argument("--start", type=int, default=5000, help="first TEST index of the image stream")
     policy.add_argument("--warmup", type=int, default=3, help="requests per rung before the trace starts")
     policy.add_argument("--alpha", type=float, default=0.3, help="EWMA weight for estimates")
+    policy.add_argument("--deadline-ms", type=float, default=100.0, help="deadline every policy is scored against")
     policy.add_argument("--trace", default=None)
     policy.add_argument("--replayer", default="netem/replay_trace.py")
     policy.add_argument("--iface", default="eth0")

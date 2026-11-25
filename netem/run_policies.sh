@@ -26,7 +26,7 @@ for T in $TRACES; do
     for P in $POLICIES; do
       $DC exec -T edge sh netem/shape.sh 10 20 0     # neutral link during warm-up
       $DC exec -T edge python -m splitnet.netbench policy --policy "$P" --trace netem/traces/$T.csv \
-        --delay-ms 10 --duration $DURATION --start $START --label ${T}_r$R
+        --delay-ms 10 --duration $DURATION --start $START --deadline-ms $DEADLINE --label ${T}_r$R
     done
   done
 done
