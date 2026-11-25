@@ -62,3 +62,19 @@ def test_cost_tables_are_consistent():
     vit = vit_costs()
     assert len({(r["edge_params"], r["edge_mmacs"]) for r in vit}) == 1  # edge cost does not depend on budget
     assert [r["cloud_mmacs"] for r in vit] == sorted((r["cloud_mmacs"] for r in vit), reverse=True)
+
+
+def test_deit_lite_matches_timm_exactly():
+    timm = pytest.importorskip("timm")
+    from splitnet.deit_lite import DeiTTiny
+
+    torch.manual_seed(0)
+    reference = timm.create_model("deit_tiny_patch16_224.fb_in1k", pretrained=False, num_classes=0).eval()
+    with torch.no_grad():
+        for parameter in reference.parameters():
+            parameter.normal_(0, 0.05)
+    lite = DeiTTiny().eval()
+    lite.load_state_dict(reference.state_dict(), strict=True)
+    x = torch.randn(2, 3, 224, 224)
+    with torch.no_grad():
+        torch.testing.assert_close(lite(x), reference(x), rtol=0, atol=1e-6)

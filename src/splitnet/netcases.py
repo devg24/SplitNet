@@ -48,18 +48,28 @@ def load_models(which: str, vgg_checkpoint: str, vit_head: str, device: str = "c
 
         models.vgg = CifarVGG11BN().eval().to(device) if random_weights else load_model(vgg_checkpoint, models.device)
     if which in ("vit", "both"):
-        from timm.data import create_transform, resolve_model_data_config
-
         net = vitmod.SplitViT(pretrained=not random_weights, backbone_weights=None if random_weights else backbone_weights)
         if not random_weights:
             vitmod.load_head(net, vit_head)
         models.vit = net.eval().to(device)
-        models.vit_transform = create_transform(**resolve_model_data_config(net.backbone), is_training=False)
+        try:
+            from timm.data import create_transform, resolve_model_data_config
+
+            models.vit_transform = create_transform(**resolve_model_data_config(net.backbone), is_training=False)
+        except ImportError:
+            models.vit_transform = None  # plain-PyTorch preprocessing (timing only), see deit_lite
     return models
 
 
 def vit_input(models: Models, image_hwc: np.ndarray) -> torch.Tensor:
-    """Same preprocessing as torchvision's CIFAR10 + timm eval transform."""
+    """Same preprocessing as torchvision's CIFAR10 + timm eval transform.
+
+    Without timm/Pillow, falls back to deit_lite.preprocess_uint8 (close, not identical).
+    """
+    if models.vit_transform is None:
+        from splitnet.deit_lite import preprocess_uint8
+
+        return preprocess_uint8(image_hwc).to(models.device)
     from PIL import Image
 
     return models.vit_transform(Image.fromarray(image_hwc)).unsqueeze(0).to(models.device)

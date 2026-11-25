@@ -18,6 +18,7 @@ import csv
 import json
 import platform
 import time
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -39,10 +40,24 @@ def main():
     parser.add_argument("--vit-head", default="results/vit/accuracy_full/cifar10_head.pt")
     parser.add_argument("--output", default="results/compute/t4_cloud_compute.csv")
     parser.add_argument("--backbone-weights", default=None, help="local DeiT state dict; default: download via timm")
+    parser.add_argument("--head-archive", default="misc/splitnet_vit_privacy_results_epochs_120.zip")
+    parser.add_argument("--original-run", default="results/vit/original_run/run.json", help="holds the expected backbone fingerprint")
     args = parser.parse_args()
 
     torch.set_num_threads(2)
+    head = Path(args.vit_head)
+    if args.models in ("vit", "both") and not head.exists():
+        # The head is not in Git; take it from the committed privacy archive, as vit_accuracy does.
+        with zipfile.ZipFile(args.head_archive) as archive:
+            head.parent.mkdir(parents=True, exist_ok=True)
+            head.write_bytes(archive.read("vit_privacy_results/original_vit/cifar10_head.pt"))
     cloud = load_models(args.models, args.vgg_checkpoint, args.vit_head, device=args.device, backbone_weights=args.backbone_weights)
+    if cloud.vit is not None and args.backbone_weights:
+        from splitnet.vit import backbone_sha256
+
+        expected = json.loads(Path(args.original_run).read_text()).get("backbone_state_sha256")
+        if expected and backbone_sha256(cloud.vit) != expected:
+            raise SystemExit("DeiT weights differ from the original run's backbone; re-export with python -m splitnet.vit")
     edge = load_models(args.models, args.vgg_checkpoint, args.vit_head, device="cpu", backbone_weights=args.backbone_weights)
     test = CIFAR10Dataset(args.data, train=False, download=False)
     cases = [("vgg", c) for c in VGG_CASES if c != "local" and args.models in ("vgg", "both")]
@@ -66,7 +81,12 @@ def main():
         writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+    from splitnet.vit import backbone_sha256
+
     meta = dict(device=args.device,
+                vit_implementation=getattr(cloud.vit, "implementation", None) if cloud.vit is not None else None,
+                vit_preprocess="timm/PIL" if cloud.vit_transform is not None else "plain PyTorch (deit_lite.preprocess_uint8)",
+                backbone_state_sha256=backbone_sha256(cloud.vit) if cloud.vit is not None else None,
                 device_name=torch.cuda.get_device_name(0) if args.device.startswith("cuda") else platform.machine(),
                 torch=torch.__version__, python=platform.python_version(), images=args.images, warmup=args.warmup,
                 start_index=args.start, batch_size=1,

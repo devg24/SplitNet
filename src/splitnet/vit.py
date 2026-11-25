@@ -101,11 +101,21 @@ class SplitViT(nn.Module):
 
     def __init__(self, pretrained: bool = True, split: int = SPLIT_AFTER_BLOCK, backbone_weights: str | Path | None = None):
         super().__init__()
-        import timm  # local import: only needed when a model is built
-
         # backbone_weights: a plain state-dict file (see export_backbone), for machines
-        # without Hugging Face access such as the course cluster.
-        self.backbone = timm.create_model(MODEL, pretrained=pretrained and backbone_weights is None, num_classes=0).eval()
+        # without Hugging Face access such as the course cluster. Without timm, the
+        # identical plain-PyTorch DeiT-Tiny in splitnet.deit_lite is used instead.
+        try:
+            import timm  # local import: only needed when a model is built
+
+            self.backbone = timm.create_model(MODEL, pretrained=pretrained and backbone_weights is None, num_classes=0).eval()
+            self.implementation = "timm"
+        except ImportError:
+            if pretrained and backbone_weights is None:
+                raise SystemExit("timm is not installed: pass a local backbone file (python -m splitnet.vit on a machine with timm)")
+            from splitnet.deit_lite import DeiTTiny
+
+            self.backbone = DeiTTiny().eval()
+            self.implementation = "deit_lite"
         if backbone_weights is not None:
             state = torch.load(backbone_weights, map_location="cpu", weights_only=True)
             self.backbone.load_state_dict(state, strict=True)
