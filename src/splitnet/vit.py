@@ -99,11 +99,16 @@ def wire_roundtrip(tokens: torch.Tensor) -> torch.Tensor:
 class SplitViT(nn.Module):
     """Frozen DeiT-Tiny backbone, split after block 6, with a CIFAR-10 head."""
 
-    def __init__(self, pretrained: bool = True, split: int = SPLIT_AFTER_BLOCK):
+    def __init__(self, pretrained: bool = True, split: int = SPLIT_AFTER_BLOCK, backbone_weights: str | Path | None = None):
         super().__init__()
         import timm  # local import: only needed when a model is built
 
-        self.backbone = timm.create_model(MODEL, pretrained=pretrained, num_classes=0).eval()
+        # backbone_weights: a plain state-dict file (see export_backbone), for machines
+        # without Hugging Face access such as the course cluster.
+        self.backbone = timm.create_model(MODEL, pretrained=pretrained and backbone_weights is None, num_classes=0).eval()
+        if backbone_weights is not None:
+            state = torch.load(backbone_weights, map_location="cpu", weights_only=True)
+            self.backbone.load_state_dict(state, strict=True)
         self.backbone.requires_grad_(False)
         self.split = split
         self.head = nn.Linear(self.backbone.num_features, 10)
@@ -161,3 +166,20 @@ def backbone_sha256(model: SplitViT) -> str:
         digest.update(name.encode())
         digest.update(tensor.detach().cpu().contiguous().numpy().tobytes())
     return digest.hexdigest()
+
+
+def export_backbone(path: str | Path) -> str:
+    """Save the pretrained DeiT-Tiny backbone as a plain state dict; return its fingerprint."""
+    model = SplitViT(pretrained=True)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    torch.save(model.backbone.state_dict(), path)
+    return backbone_sha256(model)
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Export DeiT-Tiny backbone weights for offline machines")
+    parser.add_argument("--export-backbone", default="checkpoints/deit_tiny_fb_in1k.pt")
+    args = parser.parse_args()
+    print("saved", args.export_backbone, "backbone_state_sha256", export_backbone(args.export_backbone))

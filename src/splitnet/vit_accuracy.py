@@ -104,7 +104,7 @@ def run(args):
         original_accuracy = list(csv.DictReader(archive.read(ORIGINAL_ACCURACY_MEMBER).decode().splitlines()))
         privacy_run = json.loads(archive.read(PRIVACY_RUN_MEMBER))
 
-    model = SplitViT(pretrained=True).eval()
+    model = SplitViT(pretrained=True, backbone_weights=args.backbone_weights).eval()
     head_sha = load_head(model, head_path)
     backbone_sha = backbone_sha256(model)
     expected_sha = original_run.get("backbone_state_sha256")
@@ -228,6 +228,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--max-samples", type=int, default=None, help="smoke runs only")
     parser.add_argument("--allow-backbone-mismatch", action="store_true")
+    parser.add_argument("--backbone-weights", default=None, help="local DeiT state dict (python -m splitnet.vit); default: download via timm")
     args = parser.parse_args()
     if args.output is None:
         args.output = "results/vit/accuracy_full" if args.split == "test" else "results/vit/accuracy_train_validation"

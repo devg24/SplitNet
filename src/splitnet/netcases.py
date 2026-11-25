@@ -39,7 +39,8 @@ class Models:
     device: torch.device = field(default_factory=lambda: torch.device("cpu"))
 
 
-def load_models(which: str, vgg_checkpoint: str, vit_head: str, device: str = "cpu", random_weights: bool = False) -> Models:
+def load_models(which: str, vgg_checkpoint: str, vit_head: str, device: str = "cpu", random_weights: bool = False,
+                backbone_weights: str | None = None) -> Models:
     """``random_weights`` is for smoke tests only: it skips every download."""
     models = Models(device=torch.device(device))
     if which in ("vgg", "both"):
@@ -49,7 +50,7 @@ def load_models(which: str, vgg_checkpoint: str, vit_head: str, device: str = "c
     if which in ("vit", "both"):
         from timm.data import create_transform, resolve_model_data_config
 
-        net = vitmod.SplitViT(pretrained=not random_weights)
+        net = vitmod.SplitViT(pretrained=not random_weights, backbone_weights=None if random_weights else backbone_weights)
         if not random_weights:
             vitmod.load_head(net, vit_head)
         models.vit = net.eval().to(device)
