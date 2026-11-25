@@ -32,3 +32,17 @@ estimator tracks the applied rate. Nothing is tuned on them.
   fixed-147, with a paired 95% interval above zero.
 
 All three are reported whether or not they hold. Per-image rows are kept for every run.
+
+## Amendment, 2026-11-25, written before any T4-cloud run
+
+- **Primary configuration: T4 cloud.** The deployment cloud is a GPU, and the team decided before the
+  CPU-cloud test runs finished that main results use the T4 where hardware changes findings. The T4 measured
+  2.2-2.4 ms of ViT cloud compute per request vs ~15-31 ms on the testbed's CPU (`results/compute/t4_cloud_compute.csv`).
+  T4-cloud runs (`CLOUD=t4 sh netem/run_policies.sh`, results in `results/netem/policy_t4/`) use the same
+  link, traces, repeats, image streams, policies, deadline, threshold and smoothing as above. The only change:
+  the cloud answers after the T4's median compute time for the case, with the same model's precomputed logits
+  (live CPU runs matched them on all 22,502 images). The edge still computes on the testbed CPU.
+- **H1 and H2 are evaluated exactly as above** on the T4-cloud runs. The CPU-cloud runs in
+  `results/netem/policy/` are reported as a secondary configuration showing hardware sensitivity.
+- **Scoring fix (before the CPU-cloud test runs):** every policy, fixed ones included, is scored against
+  the same 100 ms deadline (`--deadline-ms`). The calibration dry run had not counted misses for fixed policies.

@@ -1,0 +1,330 @@
+{
+  "method": "t4_total = measured total - measured CPU cloud compute + T4 median compute; local cases unchanged",
+  "t4_source": "results/compute/t4_cloud_compute.csv",
+  "rankings": {
+    "bandwidth_limited/vgg": {
+      "fastest_networked_cpu": "pool5-fp16",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "local",
+      "networked_order_cpu": [
+        "pool5-fp16",
+        "pool5-fp32",
+        "raw",
+        "pool4-fp16",
+        "pool4-fp32",
+        "pool3-fp16",
+        "pool3-fp32",
+        "pool2-fp16",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "pool5-fp16",
+        "pool5-fp32",
+        "pool4-fp16",
+        "pool3-fp16",
+        "pool4-fp32",
+        "pool2-fp16",
+        "pool3-fp32",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "order_changed": true
+    },
+    "bandwidth_limited/vit": {
+      "fastest_networked_cpu": "raw",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "raw",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "raw",
+        "49",
+        "98",
+        "147",
+        "196"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "49",
+        "98",
+        "147",
+        "196"
+      ],
+      "order_changed": false
+    },
+    "bandwidth_limited_loss1/vgg": {
+      "fastest_networked_cpu": "pool5-fp16",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "local",
+      "networked_order_cpu": [
+        "pool5-fp16",
+        "pool5-fp32",
+        "raw",
+        "pool4-fp16",
+        "pool3-fp16",
+        "pool4-fp32",
+        "pool3-fp32",
+        "pool2-fp16",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "pool5-fp16",
+        "pool5-fp32",
+        "pool4-fp16",
+        "pool3-fp16",
+        "pool4-fp32",
+        "pool2-fp16",
+        "pool3-fp32",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "order_changed": true
+    },
+    "bandwidth_limited_loss1/vit": {
+      "fastest_networked_cpu": "raw",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "raw",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "raw",
+        "49",
+        "98",
+        "147",
+        "196"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "49",
+        "98",
+        "147",
+        "196"
+      ],
+      "order_changed": false
+    },
+    "bandwidth_limited_loss3/vgg": {
+      "fastest_networked_cpu": "pool5-fp16",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "local",
+      "networked_order_cpu": [
+        "pool5-fp16",
+        "pool5-fp32",
+        "raw",
+        "pool4-fp16",
+        "pool4-fp32",
+        "pool3-fp16",
+        "pool3-fp32",
+        "pool2-fp16",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "pool5-fp16",
+        "pool5-fp32",
+        "pool4-fp16",
+        "pool3-fp16",
+        "pool4-fp32",
+        "pool3-fp32",
+        "pool2-fp16",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "order_changed": true
+    },
+    "bandwidth_limited_loss3/vit": {
+      "fastest_networked_cpu": "raw",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "raw",
+        "49",
+        "98",
+        "147",
+        "196"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "49",
+        "98",
+        "147",
+        "196"
+      ],
+      "order_changed": false
+    },
+    "high_latency/vgg": {
+      "fastest_networked_cpu": "pool5-fp16",
+      "fastest_networked_t4": "pool3-fp16",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "local",
+      "networked_order_cpu": [
+        "pool5-fp16",
+        "pool5-fp32",
+        "pool4-fp32",
+        "pool4-fp16",
+        "pool3-fp16",
+        "pool3-fp32",
+        "pool2-fp16",
+        "raw",
+        "pool2-fp32",
+        "pool1-fp16",
+        "pool1-fp32"
+      ],
+      "networked_order_t4": [
+        "pool3-fp16",
+        "pool2-fp16",
+        "pool4-fp32",
+        "pool3-fp32",
+        "pool4-fp16",
+        "raw",
+        "pool2-fp32",
+        "pool1-fp16",
+        "pool5-fp16",
+        "pool5-fp32",
+        "pool1-fp32"
+      ],
+      "order_changed": true
+    },
+    "high_latency/vit": {
+      "fastest_networked_cpu": "raw",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "raw",
+        "98",
+        "49",
+        "147",
+        "196"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "98",
+        "49",
+        "147",
+        "196"
+      ],
+      "order_changed": false
+    },
+    "lan_like/vgg": {
+      "fastest_networked_cpu": "pool5-fp32",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "local",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "pool5-fp32",
+        "raw",
+        "pool5-fp16",
+        "pool4-fp16",
+        "pool3-fp16",
+        "pool4-fp32",
+        "pool3-fp32",
+        "pool2-fp16",
+        "pool2-fp32",
+        "pool1-fp16",
+        "pool1-fp32"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "pool3-fp16",
+        "pool4-fp16",
+        "pool2-fp16",
+        "pool4-fp32",
+        "pool3-fp32",
+        "pool5-fp32",
+        "pool5-fp16",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool1-fp32"
+      ],
+      "order_changed": true
+    },
+    "lan_like/vit": {
+      "fastest_networked_cpu": "49",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "49",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "49",
+        "147",
+        "196",
+        "98",
+        "raw"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "49",
+        "98",
+        "196",
+        "147"
+      ],
+      "order_changed": true
+    },
+    "unshaped/vgg": {
+      "fastest_networked_cpu": "raw",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "raw",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "raw",
+        "pool2-fp32",
+        "pool1-fp32",
+        "pool1-fp16",
+        "pool4-fp16",
+        "pool5-fp32",
+        "pool3-fp32",
+        "pool2-fp16",
+        "pool4-fp32",
+        "pool3-fp16",
+        "pool5-fp16"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "pool1-fp32",
+        "pool1-fp16",
+        "pool2-fp32",
+        "pool2-fp16",
+        "pool3-fp16",
+        "pool3-fp32",
+        "pool4-fp32",
+        "pool4-fp16",
+        "pool5-fp32",
+        "pool5-fp16"
+      ],
+      "order_changed": true
+    },
+    "unshaped/vit": {
+      "fastest_networked_cpu": "196",
+      "fastest_networked_t4": "raw",
+      "fastest_overall_cpu": "196",
+      "fastest_overall_t4": "raw",
+      "networked_order_cpu": [
+        "196",
+        "147",
+        "98",
+        "49",
+        "raw"
+      ],
+      "networked_order_t4": [
+        "raw",
+        "196",
+        "98",
+        "147",
+        "49"
+      ],
+      "order_changed": true
+    }
+  }
+}

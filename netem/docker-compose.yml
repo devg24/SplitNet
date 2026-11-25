@@ -6,7 +6,10 @@ services:
     build: .
     image: splitnet-netem
     pull_policy: build
-    command: python -m splitnet.netserve --models both --host 0.0.0.0 --port 8080 --threads 2
+    # CLOUD_EXTRA adds the T4-replay flags (set by run_policies.sh when CLOUD=t4).
+    command: sh -c "python -m splitnet.netserve --models both --host 0.0.0.0 --port 8080 --threads 2 $${CLOUD_EXTRA}"
+    environment:
+      CLOUD_EXTRA: ${CLOUD_EXTRA:-}
     cap_add: [NET_ADMIN]
     cpus: 2
     working_dir: /repo

@@ -57,8 +57,11 @@ class Cloud:
         self.connection.request("GET", "/health")
         return json.loads(self.connection.getresponse().read())
 
-    def infer(self, model: str, case: str, body: bytes):
-        self.connection.request("POST", "/infer", body, {"X-Model": model, "X-Case": case, "Content-Type": "application/octet-stream"})
+    def infer(self, model: str, case: str, body: bytes, image_index: int | None = None):
+        headers = {"X-Model": model, "X-Case": case, "Content-Type": "application/octet-stream"}
+        if image_index is not None:
+            headers["X-Image"] = str(image_index)  # used only by the T4-replay server
+        self.connection.request("POST", "/infer", body, headers)
         response = self.connection.getresponse()
         payload = response.read()
         if response.status != 200 or len(payload) != 40:
@@ -69,7 +72,7 @@ class Cloud:
         return np.frombuffer(payload, dtype="<f4").copy(), headers
 
 
-def timed_request(cloud: Cloud, models, model: str, case: str, image: np.ndarray) -> dict:
+def timed_request(cloud: Cloud, models, model: str, case: str, image: np.ndarray, image_index: int | None = None) -> dict:
     """One end-to-end request: edge compute + encode, network, cloud, response."""
     started = time.perf_counter()
     if case == "local":
@@ -80,7 +83,7 @@ def timed_request(cloud: Cloud, models, model: str, case: str, image: np.ndarray
                     confidence=float(torch.softmax(torch.from_numpy(logits), -1).max()))
     body = edge_encode(models, model, case, image)
     edge_ms = (time.perf_counter() - started) * 1000
-    logits, headers = cloud.infer(model, case, body)
+    logits, headers = cloud.infer(model, case, body, image_index)
     total = (time.perf_counter() - started) * 1000
     return dict(logits=logits, total_ms=total, edge_ms=edge_ms, network_ms=total - edge_ms - headers["server_ms"],
                 request_bytes=len(body), **{k: v for k, v in headers.items()})
@@ -109,7 +112,7 @@ def run_static(args):
     pings = [cloud.ping_ms() for _ in range(args.pings)]
     for model, case in cases:  # warm-up, not recorded
         for i in range(args.warmup):
-            timed_request(cloud, models, model, case, test.data[args.start + i])
+            timed_request(cloud, models, model, case, test.data[args.start + i], args.start + i)
     rng = random.Random(args.seed)
     rows = []
     for offset in range(args.requests):
@@ -117,7 +120,7 @@ def run_static(args):
         order = cases.copy()
         rng.shuffle(order)  # interleave so slow drift cannot favour one case
         for model, case in order:
-            r = timed_request(cloud, models, model, case, test.data[index])
+            r = timed_request(cloud, models, model, case, test.data[index], index)
             rows.append(dict(
                 label=args.label, model=model, case=case, image=index, target=test.targets[index],
                 correct=int(int(np.argmax(r["logits"])) == test.targets[index]),
@@ -148,7 +151,7 @@ def run_policy(args):
     link, times = LinkEstimator(alpha=args.alpha), StageTimes(alpha=args.alpha)
     # Warm-up before the trace starts: fills the stage-time tables for every rung.
     for i, budget in enumerate([b for b in (49, 98, 147, 196) for _ in range(args.warmup)]):
-        r = timed_request(cloud, models, "vit", str(budget), test.data[args.start - 1 - i])
+        r = timed_request(cloud, models, "vit", str(budget), test.data[args.start - 1 - i], args.start - 1 - i)
         times.update(budget, r["edge_ms"], r["server_ms"])
     replayer = None
     (Path(args.output) / args.label).mkdir(parents=True, exist_ok=True)
@@ -163,12 +166,12 @@ def run_policy(args):
             t_start = time.perf_counter() - t0
             estimate = link.mbps
             budget = policy.choose(link, times)
-            first = timed_request(cloud, models, "vit", str(budget), image)
+            first = timed_request(cloud, models, "vit", str(budget), image, index)
             link.update(int(first["recv_bytes"]), first["recv_ms"], first["network_ms"], first["request_bytes"])
             times.update(budget, first["edge_ms"], first["server_ms"])
             final, escalated, total_ms, sent = first, False, first["total_ms"], first["request_bytes"]
             if policy.escalate(budget, first["confidence"]):
-                second = timed_request(cloud, models, "vit", "196", image)
+                second = timed_request(cloud, models, "vit", "196", image, index)
                 link.update(int(second["recv_bytes"]), second["recv_ms"], second["network_ms"], second["request_bytes"])
                 times.update(196, second["edge_ms"], second["server_ms"])
                 final, escalated = second, True
@@ -199,7 +202,8 @@ def run_policy(args):
                    deadline_miss_rate=round(float(np.mean([r["deadline_miss"] for r in rows])), 4),
                    escalation_rate=round(float(np.mean([r["escalated"] for r in rows])), 4),
                    trace=args.trace, delay_ms=args.delay_ms, start_index=args.start, duration_s=args.duration,
-                   alpha=args.alpha, deadline_ms=args.deadline_ms, random_weights=args.random_weights)
+                   alpha=args.alpha, deadline_ms=args.deadline_ms, random_weights=args.random_weights,
+                   cloud=cloud.health())
     (out / f"{policy.name}_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(summary)
 
