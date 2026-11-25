@@ -1,0 +1,34 @@
+#!/bin/sh
+# Live policy runs on bandwidth traces (Tier 2). Run from the repo root on the host,
+# after netem/preregistration.md is filled in and committed:
+#   sh netem/run_policies.sh                 # test traces, 3 repeats
+#   TRACES="step_calibration lte_calibration" REPEATS=1 sh netem/run_policies.sh   # dry run
+set -e
+DC="docker compose -f netem/docker-compose.yml"
+TRACES=${TRACES:-"step_test lte_test"}
+REPEATS=${REPEATS:-3}
+DEADLINE=${DEADLINE:-100}
+THRESHOLD=${THRESHOLD:?set THRESHOLD from results/vit/offline_policy/matched_bytes.csv (base 98)}
+POLICIES=${POLICIES:-"fixed:49 fixed:98 fixed:147 fixed:196 bandwidth:$DEADLINE escalate:$DEADLINE:$THRESHOLD"}
+
+$DC up -d --build
+until $DC exec -T edge python -c "import http.client as h; c=h.HTTPConnection('cloud',8080,timeout=2); c.request('GET','/ping'); c.getresponse()" 2>/dev/null; do
+  echo "waiting for cloud..."; sleep 3
+done
+# Downlink: 10 ms one-way, no rate limit (responses are 40 bytes). Uplink: the replayer.
+$DC exec -T cloud sh netem/shape.sh 10 none 0
+
+for T in $TRACES; do
+  LEN=$(($(wc -l < netem/traces/$T.csv) - 1)); STEP=$(sed -n 3p netem/traces/$T.csv | cut -d, -f1)
+  DURATION=$((LEN * STEP))
+  for R in $(seq 1 $REPEATS); do
+    START=$((3000 + 2000 * R))   # each repeat streams different TEST images, same for every policy
+    for P in $POLICIES; do
+      $DC exec -T edge sh netem/shape.sh 10 20 0     # neutral link during warm-up
+      $DC exec -T edge python -m splitnet.netbench policy --policy "$P" --trace netem/traces/$T.csv \
+        --delay-ms 10 --duration $DURATION --start $START --label ${T}_r$R
+    done
+  done
+done
+$DC exec -T edge sh netem/shape.sh off; $DC exec -T cloud sh netem/shape.sh off
+echo "Done: results/netem/policy"

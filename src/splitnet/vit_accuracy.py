@@ -1,12 +1,17 @@
 """Full CIFAR-10 TEST accuracy for every ViT token budget (Tier 0.1).
 
+``--split train`` instead scores the 512 TRAIN budget-validation images, which
+the head never trained on; thresholds for the escalation policy are chosen
+there, never on TEST.
+
 Runs all 10,000 TEST images through the exact wire path (edge -> merge ->
 FP16 -> cloud) for each budget, plus the unsplit FP32 model, which is the
 accuracy of both raw upload and full-local inference. Saves per-image logits
 and confidences for the offline policy analysis.
 
     python -m pip install timm            # once, in the project .venv
-    python -m splitnet.vit_accuracy       # writes results/vit/accuracy_full/
+    python -m splitnet.vit_accuracy                  # results/vit/accuracy_full/
+    python -m splitnet.vit_accuracy --split train    # results/vit/accuracy_train_validation/
 
 The fitted head comes from the original run (shipped inside the 120-epoch
 privacy archive), so no head is retrained here.
@@ -113,9 +118,17 @@ def run(args):
     model.to(device)
 
     transform = create_transform(**resolve_model_data_config(model.backbone), is_training=False)
-    test = CIFAR10(args.data, train=False, download=False, transform=transform)
-    n = len(test) if args.max_samples is None else min(args.max_samples, len(test))
-    loader = DataLoader(torch.utils.data.Subset(test, range(n)), batch_size=args.batch_size, shuffle=False, num_workers=0)
+    if args.split == "test":
+        dataset = CIFAR10(args.data, train=False, download=False, transform=transform)
+        indices = list(range(len(dataset)))
+    else:
+        # TRAIN images the head never saw: the original run's budget-validation group.
+        dataset = CIFAR10(args.data, train=True, download=False, transform=transform)
+        indices = [int(i) for i in json.loads(Path(args.partitions).read_text())["train"][args.group]]
+    if args.max_samples is not None:
+        indices = indices[: args.max_samples]
+    n = len(indices)
+    loader = DataLoader(torch.utils.data.Subset(dataset, indices), batch_size=args.batch_size, shuffle=False, num_workers=0)
 
     cases = ["full_fp32", *[str(k) for k in BUDGETS]]
     logits = {case: [] for case in cases}
@@ -140,8 +153,8 @@ def run(args):
     correct = preds == y[None, :]
     confidence = probs.max(-1)
     np.savez_compressed(
-        out / "test_predictions.npz",
-        cases=np.array(cases), test_indices=np.arange(n), labels=y,
+        out / ("test_predictions.npz" if args.split == "test" else "train_validation_predictions.npz"),
+        cases=np.array(cases), split=args.split, indices=np.array(indices), labels=y,
         logits=stacked.astype(np.float32), confidence=confidence.astype(np.float32),
         correct=correct,
     )
@@ -174,7 +187,7 @@ def run(args):
 
     # Reproduction check against the original run's first 1,024 TEST images.
     check = []
-    if n >= 1024:
+    if args.split == "test" and n >= 1024:
         for row in original_accuracy:
             keep = row["keep"]
             now = int(correct[cases.index(keep), :1024].sum())
@@ -186,7 +199,8 @@ def run(args):
         merge_rule="196/147/98: one bipartite step (original). 49: same step applied twice (196->98->49).",
         wire="FP16 little-endian, CLS + kept patch tokens x 192",
         full_fp32_case="Unsplit FP32 model: accuracy of raw upload and of full-local inference",
-        dataset="CIFAR-10 TEST", samples=n, raw_cifar_rgb_bytes=RAW_RGB_BYTES,
+        dataset=f"CIFAR-10 {args.split.upper()}" + ("" if args.split == "test" else f" ({args.group} group of {args.partitions})"),
+        samples=n, raw_cifar_rgb_bytes=RAW_RGB_BYTES,
         hypothetical_native_224_uint8_bytes=NATIVE_224_BYTES,
         two_point_rule="yes = upper 95% bound of the paired drop <= 2.0; no = lower bound > 2.0; else uncertain",
         device=str(device), machine=platform.machine(), python=platform.python_version(),
@@ -204,14 +218,20 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--output", default="results/vit/accuracy_full")
+    parser.add_argument("--output", default=None, help="default: results/vit/accuracy_full (test) or results/vit/accuracy_train_validation (train)")
+    parser.add_argument("--split", choices=("test", "train"), default="test")
+    parser.add_argument("--partitions", default="results/vit/original_run/partitions.json")
+    parser.add_argument("--group", default="budget_validation", help="TRAIN group from the partitions file")
     parser.add_argument("--data", default="data")
     parser.add_argument("--head-archive", default=str(HEAD_ARCHIVE))
     parser.add_argument("--device", default="auto", help="auto, cpu, mps or cuda")
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--max-samples", type=int, default=None, help="smoke runs only")
     parser.add_argument("--allow-backbone-mismatch", action="store_true")
-    run(parser.parse_args())
+    args = parser.parse_args()
+    if args.output is None:
+        args.output = "results/vit/accuracy_full" if args.split == "test" else "results/vit/accuracy_train_validation"
+    run(args)
 
 
 if __name__ == "__main__":
