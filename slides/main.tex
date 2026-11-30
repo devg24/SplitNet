@@ -21,160 +21,216 @@
 \author{Soaiba Nuzhat \quad Anoushka Khajanchi \quad Dev Goyal}
 \date{Columbia University \quad COMS 6998 \quad Fall 2026}
 \begin{document}
-\begin{frame}[plain]
-\vspace{8mm}{\small\color{ocean}NETWORKS FOR AI / FINAL PROJECT}\par
-\vspace{8mm}{\fontsize{42}{46}\selectfont SplitNet}\par
-\vspace{5mm}{\Large What does the cloud get to see?}\par
-\vspace{8mm}{\normalsize Reconstruction, utility, and communication\\in a controlled CIFAR-10 / VGG11-BN study}\par
-\vfill{\small Soaiba Nuzhat \quad Anoushka Khajanchi \quad Dev Goyal}\par
-{\small Columbia University \quad Fall 2026}
-\end{frame}
 
-\begin{frame}{Raw images stay local; activations can still leak}
-\begin{itemize}\setlength\itemsep{5mm}
-\item Split inference sends an intermediate representation to the cloud.
-\item The receiving cloud can attempt to reconstruct the original image.
-\item We measure accuracy, reconstruction, bytes, and clean HTTP latency together.
+\begin{frame}{SplitNet}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Representation, reconstruction and adaptive transmission
+\item Three contributions on CIFAR-10
+\item Soaiba Nuzhat $\cdot$ Anoushka Khajanchi $\cdot$ Dev Goyal\\COMS 6998 $\cdot$ Fall 2026
 \end{itemize}
-\vspace{4mm}{\color{ocean}\large Question: how do split depth, FP16, and Gaussian noise change these outcomes?}
-\source{Related work: Kang et al., ASPLOS 2017; Mireshghallah et al., ASPLOS 2020; He et al., ACSAC 2019. Full citations in report/references.bib.}
 \end{frame}
-
-\begin{frame}{System and cloud attacker}
-\begin{tikzpicture}[every node/.style={font=\normalsize,align=center},box/.style={draw=ink,rounded corners,minimum height=15mm,text width=39mm},>={Latex}]
-\node[box] (edge) {Edge\\RGB to selected pool};
-\node[box,right=7mm of edge] (wire) {Noise, then\\FP32 or FP16};
-\node[box,right=7mm of wire] (cloud) {Cloud\\finish classifier};
-\draw[->,thick] (edge)--(wire);\draw[->,thick] (wire)--(cloud);
-\node[below=7mm of wire,text width=110mm] {Cloud knows weights, split, precision, and noise.\\Auxiliary TRAIN data fits the reconstruction decoder.};
-\end{tikzpicture}
-\vspace{3mm}\begin{itemize}
-\item Honest-but-curious recipient; raw target RGB is hidden.
-\item Low reconstruction scores are empirical evidence, not a privacy guarantee.
+\begin{frame}{Three connected measurement studies}
+\begin{itemize}\setlength\itemsep{3mm}
+\item 1  VGG: split depth, FP16 and Gaussian noise
+\item 2  ViT: token budgets and reconstruction attack duration
+\item 3  Networking: adapt transmissions to bandwidth and confidence
 \end{itemize}
-\source{Implementation: src/splitnet/model.py, transport.py, privacy.py. No external-interceptor or formal-DP evaluation.}
+\source{Report: contributions 1--3}
 \end{frame}
-
-\begin{frame}{Forty frozen settings on the TEST partition}
-\begin{columns}[T]
-\column{.48\textwidth}
-{\color{ocean}\large 5 splits $\times$ 2 precisions $\times$ 4 noise levels}
-\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
-\item All five max-pooling boundaries
-\item FP32 / FP16 transmission
-\item $\alpha=0,0.05,0.20,0.50$
-\item Noise scale fixed on TRAIN
+\begin{frame}{The cloud can inspect the transmitted representation}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Edge computes features $\rightarrow$ network carries representation $\rightarrow$ cloud predicts
+\item An honest-but-curious cloud can also reconstruct the image.
+\item We measure accuracy, reconstruction, bytes and request timing.
 \end{itemize}
-\column{.48\textwidth}
-{\color{ocean}\large Evaluation scope}
-\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
-\item 10,000 TEST images: accuracy
-\item 512 TEST images: reconstruction
-\item Reference accuracy: 92.39\%
-\item Acceptance threshold: 90.39\%
+\source{Core and ViT system/threat model}
+\end{frame}
+\begin{frame}{Contribution 1  Forty VGG settings}
+\begin{itemize}\setlength\itemsep{3mm}
+\item 5 pooling boundaries $\times$ 2 precisions $\times$ 4 noise levels
+\item 10,000 TEST images for accuracy; 512 for reconstruction
+\item Frozen classifier reference: 92.39\%; two-point threshold: 90.39\%
 \end{itemize}
-\end{columns}
-\source{Final seed 404, Tesla T4. TRAIN partitions and decoder settings frozen in Week 3; TEST manifest: results/week4/run.json.}
+\source{results/week4/run.json; accuracy\_sweep.csv}
 \end{frame}
-
-\begin{frame}{All 40 settings meet the two-point accuracy budget}
-\begin{columns}
-\column{.66\textwidth}\includegraphics[width=\linewidth]{figures/accuracy_vs_noise.png}
-\column{.30\textwidth}
-{\color{ocean}\LARGE 91.03\%}\par Worst accuracy\\Pool 1, $\alpha=0.50$
-\vspace{5mm}\par
-{\color{ocean}\LARGE 1.36 pp}\par Largest drop\\against 92.39\%
-\end{columns}
-\source{10,000 TEST images per condition; one final seed. A one-image increase has no established causal explanation.}
-\end{frame}
-
-\begin{frame}{Depth reduces reconstruction under this decoder}
-\includegraphics[width=\textwidth,height=.60\textheight,keepaspectratio]{figures/reconstruction_vs_noise.png}
-\par\small Clean FP16 SSIM: \textbf{0.918 at Pool 1} versus \textbf{0.146 at Pool 5}.
-\source{512 TEST images. Alpha zero uses a separately trained clean decoder; positive levels share noise-aware weights. Corrected TRAIN mean: 0.1341 SSIM.}
-\end{frame}
-
-\begin{frame}{Pool 5 is close to the mean control, not proof of privacy}
-\begin{center}
-\begin{tabular}{lrr}\toprule
-& SSIM & PSNR (dB)\\\midrule
-Pool 5 FP16, $\alpha=0.50$ & 0.1453 & 13.0632\\
-Fixed TRAIN mean & 0.1341 & 12.6516\\\midrule
-Observed gap & 0.0112 & 0.4116\\\bottomrule
-\end{tabular}
-\end{center}
-\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
-\item One decoder family and training budget; stronger attacks are untested.
-\item The control was corrected to use saved TRAIN indices.
-\item No statistical-equivalence or formal-privacy claim.
+\begin{frame}{VGG depth reduces reconstruction under this attacker}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/reconstruction_vs_noise.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Clean FP16 SSIM: 0.918 at Pool 1; 0.146 at Pool 5.
 \end{itemize}
-\source{results/week4/reconstruction\_metrics.csv and control\_correction.json. Decoder and accuracy rows were preserved.}
+\source{results/week4/reconstruction\_metrics.csv}
 \end{frame}
-
-\begin{frame}{Only the deepest split beats raw RGB tensor bytes}
-\begin{columns}
-\column{.64\textwidth}\includegraphics[width=\linewidth]{figures/payload_vs_split.png}
-\column{.32\textwidth}
-{\color{ocean}\LARGE 1,024 B}\par Pool 5 FP16\\versus 3,072 B RGB
-\vspace{4mm}\par
-\textbf{66.7\% fewer tensor bytes}\par
-\vspace{3mm}\small Actual request bodies:\\1,079 B versus 3,126 B\\\textbf{65.5\% fewer body bytes}
-\end{columns}
-\source{Body bytes exclude HTTP headers and lower-layer framing. FP16 halves each activation, but Pools 1--4 still exceed raw RGB tensor bytes.}
-\end{frame}
-
-\begin{frame}{Latency depends on the link and computation placement}
-\includegraphics[width=\textwidth,height=.66\textheight,keepaspectratio]{figures/latency_by_profile.png}
-\source{Week 2 laptop CPU, clean HTTP only. Bars p50; marks p95; 100 sequential requests/case after five warm-ups. Loopback with application-level delay emulation.}
-\end{frame}
-
-\begin{frame}{A useful measured candidate, with limits}
-\begin{columns}[T]
-\column{.48\textwidth}{\color{ocean}\large Pool 5 / FP16 / $\alpha=0.50$}
-\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
-\item 92.38\% TEST accuracy
-\item 0.1453 reconstruction SSIM
-\item 1,024 tensor bytes/image
-\item Nearly all features computed on edge
+\begin{frame}{VGG byte savings require substantial edge computation}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Setting & Tensor bytes & Accuracy & SSIM \\\midrule
+Raw RGB & 3,072 & 92.39\% & Not evaluated \\
+Pool 5 FP16; $\alpha$=0.50 & 1,024 & 92.38\% & 0.1453 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Pool 5 places about 89\% of counted MACs at the edge, but 32.8\% of parameters.
+\item A small payload does not by itself imply lower end-to-end latency.
 \end{itemize}
-\column{.48\textwidth}{\color{ocean}\large What remains uncertain}
-\vspace{4mm}\begin{itemize}\setlength\itemsep{3mm}
-\item Other architectures and datasets
-\item Other attackers and seeds
-\item Physical network conditions
-\item Edge energy and constrained hardware
-\end{itemize}
-\end{columns}
-\source{No universal optimum or dominance claim. Clean CPU HTTP timings are not noisy GPU inference timings.}
+\source{results/week4; results/compute/split\_costs.csv}
 \end{frame}
-
-\begin{frame}{Takeaways and reproducible artifacts}
-\begin{itemize}\setlength\itemsep{5mm}
-\item Deeper splits reconstruct less faithfully under the measured attacker.
-\item FP16 halves activation bytes with almost unchanged accuracy.
-\item Tested Gaussian noise adds modest changes relative to depth.
-\item Deployment decisions still depend on edge compute and the link.
+\begin{frame}{Contribution 2  ViT token budgets}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Tokens & Payload B & Accuracy & Drop pp \\\midrule
+196 & 75,648 & 87.75\% & 0 pp \\
+147 & 56,832 & 87.59\% & 0.16 pp \\
+98 & 38,016 & 86.26\% & 1.49 pp \\
+49 & 19,200 & 81.93\% & 5.82 pp \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Frozen DeiT-Tiny; split after block 6; fitted CIFAR-10 head.
+\item 49 tokens fails the two-point target. All payloads exceed native raw RGB.
 \end{itemize}
-\vspace{4mm}{\small\color{ocean}\url{https://networks-for-ai-coms6998-hw.github.io/project-SplitNet/}}
-\source{Dashboard links report, source, corrected results, and reproduction instructions. Final TEST decoder images and independent team review remain pending.}
+\source{results/vit/accuracy\_full/accuracy.csv}
 \end{frame}
-
+\begin{frame}{ViT reconstruction depends on attacker training}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Patch tokens & SSIM at 20 epochs & SSIM at 60 & SSIM at 120 \\\midrule
+196 & 0.6838 & 0.8401 & 0.8665 \\
+147 & 0.6498 & 0.7943 & 0.8165 \\
+98 & 0.6309 & 0.7657 & 0.7782 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Same 512 TEST images; higher SSIM means better reconstruction.
+\item Separate equally sized attackers; the mean-image control scores 0.1345.
+\end{itemize}
+\source{results/vit/privacy\_epochs\_{20,60,120}/metrics.csv}
+\end{frame}
+\begin{frame}{Merged tokens still support recognizable reconstruction}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/vit_reconstruction_examples.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Original | TRAIN mean | 196 tokens | 147 tokens | 98 tokens
+\end{itemize}
+\source{120-epoch run; fixed TEST indices 0--3}
+\end{frame}
+\begin{frame}{Longer training qualifies apparent reconstruction resistance}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/vit_training.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Merged budgets select epochs 104 and 90; unmerged selects epoch 120.
+\item The 120-epoch budget is explicit; full convergence is not established.
+\end{itemize}
+\source{results/vit/privacy\_epochs\_120/training.json}
+\end{frame}
+\begin{frame}{Contribution 3  Adapt to the link and model confidence}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Bandwidth policy: choose the largest token budget predicted to finish within 100 ms.
+\item Escalation: if the model is unsure, send the same image again at 196 tokens.
+\item Both request bodies and both latencies count.
+\end{itemize}
+\source{Artic (Wu et al., 2026); src/splitnet/policy.py}
+\end{frame}
+\begin{frame}{Separate measured execution from hardware replay}
+\small\begin{center}\begin{tabular}{lr}\toprule
+Configuration & What is measured or substituted \\\midrule
+CPU cloud & Live CPU inference and packet-shaped network \\
+T4 compute profile & GPU compute measured separately on 300 images \\
+Static T4 estimate & CPU compute replaced by T4 median in saved requests \\
+Dynamic T4 replay & Real packet transfer; stored logits and T4 compute delay \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Two containers on one laptop; no live remote-GPU deployment.
+\end{itemize}
+\source{results/compute; results/netem; src/splitnet/static\_t4.py}
+\end{frame}
+\begin{frame}{Cloud hardware changes static placement comparisons}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+5 Mbps / 20 ms RTT & CPU cloud p50 ms & T4 estimate p50 ms \\\midrule
+VGG raw & 41.78 & 29.93 \\
+VGG pool5-fp16 & 37.87 & 30.13 \\
+VGG local & 14.47 & 14.47 \\
+VIT raw & 76.9 & 32.92 \\
+VIT 49 & 105.84 & 85.42 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Raw upload can be preferable when cloud computation is faster.
+\end{itemize}
+\source{results/netem/static\_t4/summary.csv}
+\end{frame}
+\begin{frame}{Adaptive policies trade accuracy against deadline misses}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/policy_tradeoff.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Two test traces; three repeats; a common 100 ms deadline.
+\end{itemize}
+\source{results/netem/policy\_t4/summary.csv; netem/preregistration.md}
+\end{frame}
+\begin{frame}{LTE example  Accuracy recovery costs time and bytes}
+\small\begin{center}\begin{tabular}{lrrrr}\toprule
+Policy & Images & Accuracy & Miss >100 ms & Mean kB \\\midrule
+Fixed 49 & 2375 & 82.36\% & 9.52\% & 19.2 \\
+Fixed 98 & 1943 & 85.85\% & 52.55\% & 38.02 \\
+Fixed 147 & 1564 & 86.76\% & 78.71\% & 56.83 \\
+Fixed 196 & 1278 & 86.85\% & 98.12\% & 75.65 \\
+Bandwidth & 2319 & 84.39\% & 11.73\% & 25.09 \\
+Escalation & 1515 & 86.27\% & 37.89\% & 46.87 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Accuracy concerns each policy's processed images, not an identical paired set.
+\end{itemize}
+\source{T4 replay; pooled across three repeats}
+\end{frame}
+\begin{frame}{Offline escalation did not establish a matched-byte gain}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+Policy & TEST accuracy & Mean bytes \\\midrule
+Fixed 147 & 87.59\% & 56,832 \\
+98 then escalate if unsure & 87.61\% & 56,126 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Paired gain: 0.02 percentage points; 95\% interval -0.307 to 0.347.
+\item McNemar p = 0.952; a gain is not established.
+\end{itemize}
+\source{results/vit/offline\_policy/matched\_bytes.csv}
+\end{frame}
+\begin{frame}{What the combined evidence does not establish}
+\begin{itemize}\setlength\itemsep{3mm}
+\item No formal privacy guarantee or intrinsic VGG-versus-ViT privacy ranking.
+\item No reconstruction result for 49 tokens or two-transmission escalation.
+\item No universal latency optimum or live remote-GPU deployment.
+\end{itemize}
+\source{Scope of the three experiments}
+\end{frame}
+\begin{frame}{Conclusions across the three contributions}
+\begin{itemize}\setlength\itemsep{3mm}
+\item VGG: deeper splits reconstruct less faithfully under the tested decoder.
+\item ViT: fewer tokens reduce bytes, but longer training reveals recoverable content.
+\item Networking: bandwidth adaptation and confidence retries expose an accuracy--deadline tradeoff.
+\end{itemize}
+\source{Report conclusions; frozen experimental evidence}
+\end{frame}
 \appendix
-\begin{frame}{Appendix: data and attacker protocol}
-\small
-\begin{tabular}{lr}\toprule TRAIN role & Images\\\midrule
-Decoder training & 4,096\\Calibration & 512\\Utility validation & 2,048\\Decoder tuning & 256\\Reconstruction holdout & 512\\\bottomrule\end{tabular}
-\vspace{4mm}\par
-Decoder width 24; eight epochs; Adam 0.001; RGB MSE; tuning selects the best epoch. Noise is added before the wire cast. SSIM uses an $11\times11$ Gaussian window, sigma 1.5, valid windows, and RGB averaging.
-\source{Exact partitions: results/week3/partitions.json. The TRAIN-derived utility pilot is distinct from final TEST evaluation.}
+\begin{frame}{Appendix  Distinct baselines and evaluation populations}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+Experiment & Baseline accuracy & TEST images \\\midrule
+VGG core & 92.39\% & 10,000 accuracy; 512 reconstruction \\
+ViT full TEST & 87.75\% & 10,000 accuracy \\
+ViT original pilot & 88.57\% & 1,024 accuracy \\
+ViT privacy subset & 88.28\% & 512 accuracy and reconstruction \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Keep denominators and attacker budgets explicit.
+\end{itemize}
+\source{results/week4; results/vit}
 \end{frame}
-
-\begin{frame}{Appendix: references}
-\small
-Kang et al. \emph{Neurosurgeon: Collaborative Intelligence Between the Cloud and Mobile Edge}. ASPLOS, 2017.\par\vspace{3mm}
-Mireshghallah et al. \emph{Shredder: Learning Noise Distributions to Protect Inference Privacy}. ASPLOS, 2020.\par\vspace{3mm}
-He, Zhang, and Lee. \emph{Model Inversion Attacks Against Collaborative Inference}. ACSAC, 2019.\par\vspace{3mm}
-Wang et al. \emph{Image Quality Assessment: From Error Visibility to Structural Similarity}. IEEE TIP, 2004.\par\vspace{3mm}
-Phan. \emph{PyTorch\_CIFAR10}. GitHub pretrained model repository.
+\begin{frame}{Appendix  Step trace and secondary time-weighted misses}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Policy & Accuracy & Request miss & Time miss \\\midrule
+Fixed 49 & 82.17\% & 19.4\% & 28.98\% \\
+Fixed 98 & 86.16\% & 35.27\% & 50.26\% \\
+Fixed 147 & 87.14\% & 32.66\% & 51.96\% \\
+Fixed 196 & 87.07\% & 58.81\% & 75.3\% \\
+Bandwidth & 83.94\% & 18.06\% & 26.93\% \\
+Escalation & 86.84\% & 28.6\% & 53.81\% \\
+\bottomrule\end{tabular}\end{center}
+\source{results/netem/policy\_t4/summary.csv}
+\end{frame}
+\begin{frame}{Appendix  References and reproducible evidence}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Kang et al. Neurosurgeon. ASPLOS 2017.  Mireshghallah et al. Shredder. ASPLOS 2020.
+\item Touvron et al. DeiT. ICML 2021.  Bolya et al. ToMe. ICLR 2023.
+\item Wu et al. Artic. arXiv:2602.12641, 2026.  Netravali et al. Mahimahi. USENIX ATC 2015.
+\end{itemize}
+\source{Full bibliography and result paths in the report}
 \end{frame}
 \end{document}

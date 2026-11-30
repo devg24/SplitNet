@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import shutil
 import zipfile
+from build_dashboard_extensions import build as build_extensions
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +74,7 @@ def main():
             for path in sorted((ROOT / folder).rglob('*')):
                 if path.is_file() and path.suffix in ['.tex','.bib','.png','.sty','.cls']:
                     archive.write(path,path.relative_to(ROOT / folder))
+    build_extensions()
     manifest = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                 for p in sorted((ROOT/'dashboard').rglob('*')) if p.is_file() and p.name!='build-manifest.json'}
     (ROOT/'dashboard/build-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

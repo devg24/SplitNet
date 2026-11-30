@@ -160,7 +160,7 @@ python misc/smoke_http.py
 python -m http.server 8766 --directory dashboard
 ```
 
-Open `http://127.0.0.1:8766/`. The dashboard supports all 40 settings, clean latency reference profiles, table filtering/sorting, labeled pilot images, downloadable results, and the paper/slides. Source CSVs remain authoritative. Rebuild after updating any report or slide PDF.
+Open `http://127.0.0.1:8766/`. The dashboard follows three contributions: the 40-condition VGG explorer; ViT token budgets and 20/60/120-epoch reconstruction; and fixed/adaptive policies on STEP and LTE traces. Controls distinguish primary request misses from secondary time-weighted misses. It includes explicitly labeled sample sizes, live CPU versus T4-replay scope, negative matched-byte findings, CSVs, and the report, editable PowerPoint and slide PDF. VGG pilot images remain labeled separately from ViT TEST examples. Source CSVs remain authoritative. Rebuild after updating any report or slide PDF.
 
 ## Final report (LaTeX + Overleaf)
 
@@ -177,7 +177,7 @@ Open `http://127.0.0.1:8766/`. The dashboard supports all 40 settings, clean lat
 
 The `dashboard/` folder is published as a static site with **GitHub Pages**. There is no required template: show your results however you like (plain HTML/JS, a notebook export, Plotly/Altair/D3 output, a static-site generator build, ...).
 
-To turn it on, once, per repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. After that, every push to `main` redeploys. Check the **Actions** tab if something fails.
+To turn it on, once, per repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**. After that, every push to `main` redeploys. To publish the reviewed deliverables from a separate branch without merging main, manually run **Deploy dashboard to GitHub Pages** in Actions and select `codex/three-contributions-deliverables` (or run `gh workflow run pages.yml --ref codex/three-contributions-deliverables`). This replaces the public dashboard with that branch’s `dashboard/` contents; it does not modify main. Check the **Actions** tab for deployment status. A later main-branch deployment replaces the site again.
 
 If your site needs a build step (e.g. `npm run build`), edit the marked section in `.github/workflows/pages.yml` and point the upload path at the build output.
 

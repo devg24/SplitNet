@@ -1,0 +1,514 @@
+[
+  {
+    "title": "SplitNet",
+    "body": [
+      "Representation, reconstruction and adaptive transmission",
+      "Three contributions on CIFAR-10",
+      "Soaiba Nuzhat · Anoushka Khajanchi · Dev Goyal\nCOMS 6998 · Fall 2026"
+    ],
+    "table": null,
+    "image": null,
+    "source": "",
+    "notes": "Three measurement studies, not a general privacy guarantee or a universal speedup.",
+    "appendix": false
+  },
+  {
+    "title": "Three connected measurement studies",
+    "body": [
+      "1  VGG: split depth, FP16 and Gaussian noise",
+      "2  ViT: token budgets and reconstruction attack duration",
+      "3  Networking: adapt transmissions to bandwidth and confidence"
+    ],
+    "table": null,
+    "image": null,
+    "source": "Report: contributions 1–3",
+    "notes": "The shared question is what information to transmit and at what system cost. Preserve separate baselines and test populations.",
+    "appendix": false
+  },
+  {
+    "title": "The cloud can inspect the transmitted representation",
+    "body": [
+      "Edge computes features → network carries representation → cloud predicts",
+      "An honest-but-curious cloud can also reconstruct the image.",
+      "We measure accuracy, reconstruction, bytes and request timing."
+    ],
+    "table": null,
+    "image": null,
+    "source": "Core and ViT system/threat model",
+    "notes": "Class identity is already exposed to the cloud. The target here is original RGB. No formal differential privacy or evaluation of other leakage tasks.",
+    "appendix": false
+  },
+  {
+    "title": "Contribution 1  Forty VGG settings",
+    "body": [
+      "5 pooling boundaries × 2 precisions × 4 noise levels",
+      "10,000 TEST images for accuracy; 512 for reconstruction",
+      "Frozen classifier reference: 92.39%; two-point threshold: 90.39%"
+    ],
+    "table": null,
+    "image": null,
+    "source": "results/week4/run.json; accuracy_sweep.csv",
+    "notes": "Noise levels 0, 0.05, 0.20, 0.50; selected on TRAIN. One clean and one noise-aware decoder per pool; eight epochs. All forty VGG conditions satisfy the budget. This does not describe all ViT conditions.",
+    "appendix": false
+  },
+  {
+    "title": "VGG depth reduces reconstruction under this attacker",
+    "body": [
+      "Clean FP16 SSIM: 0.918 at Pool 1; 0.146 at Pool 5."
+    ],
+    "table": null,
+    "image": "reconstruction_vs_noise.png",
+    "source": "results/week4/reconstruction_metrics.csv",
+    "notes": "All 40 VGG accuracies are within two points; worst 91.03%. The noisy Pool 5 setting scores 92.38%, SSIM .145287 and PSNR13.063171. Corrected TRAIN mean SSIM .134119. Clean/noisy use separately trained decoders; no statistical-equivalence claim.",
+    "appendix": false
+  },
+  {
+    "title": "VGG byte savings require substantial edge computation",
+    "body": [
+      "Pool 5 places about 89% of counted MACs at the edge, but 32.8% of parameters.",
+      "A small payload does not by itself imply lower end-to-end latency."
+    ],
+    "table": [
+      [
+        "Setting",
+        "Tensor bytes",
+        "Accuracy",
+        "SSIM"
+      ],
+      [
+        "Raw RGB",
+        "3,072",
+        "92.39%",
+        "Not evaluated"
+      ],
+      [
+        "Pool 5 FP16; α=0.50",
+        "1,024",
+        "92.38%",
+        "0.1453"
+      ]
+    ],
+    "image": null,
+    "source": "results/week4; results/compute/split_costs.csv",
+    "notes": "1024 vs3072 is tensor payload:66.7% reduction. HTTP bodies1079 vs3126:65.5%. Analytical MACs omit several operations and are not runtime or energy.",
+    "appendix": false
+  },
+  {
+    "title": "Contribution 2  ViT token budgets",
+    "body": [
+      "Frozen DeiT-Tiny; split after block 6; fitted CIFAR-10 head.",
+      "49 tokens fails the two-point target. All payloads exceed native raw RGB."
+    ],
+    "table": [
+      [
+        "Tokens",
+        "Payload B",
+        "Accuracy",
+        "Drop pp"
+      ],
+      [
+        "196",
+        "75,648",
+        "87.75%",
+        "0 pp"
+      ],
+      [
+        "147",
+        "56,832",
+        "87.59%",
+        "0.16 pp"
+      ],
+      [
+        "98",
+        "38,016",
+        "86.26%",
+        "1.49 pp"
+      ],
+      [
+        "49",
+        "19,200",
+        "81.93%",
+        "5.82 pp"
+      ]
+    ],
+    "image": null,
+    "source": "results/vit/accuracy_full/accuracy.csv",
+    "notes": "Backbone ImageNet-pretrained; head fitted on4096 TRAIN, selected on512; selectedepoch29. CIFAR32 resized/cropped224. Tokens192valuesFP16 plusCLS. 49uses196->98->49. Bytes includeCLS/excludeheaders. 196/147/98 use single boundary merger, not fullToMe. Own model baseline87.75, distinctVGG92.39. Raw3072 bytes;49payload6.25xraw.",
+    "appendix": false
+  },
+  {
+    "title": "ViT reconstruction depends on attacker training",
+    "body": [
+      "Same 512 TEST images; higher SSIM means better reconstruction.",
+      "Separate equally sized attackers; the mean-image control scores 0.1345."
+    ],
+    "table": [
+      [
+        "Patch tokens",
+        "SSIM at 20 epochs",
+        "SSIM at 60",
+        "SSIM at 120"
+      ],
+      [
+        "196",
+        "0.6838",
+        "0.8401",
+        "0.8665"
+      ],
+      [
+        "147",
+        "0.6498",
+        "0.7943",
+        "0.8165"
+      ],
+      [
+        "98",
+        "0.6309",
+        "0.7657",
+        "0.7782"
+      ]
+    ],
+    "image": null,
+    "source": "results/vit/privacy_epochs_{20,60,120}/metrics.csv",
+    "notes": "155571params perdecoder;4096 fitting,512 tuning,512freshTRAINholdout; seed707;AdamWlr.001wd.001,batch64. RGBMSE. Wireorder observable, hiddenmergemapsnot supplied. TESTneverselectscheckpoint. Trainingdurationsnot independentseedreplications.",
+    "appendix": false
+  },
+  {
+    "title": "Merged tokens still support recognizable reconstruction",
+    "body": [
+      "Original | TRAIN mean | 196 tokens | 147 tokens | 98 tokens"
+    ],
+    "table": null,
+    "image": "vit_reconstruction_examples.png",
+    "source": "120-epoch run; fixed TEST indices 0–3",
+    "notes": "Selected epochs120,104,90. TESTSSIM .866458,.816456,.778197;PSNR24.3295,23.0224,22.2321. Examples illustrative, not allimagesrecognizableclaim. No49token or adaptive joint-exposure reconstruction.",
+    "appendix": false
+  },
+  {
+    "title": "Longer training qualifies apparent reconstruction resistance",
+    "body": [
+      "Merged budgets select epochs 104 and 90; unmerged selects epoch 120.",
+      "The 120-epoch budget is explicit; full convergence is not established."
+    ],
+    "table": null,
+    "image": "vit_training.png",
+    "source": "results/vit/privacy_epochs_120/training.json",
+    "notes": "VGG used8epochs anddifferentdecoder/optimizer. Do not rank architectures bytheirSSIM. More optimizationimproved allViTattacks. .08826 SSIM reduction98vs196withpairedimageCI[-.09164,-.08486],nottrainingseeduncertainty.",
+    "appendix": false
+  },
+  {
+    "title": "Contribution 3  Adapt to the link and model confidence",
+    "body": [
+      "Bandwidth policy: choose the largest token budget predicted to finish within 100 ms.",
+      "Escalation: if the model is unsure, send the same image again at 196 tokens.",
+      "Both request bodies and both latencies count."
+    ],
+    "table": null,
+    "image": null,
+    "source": "Artic (Wu et al., 2026); src/splitnet/policy.py",
+    "notes": "Artic arxiv2602.12641 is AI-oriented video communication; it is not Snowflake Arctic Inference. We adapt feedback/confidence ideas to independent images, not its video pipeline. EstimatorEWMA.3,rollingmin20,start98,fallback49. Threshold.835 TRAINselected atmeanbytebudgetfixed147. Retrycanexceeddeadline;no privacyconstraint.",
+    "appendix": false
+  },
+  {
+    "title": "Separate measured execution from hardware replay",
+    "body": [
+      "Two containers on one laptop; no live remote-GPU deployment."
+    ],
+    "table": [
+      [
+        "Configuration",
+        "What is measured or substituted"
+      ],
+      [
+        "CPU cloud",
+        "Live CPU inference and packet-shaped network"
+      ],
+      [
+        "T4 compute profile",
+        "GPU compute measured separately on 300 images"
+      ],
+      [
+        "Static T4 estimate",
+        "CPU compute replaced by T4 median in saved requests"
+      ],
+      [
+        "Dynamic T4 replay",
+        "Real packet transfer; stored logits and T4 compute delay"
+      ]
+    ],
+    "image": null,
+    "source": "results/compute; results/netem; src/splitnet/static_t4.py",
+    "notes": "tcnetem shapesthepackets, not applicationsleepnetworksimulation. ReplayserverdoeswaitGPUcompute duration, so do notclaimnoapplication sleepsglobally. TwoCPUcores/container. Onein-flightrequest,nocrosstraffic. T4jitter/concurrency/batchingnotmodeled.",
+    "appendix": false
+  },
+  {
+    "title": "Cloud hardware changes static placement comparisons",
+    "body": [
+      "Raw upload can be preferable when cloud computation is faster."
+    ],
+    "table": [
+      [
+        "5 Mbps / 20 ms RTT",
+        "CPU cloud p50 ms",
+        "T4 estimate p50 ms"
+      ],
+      [
+        "VGG raw",
+        "41.78",
+        "29.93"
+      ],
+      [
+        "VGG pool5-fp16",
+        "37.87",
+        "30.13"
+      ],
+      [
+        "VGG local",
+        "14.47",
+        "14.47"
+      ],
+      [
+        "VIT raw",
+        "76.9",
+        "32.92"
+      ],
+      [
+        "VIT 49",
+        "105.84",
+        "85.42"
+      ]
+    ],
+    "image": null,
+    "source": "results/netem/static_t4/summary.csv",
+    "notes": "ForVGGlocalremainsfastestoverallinthisprofile; networkedwinnerchangesfrompool5to raw. ViTrawisfastestnetworkedhereonCPUandT4estimated. T4columnsarecounterfactualsubstitution,notobservedGPUlatency.",
+    "appendix": false
+  },
+  {
+    "title": "Adaptive policies trade accuracy against deadline misses",
+    "body": [
+      "Two test traces; three repeats; a common 100 ms deadline."
+    ],
+    "table": null,
+    "image": "policy_tradeoff.png",
+    "source": "results/netem/policy_t4/summary.csv; netem/preregistration.md",
+    "notes": "Syntheticstep80s,LTE70s;ratestrace-replayedvia netem. Policiesprocessdifferentcounts. Image streamsstart5000/7000/9000; order shuffled. H1/H2holdpointestimatesonly. Estimatormeasureslink,nooracle. Notgeneralstatisticalsuperiority. Timeweightedmissisnon-preregisteredsecondary.",
+    "appendix": false
+  },
+  {
+    "title": "LTE example  Accuracy recovery costs time and bytes",
+    "body": [
+      "Accuracy concerns each policy’s processed images, not an identical paired set."
+    ],
+    "table": [
+      [
+        "Policy",
+        "Images",
+        "Accuracy",
+        "Miss >100 ms",
+        "Mean kB"
+      ],
+      [
+        "Fixed 49",
+        "2375",
+        "82.36%",
+        "9.52%",
+        "19.2"
+      ],
+      [
+        "Fixed 98",
+        "1943",
+        "85.85%",
+        "52.55%",
+        "38.02"
+      ],
+      [
+        "Fixed 147",
+        "1564",
+        "86.76%",
+        "78.71%",
+        "56.83"
+      ],
+      [
+        "Fixed 196",
+        "1278",
+        "86.85%",
+        "98.12%",
+        "75.65"
+      ],
+      [
+        "Bandwidth",
+        "2319",
+        "84.39%",
+        "11.73%",
+        "25.09"
+      ],
+      [
+        "Escalation",
+        "1515",
+        "86.27%",
+        "37.89%",
+        "46.87"
+      ]
+    ],
+    "image": null,
+    "source": "T4 replay; pooled across three repeats",
+    "notes": "Bandwidthmiss11.73vsfixed19698.12;accuracy84.39vs86.85. Escalation86.27acc37.89miss46.87kBvs25.09. Perrequestmissunderweightsslowstretches; secondarytimeweightedLTE98.88/15.24/61.35 forfixed196/bandwidth/escalation. PooledWilsonnotaccounttemporal/imagesdependence.",
+    "appendix": false
+  },
+  {
+    "title": "Offline escalation did not establish a matched-byte gain",
+    "body": [
+      "Paired gain: 0.02 percentage points; 95% interval −0.307 to 0.347.",
+      "McNemar p = 0.952; a gain is not established."
+    ],
+    "table": [
+      [
+        "Policy",
+        "TEST accuracy",
+        "Mean bytes"
+      ],
+      [
+        "Fixed 147",
+        "87.59%",
+        "56,832"
+      ],
+      [
+        "98 then escalate if unsure",
+        "87.61%",
+        "56,126"
+      ]
+    ],
+    "image": null,
+    "source": "results/vit/offline_policy/matched_bytes.csv",
+    "notes": "Full10000TEST. Threshold.835 TRAINonlygridselected. Approximatelymatchedmeanbytes,notequalexact. Base49alsofailsH3:-.11ppCI[-.45,.23]. ReportunsuccessfulresultalongsideH1H2.",
+    "appendix": false
+  },
+  {
+    "title": "What the combined evidence does not establish",
+    "body": [
+      "No formal privacy guarantee or intrinsic VGG-versus-ViT privacy ranking.",
+      "No reconstruction result for 49 tokens or two-transmission escalation.",
+      "No universal latency optimum or live remote-GPU deployment."
+    ],
+    "table": null,
+    "image": null,
+    "source": "Scope of the three experiments",
+    "notes": "OnlyCIFAR10; privacyseed707andVGGpilot303/final404, noindependentattackerseedreplication. Threepolicyrepeats are differentfromthreeindependentmodels. Differentlengthliveprefixeslimitpairedaccuracyclaims. Confidenceuncalibrated; otherattackspossible.",
+    "appendix": false
+  },
+  {
+    "title": "Conclusions across the three contributions",
+    "body": [
+      "VGG: deeper splits reconstruct less faithfully under the tested decoder.",
+      "ViT: fewer tokens reduce bytes, but longer training reveals recoverable content.",
+      "Networking: bandwidth adaptation and confidence retries expose an accuracy–deadline tradeoff."
+    ],
+    "table": null,
+    "image": null,
+    "source": "Report conclusions; frozen experimental evidence",
+    "notes": "Retain unsuccessfulofflinefinding. OriginalVGGfortyconditionswithin2ppdoesnotapplyallbudgets49. No categoricalprivacyor generaloffloading claim. Futurework:joint-exposureattacker, independent seeds, physicalremotecloud.",
+    "appendix": false
+  },
+  {
+    "title": "Appendix  Distinct baselines and evaluation populations",
+    "body": [
+      "Keep denominators and attacker budgets explicit."
+    ],
+    "table": [
+      [
+        "Experiment",
+        "Baseline accuracy",
+        "TEST images"
+      ],
+      [
+        "VGG core",
+        "92.39%",
+        "10,000 accuracy; 512 reconstruction"
+      ],
+      [
+        "ViT full TEST",
+        "87.75%",
+        "10,000 accuracy"
+      ],
+      [
+        "ViT original pilot",
+        "88.57%",
+        "1,024 accuracy"
+      ],
+      [
+        "ViT privacy subset",
+        "88.28%",
+        "512 accuracy and reconstruction"
+      ]
+    ],
+    "image": null,
+    "source": "results/week4; results/vit",
+    "notes": "Privacy98accuracy85.74/drop2.54on512; fullTEST86.26/drop1.49. Different subsets explain differences.",
+    "appendix": true
+  },
+  {
+    "title": "Appendix  Step trace and secondary time-weighted misses",
+    "body": [],
+    "table": [
+      [
+        "Policy",
+        "Accuracy",
+        "Request miss",
+        "Time miss"
+      ],
+      [
+        "Fixed 49",
+        "82.17%",
+        "19.4%",
+        "28.98%"
+      ],
+      [
+        "Fixed 98",
+        "86.16%",
+        "35.27%",
+        "50.26%"
+      ],
+      [
+        "Fixed 147",
+        "87.14%",
+        "32.66%",
+        "51.96%"
+      ],
+      [
+        "Fixed 196",
+        "87.07%",
+        "58.81%",
+        "75.3%"
+      ],
+      [
+        "Bandwidth",
+        "83.94%",
+        "18.06%",
+        "26.93%"
+      ],
+      [
+        "Escalation",
+        "86.84%",
+        "28.6%",
+        "53.81%"
+      ]
+    ],
+    "image": null,
+    "source": "results/netem/policy_t4/summary.csv",
+    "notes": "Timeweightedmetricaddedlaterandnotpreregistered. Countsrequesttimewhenactivewouldmiss;doesnotclaimnewarrivalprocess. Smallgainfixed49vsbandwidthCIs overlap;H1pointestimatenondominationnotpvalue.",
+    "appendix": true
+  },
+  {
+    "title": "Appendix  References and reproducible evidence",
+    "body": [
+      "Kang et al. Neurosurgeon. ASPLOS 2017.  Mireshghallah et al. Shredder. ASPLOS 2020.",
+      "Touvron et al. DeiT. ICML 2021.  Bolya et al. ToMe. ICLR 2023.",
+      "Wu et al. Artic. arXiv:2602.12641, 2026.  Netravali et al. Mahimahi. USENIX ATC 2015."
+    ],
+    "table": null,
+    "image": null,
+    "source": "Full bibliography and result paths in the report",
+    "notes": "Also HeZhangLee ACSAC2019modelinversion;Wangetal SSIM IEEE TIP2004. Artic https://arxiv.org/abs/2602.12641;DeiT https://proceedings.mlr.press/v139/touvron21a.html;ToMe https://arxiv.org/abs/2210.09461. Evidence results/week4,results/vit,results/netem,results/compute.",
+    "appendix": true
+  }
+]

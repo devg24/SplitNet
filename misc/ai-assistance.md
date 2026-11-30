@@ -19,3 +19,9 @@ For the remaining Week 5 deliverables, Codex assembled the LaTeX paper/bibliogra
 Claude (Anthropic) helped with this branch: reviewing the existing work and planning the extension, writing and
 debugging code, tests and the network testbed, checking and analyzing results, and drafting documentation.
 Experiments were run by Dev on his MacBook and the course T4.
+
+## Paper and presentation integration on November 30 2026
+
+AI assistance reorganized the paper and presentation around the VGG study, ViT reconstruction study, and adaptive networking study; generated extension tables/figures from the existing CSVs; and added an editable PowerPoint. The revision distinguishes full TEST and subset baselines, Artic from Arctic Inference, live CPU inference from T4 replay/substitution, and point-estimate policy criteria from statistical evidence. No new model training or experimental measurements were produced for this revision. Frozen result files were preserved. Human course-format review, presentation rehearsal and native PowerPoint testing remain team tasks.
+
+Dashboard revision: integrated the three contributions with generated CSV-derived extension data, ViT budget/training controls, trace/miss-metric controls, explicit limitations and updated downloads. Added source-fidelity and asset-hash checks; report and presentation data were not rerun. All delivery changes are isolated on `codex/three-contributions-deliverables`.

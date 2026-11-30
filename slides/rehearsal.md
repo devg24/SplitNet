@@ -1,47 +1,32 @@
-# SplitNet presentation and rehearsal guide
+# Rehearsal guide for the three contributions
 
-The deck has 11 core slides and two appendix slides. Use the PDFs for presenting and `main.tex` for editing. The following is a **proposed 10-minute plan**, not a confirmed course time limit. Owners are suggestions matching the existing division of work; the group must confirm them.
+This is a proposed speaking plan, not evidence that the team has rehearsed. The deck has 18 main slides plus three appendix slides; fit the selection and pace to the actual course time limit.
 
-| Slide | Suggested speaker | Time | Main point |
-| --- | --- | ---: | --- |
-| 1 | Soaiba | 0:20 | Introduce the measured edge/cloud trade-off |
-| 2 | Soaiba | 0:45 | Keeping RGB local does not establish privacy |
-| 3 | Anoushka | 0:55 | Trace one image: edge, noise/cast, cloud, attacker |
-| 4 | Dev | 0:55 | Five splits, two precisions, four frozen noise levels; separate TRAIN and TEST |
-| 5 | Soaiba | 0:50 | All 40 configurations meet the accuracy budget |
-| 6 | Dev | 1:10 | Reconstruction falls with depth under this attacker; distinguish trained decoder weights |
-| 7 | Dev | 0:55 | Corrected control and empirical scope; no privacy guarantee |
-| 8 | Anoushka | 0:50 | Tensor-byte and body-byte reductions are different |
-| 9 | Anoushka | 1:00 | Link conditions determine latency; clean CPU benchmark only |
-| 10 | Soaiba | 0:55 | Pool 5 is a measured candidate with edge-compute costs |
-| 11 | Soaiba | 0:35 | State the takeaways and point to reproducible artifacts |
-| Optional dashboard demo | Anoushka | 0:50 | Use the steps below; omit if the confirmed time limit is shorter |
+## Narrative and handoffs
 
-Total including demo: **10:00**. Appendix slides are for questions.
+1. Slides 1–3: establish that the cloud sees intermediate representations and explain the three studies.
+2. Slides 4–6: present the VGG experiment, its 40 accuracy conditions, empirical reconstruction scores and edge-compute cost.
+3. Slides 7–10: introduce the ViT's own baseline, the 20/60/120-epoch reconstruction comparison, and recognizable examples. Make the attacker-training limitation explicit.
+4. Slides 11–16: explain the Artic-inspired policies, hardware configurations, static placement comparison, dynamic tradeoff, and the unsuccessful matched-byte result.
+5. Slides 17–18: distinguish findings from unmeasured claims and conclude across all three contributions.
+6. Slides 19–21 are backup: evaluation populations, step/time-weighted results, and references.
 
-## Demo sequence
+Agree speaker ownership within the team. A short talk can keep one primary result per contribution and use the remaining result tables as backup. Do not remove the T4-replay disclosure or the negative offline finding to save time.
 
-1. Open the dashboard's configuration explorer. Start with Pool 5, FP16, alpha 0.50: 92.38%, 0.1453 SSIM, and 1,024 tensor bytes.
-2. Switch to Pool 1, FP16, alpha zero. Point out 0.9180 SSIM and payload expansion. Keep the caption that timings are clean references visible.
-3. Switch alpha to 0.50: accuracy is 91.03% and reconstruction SSIM is approximately 0.8455. Explain that clean/noise-aware decoders have separately trained weights.
-4. Change the timing profile to unshaped loopback. A smaller payload does not guarantee lower end-to-end latency.
-5. Download the combined CSV or show the corrected control provenance if asked.
+## Questions to be ready for
 
-## Questions to prepare
+- Why does the ViT baseline differ from VGG? They use different architectures, preprocessing and training. Full TEST ViT is 87.75%; the older pilot/privacy subsets have different denominators.
+- Is token merging private? It reduces reconstruction quality under the tested decoder but does not prevent recovery. The 49-token and retry-joint-exposure attacks were not evaluated.
+- Why use 120 epochs? Earlier tuning curves were improving. Selected epochs are 120, 104 and 90; convergence of every attacker is not proved.
+- Did every setting satisfy the accuracy requirement? All 40 VGG settings did. Full TEST 49-token ViT loses 5.82 points; the controller is not constrained to a two-point loss.
+- Which Artic? Wu et al., arXiv:2602.12641, on AI video communication; this is different from Snowflake Arctic Inference. We adapt ideas, not its complete implementation.
+- Is the GPU cloud live? No. CPU runs are live; GPU compute was measured separately. Static substitution and dynamic replay are distinct approximations.
+- Are policy accuracy differences paired? Live duration-limited policies process different subsets. Offline matched-image escalation did not establish a gain; its confidence interval includes zero.
+- Why not just upload raw RGB? The new static comparison includes that baseline. Raw upload is smaller than ViT tokens and can be faster, particularly with a faster cloud.
 
-- Why no formal privacy claim? One empirical decoder/training budget cannot exclude other attacks.
-- Why not always use Pool 5? Nearly all feature extraction runs on the edge; energy/constrained hardware were not measured.
-- Why is the pilot classifier accuracy 100%? That pilot used TRAIN-derived utility data; final utility uses all 10,000 TEST images.
-- Does adding noise always improve privacy? The measured differences depend on attacker training, alpha, and split. Clean-to-noisy comparisons change decoder weights.
-- How do you know the mean control is independent of TEST? It uses exact saved decoder TRAIN indices and a hashed partition file; only scoring uses TEST.
-- Why are images labeled TRAIN holdout? Original frozen weights are missing locally, so pilot examples are shown honestly rather than relabeled as TEST.
-- Is 28.2 seconds request latency? No: it is the final evaluation job's elapsed runtime.
+## Team checks before presenting
 
-## Human completion checklist
-
-- [ ] Confirm the actual course duration and speaker assignments.
-- [ ] Run the full presentation with a timer and record the measured time.
-- [ ] Check the projector/window size, readable plots, and backup PDFs.
-- [ ] Confirm final wording and division of contributions together.
-
-A rehearsal guide is prepared; a live group rehearsal has not been performed by the agent.
+- Verify all speakers use the same saved paper and slide versions.
+- Check legibility on the actual presentation display and test the PPTX in the team's PowerPoint installation.
+- Time a complete rehearsal and decide which backup slides to use.
+- Preserve the reported sample sizes, scope and negative findings when speaking.
