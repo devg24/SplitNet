@@ -96,7 +96,7 @@
   {
     "title": "Contribution 2  ViT token budgets",
     "body": [
-      "Frozen DeiT-Tiny; split after block 6; fitted CIFAR-10 head.",
+      "Frozen DeiT-Tiny; block 6 of 12 is the only split tested.",
       "49 tokens fails the two-point target. All payloads exceed native raw RGB."
     ],
     "table": [
@@ -133,7 +133,7 @@
     ],
     "image": null,
     "source": "results/vit/accuracy_full/accuracy.csv",
-    "notes": "Backbone ImageNet-pretrained; head fitted on4096 TRAIN, selected on512; selectedepoch29. CIFAR32 resized/cropped224. Tokens192valuesFP16 plusCLS. 49uses196->98->49. Bytes includeCLS/excludeheaders. 196/147/98 use single boundary merger, not fullToMe. Own model baseline87.75, distinctVGG92.39. Raw3072 bytes;49payload6.25xraw.",
+    "notes": "Backbone ImageNet-pretrained; head fitted on4096 TRAIN, selected on512; selectedepoch29. CIFAR32 resized/cropped224. Tokens192valuesFP16 plusCLS. 49uses196->98->49. Bytes includeCLS/excludeheaders. 196/147/98 use single boundary merger, not fullToMe. Own model baseline87.75, distinctVGG92.39. Raw3072 bytes;49payload6.25xraw. Block 6 was chosen as a midpoint starting point, not by a split-depth search. Token budgets vary at this fixed boundary; no optimal ViT split is established.",
     "appendix": false
   },
   {
@@ -388,12 +388,13 @@
     "body": [
       "No formal privacy guarantee or intrinsic VGG-versus-ViT privacy ranking.",
       "No reconstruction result for 49 tokens or two-transmission escalation.",
-      "No universal latency optimum or live remote-GPU deployment."
+      "No universal latency optimum or live remote-GPU deployment.",
+      "Only ViT block 6 tested; other split depths remain future work."
     ],
     "table": null,
     "image": null,
     "source": "Scope of the three experiments",
-    "notes": "OnlyCIFAR10; privacyseed707andVGGpilot303/final404, noindependentattackerseedreplication. Threepolicyrepeats are differentfromthreeindependentmodels. Differentlengthliveprefixeslimitpairedaccuracyclaims. Confidenceuncalibrated; otherattackspossible.",
+    "notes": "OnlyCIFAR10; privacyseed707andVGGpilot303/final404, noindependentattackerseedreplication. Threepolicyrepeats are differentfromthreeindependentmodels. Differentlengthliveprefixeslimitpairedaccuracyclaims. Confidenceuncalibrated; otherattackspossible. Compare earlier and later ViT splits under matched attacker budgets and network conditions, examining token budget, reconstruction, edge computation and latency. Half the blocks does not imply half the runtime or an optimal placement.",
     "appendix": false
   },
   {
@@ -406,7 +407,7 @@
     "table": null,
     "image": null,
     "source": "Report conclusions; frozen experimental evidence",
-    "notes": "Retain unsuccessfulofflinefinding. OriginalVGGfortyconditionswithin2ppdoesnotapplyallbudgets49. No categoricalprivacyor generaloffloading claim. Futurework:joint-exposureattacker, independent seeds, physicalremotecloud.",
+    "notes": "Retain unsuccessfulofflinefinding. OriginalVGGfortyconditionswithin2ppdoesnotapplyallbudgets49. No categoricalprivacyor generaloffloading claim. Futurework:joint-exposureattacker, independent seeds, physicalremotecloud. Future work also includes evaluating other ViT split depths; only block 6 was tested.",
     "appendix": false
   },
   {

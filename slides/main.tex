@@ -81,7 +81,7 @@ Tokens & Payload B & Accuracy & Drop pp \\\midrule
 49 & 19,200 & 81.93\% & 5.82 pp \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
-\item Frozen DeiT-Tiny; split after block 6; fitted CIFAR-10 head.
+\item Frozen DeiT-Tiny; block 6 of 12 is the only split tested.
 \item 49 tokens fails the two-point target. All payloads exceed native raw RGB.
 \end{itemize}
 \source{results/vit/accuracy\_full/accuracy.csv}
@@ -188,6 +188,7 @@ Fixed 147 & 87.59\% & 56,832 \\
 \item No formal privacy guarantee or intrinsic VGG-versus-ViT privacy ranking.
 \item No reconstruction result for 49 tokens or two-transmission escalation.
 \item No universal latency optimum or live remote-GPU deployment.
+\item Only ViT block 6 tested; other split depths remain future work.
 \end{itemize}
 \source{Scope of the three experiments}
 \end{frame}
