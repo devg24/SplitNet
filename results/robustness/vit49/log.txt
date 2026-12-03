@@ -1,0 +1,19 @@
+Caching tokens
+{'check': 'saved_120ep_decoder_ssim', 'keep': 196, 'value': 0.8664581775665283, 'original': 0.8665}
+{'check': 'saved_120ep_decoder_ssim', 'keep': 147, 'value': 0.8164567351341248, 'original': 0.8165}
+{'check': 'saved_120ep_decoder_ssim', 'keep': 98, 'value': 0.7781968712806702, 'original': 0.7782}
+epoch 10: tuning MSE 0.01730 (best 10)
+epoch 20: tuning MSE 0.01213 (best 20)
+epoch 30: tuning MSE 0.01059 (best 30)
+epoch 40: tuning MSE 0.01005 (best 40)
+epoch 50: tuning MSE 0.00974 (best 50)
+epoch 60: tuning MSE 0.00967 (best 60)
+epoch 70: tuning MSE 0.00970 (best 62)
+epoch 80: tuning MSE 0.00975 (best 76)
+epoch 90: tuning MSE 0.00995 (best 76)
+epoch 100: tuning MSE 0.01019 (best 76)
+epoch 110: tuning MSE 0.01007 (best 76)
+epoch 120: tuning MSE 0.01029 (best 76)
+{'check': 'new_49_decoder_ssim_max20', 'keep': 49, 'value': 0.5711358189582825, 'selected_epoch': 20}
+{'check': 'new_49_decoder_ssim_max60', 'keep': 49, 'value': 0.6693906188011169, 'selected_epoch': 60}
+{'check': 'new_49_decoder_ssim_max120', 'keep': 49, 'value': 0.6762974262237549, 'selected_epoch': 76}

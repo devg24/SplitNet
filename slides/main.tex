@@ -3,6 +3,8 @@
 \setbeamerfont{normal text}{size=\fontsize{18}{23}}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,graphicx,booktabs,tikz}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
 \usetikzlibrary{positioning,arrows.meta}
 \definecolor{ink}{HTML}{142B3C}\definecolor{ocean}{HTML}{005E77}\definecolor{warm}{HTML}{D66E33}
 \setbeamercolor{normal text}{fg=ink,bg=white}
@@ -17,62 +19,92 @@
 \setbeamersize{text margin left=9mm,text margin right=9mm}
 \newcommand{\source}[1]{\par\vspace{2mm}{\tiny\color{gray}#1}}
 \title{SplitNet}
-\subtitle{Reconstruction, accuracy, and communication\\in edge--cloud inference}
+\subtitle{What should the edge send?}
 \author{Soaiba Nuzhat \quad Anoushka Khajanchi \quad Dev Goyal}
 \date{Columbia University \quad COMS 6998 \quad Fall 2026}
 \begin{document}
 
 \begin{frame}{SplitNet}
 \begin{itemize}\setlength\itemsep{3mm}
-\item Representation, reconstruction and adaptive transmission
-\item Three contributions on CIFAR-10
+\item What should the edge send?
+\item Three tempting shortcuts in split inference, measured on CIFAR-10
 \item Soaiba Nuzhat $\cdot$ Anoushka Khajanchi $\cdot$ Dev Goyal\\COMS 6998 $\cdot$ Fall 2026
 \end{itemize}
 \end{frame}
-\begin{frame}{Three connected measurement studies}
+\begin{frame}{What should the edge send?}
 \begin{itemize}\setlength\itemsep{3mm}
-\item 1  VGG: split depth, FP16 and Gaussian noise
-\item 2  ViT: token budgets and reconstruction attack duration
-\item 3  Networking: adapt transmissions to bandwidth and confidence
+\item 1  Add noise or split deeper (VGG)
+\item 2  Send fewer tokens (ViT)
+\item 3  Adapt to the network (packet-shaped links)
+\item Each looks like it should help. We measure what it actually buys.
 \end{itemize}
-\source{Report: contributions 1--3}
+\source{Report: Introduction}
 \end{frame}
 \begin{frame}{The cloud can inspect the transmitted representation}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Edge computes features $\rightarrow$ network carries representation $\rightarrow$ cloud predicts
-\item An honest-but-curious cloud can also reconstruct the image.
-\item We measure accuracy, reconstruction, bytes and request timing.
+\item An honest-but-curious cloud can also try to reconstruct the image.
+\item We measure accuracy, reconstruction, identifiability, bytes and latency.
 \end{itemize}
-\source{Core and ViT system/threat model}
+\source{Report: System and Threat Model}
 \end{frame}
-\begin{frame}{Contribution 1  Forty VGG settings}
+\begin{frame}{Shortcut 1  Forty VGG settings}
 \begin{itemize}\setlength\itemsep{3mm}
-\item 5 pooling boundaries $\times$ 2 precisions $\times$ 4 noise levels
+\item 5 split points $\times$ 2 precisions $\times$ 4 noise levels
 \item 10,000 TEST images for accuracy; 512 for reconstruction
-\item Frozen classifier reference: 92.39\%; two-point threshold: 90.39\%
+\item All 40 stay within 2 points of 92.39\%, across three noise seeds
 \end{itemize}
-\source{results/week4/run.json; accuracy\_sweep.csv}
+\source{results/week4; results/robustness/noise}
 \end{frame}
-\begin{frame}{VGG depth reduces reconstruction under this attacker}
-\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/reconstruction_vs_noise.png}\end{center}
+\begin{frame}{Depth hides the image; a weak attacker understates shallow leakage}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/attacker_identity.png}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
-\item Clean FP16 SSIM: 0.918 at Pool 1; 0.146 at Pool 5.
+\item 120-epoch attacker: SSIM 0.964 at Pool 1, 0.145 at Pool 5. The 8-epoch one was off by up to 0.09.
 \end{itemize}
-\source{results/week4/reconstruction\_metrics.csv}
+\source{results/robustness/attack; results/robustness/reid}
 \end{frame}
-\begin{frame}{VGG byte savings require substantial edge computation}
-\small\begin{center}\begin{tabular}{lrrr}\toprule
-Setting & Tensor bytes & Accuracy & SSIM \\\midrule
-Raw RGB & 3,072 & 92.39\% & Not evaluated \\
-Pool 5 FP16; $\alpha$=0.50 & 1,024 & 92.38\% & 0.1453 \\
+\begin{frame}{Pool 5 reveals about what the label reveals}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+120-epoch attacker & SSIM & Re-identified \\\midrule
+Pool 1 & 0.964 & 100\% \\
+Pool 3 & 0.457 & 88.3\% \\
+Pool 4 & 0.217 & 5.5\% \\
+Pool 5 & 0.145 & 0.6\% \\
+Class-mean image (no attack) & 0.144 & — \\
+Random guess & — & 0.2\% \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
-\item Pool 5 places about 89\% of counted MACs at the edge, but 32.8\% of parameters.
-\item A small payload does not by itself imply lower end-to-end latency.
+\item Identification collapses between Pool 3 and Pool 4, not gradually with SSIM.
 \end{itemize}
-\source{results/week4; results/compute/split\_costs.csv}
+\source{results/robustness/control; results/robustness/reid}
 \end{frame}
-\begin{frame}{Contribution 2  ViT token budgets}
+\begin{frame}{Noise can't do the job within the accuracy budget}
+\small\begin{center}\begin{tabular}{lrrrr}\toprule
+Split & Max $\alpha$ & Worst accuracy & Clean SSIM & Noisy SSIM \\\midrule
+Pool 1 & 0.5 & 90.89\% & 0.964 & 0.909 \\
+Pool 2 & 0.7 & 90.84\% & 0.785 & 0.728 \\
+Pool 3 & 0.8 & 90.96\% & 0.457 & 0.423 \\
+Pool 4 & 2.0 & 90.65\% & 0.217 & 0.162 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item The largest noise each split tolerates lowers SSIM by at most 0.06.
+\item Pool 1's $\alpha$ = 0.5 was already its ceiling: $\alpha$ = 0.6 gives 89.96\%.
+\end{itemize}
+\source{results/robustness/noise}
+\end{frame}
+\begin{frame}{Splitting VGG never wins on latency}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Setting & Tensor bytes & Accuracy & SSIM \\\midrule
+Raw RGB & 3,072 & 92.39\% & Full image \\
+Pool 5 FP16; $\alpha$=0.50 & 1,024 & 92.38\% & 0.146 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Raw upload beats local once the edge is 2.1$\times$ slower than our testbed.
+\item On a 5$\times$ slower edge, Pool 5 costs about 22 ms more than raw: a privacy purchase.
+\end{itemize}
+\source{results/robustness/crossover; results/netem/static}
+\end{frame}
+\begin{frame}{Shortcut 2  ViT token budgets}
 \small\begin{center}\begin{tabular}{lrrr}\toprule
 Tokens & Payload B & Accuracy & Drop pp \\\midrule
 196 & 75,648 & 87.75\% & 0 pp \\
@@ -82,22 +114,22 @@ Tokens & Payload B & Accuracy & Drop pp \\\midrule
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Frozen DeiT-Tiny; block 6 of 12 is the only split tested.
-\item 49 tokens fails the two-point target. All payloads exceed native raw RGB.
+\item 49 tokens misses the two-point target. All payloads exceed raw CIFAR RGB.
 \end{itemize}
 \source{results/vit/accuracy\_full/accuracy.csv}
 \end{frame}
-\begin{frame}{ViT reconstruction depends on attacker training}
+\begin{frame}{Fewer tokens lower fidelity, not identifiability}
 \small\begin{center}\begin{tabular}{lrrr}\toprule
-Patch tokens & SSIM at 20 epochs & SSIM at 60 & SSIM at 120 \\\midrule
-196 & 0.6838 & 0.8401 & 0.8665 \\
-147 & 0.6498 & 0.7943 & 0.8165 \\
-98 & 0.6309 & 0.7657 & 0.7782 \\
+Patch tokens & SSIM 20 epochs & SSIM 120 epochs & Re-identified \\\midrule
+196 & 0.6838 & 0.8665 & 100\% \\
+147 & 0.6498 & 0.8165 & 99.8\% \\
+98 & 0.6309 & 0.7782 & 99.8\% \\
+49 & 0.5711 & 0.6763 & 99.4\% \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
-\item Same 512 TEST images; higher SSIM means better reconstruction.
-\item Separate equally sized attackers; the mean-image control scores 0.1345.
+\item Same 512 TEST images. Mean image: SSIM 0.1345. Chance re-identification: 0.2\%.
 \end{itemize}
-\source{results/vit/privacy\_epochs\_{20,60,120}/metrics.csv}
+\source{results/vit/privacy\_epochs\_{20,120}; results/robustness/vit49; results/robustness/reid}
 \end{frame}
 \begin{frame}{Merged tokens still support recognizable reconstruction}
 \begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/vit_reconstruction_examples.png}\end{center}
@@ -106,15 +138,15 @@ Patch tokens & SSIM at 20 epochs & SSIM at 60 & SSIM at 120 \\\midrule
 \end{itemize}
 \source{120-epoch run; fixed TEST indices 0--3}
 \end{frame}
-\begin{frame}{Longer training qualifies apparent reconstruction resistance}
+\begin{frame}{A weak attacker produces false privacy}
 \begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/vit_training.png}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
-\item Merged budgets select epochs 104 and 90; unmerged selects epoch 120.
-\item The 120-epoch budget is explicit; full convergence is not established.
+\item At 98 tokens: SSIM 0.631 after 20 epochs, 0.778 after 120.
+\item The same holds for VGG. Judge privacy with a well-trained attacker.
 \end{itemize}
 \source{results/vit/privacy\_epochs\_120/training.json}
 \end{frame}
-\begin{frame}{Contribution 3  Adapt to the link and model confidence}
+\begin{frame}{Shortcut 3  Adapt to the link and model confidence}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Bandwidth policy: choose the largest token budget predicted to finish within 100 ms.
 \item Escalation: if the model is unsure, send the same image again at 196 tokens.
@@ -141,8 +173,8 @@ Dynamic T4 replay & Real packet transfer; stored logits and T4 compute delay \\
 VGG raw & 41.78 & 29.93 \\
 VGG pool5-fp16 & 37.87 & 30.13 \\
 VGG local & 14.47 & 14.47 \\
-VIT raw & 76.9 & 32.92 \\
-VIT 49 & 105.84 & 85.42 \\
+ViT raw & 76.9 & 32.92 \\
+ViT 49 & 105.84 & 85.42 \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Raw upload can be preferable when cloud computation is faster.
@@ -168,8 +200,9 @@ Escalation & 1515 & 86.27\% & 37.89\% & 46.87 \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Accuracy concerns each policy's processed images, not an identical paired set.
+\item Every rung is ≥99.4\% identifiable: adaptation is a systems choice, not a privacy one.
 \end{itemize}
-\source{T4 replay; pooled across three repeats}
+\source{T4 replay; pooled across three repeats; results/robustness/reid}
 \end{frame}
 \begin{frame}{Offline escalation did not establish a matched-byte gain}
 \small\begin{center}\begin{tabular}{lrr}\toprule
@@ -179,35 +212,36 @@ Fixed 147 & 87.59\% & 56,832 \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Paired gain: 0.02 percentage points; 95\% interval -0.307 to 0.347.
-\item McNemar p = 0.952; a gain is not established.
+\item McNemar p = 0.952; confidence steers spending, not accuracy.
 \end{itemize}
 \source{results/vit/offline\_policy/matched\_bytes.csv}
 \end{frame}
-\begin{frame}{What the combined evidence does not establish}
+\begin{frame}{What we could not establish}
 \begin{itemize}\setlength\itemsep{3mm}
-\item No formal privacy guarantee or intrinsic VGG-versus-ViT privacy ranking.
-\item No reconstruction result for 49 tokens or two-transmission escalation.
-\item No universal latency optimum or live remote-GPU deployment.
-\item Only ViT block 6 tested; other split depths remain future work.
+\item No formal guarantee: one attacker family per model, one training seed each.
+\item Re-identification uses 512 candidates and pixel matching.
+\item Resends are bounded at the 196-token exposure, not attacked.
+\item No live remote GPU; only ViT block 6 tested.
 \end{itemize}
-\source{Scope of the three experiments}
+\source{Report: Discussion and Limitations}
 \end{frame}
-\begin{frame}{Conclusions across the three contributions}
+\begin{frame}{What should the edge send?}
 \begin{itemize}\setlength\itemsep{3mm}
-\item VGG: deeper splits reconstruct less faithfully under the tested decoder.
-\item ViT: fewer tokens reduce bytes, but longer training reveals recoverable content.
-\item Networking: bandwidth adaptation and confidence retries expose an accuracy--deadline tradeoff.
+\item Trusted cloud: upload the image. Splitting never wins on latency.
+\item Untrusted cloud: split deep or run locally. Only depth reduced identification.
+\item Noise and token merging change bytes and pixels, not who is in the image.
+\item Adapt to the link for deadlines; judge privacy with a strong attacker.
 \end{itemize}
-\source{Report conclusions; frozen experimental evidence}
+\source{Report: Conclusion}
 \end{frame}
 \appendix
 \begin{frame}{Appendix  Distinct baselines and evaluation populations}
 \small\begin{center}\begin{tabular}{lrr}\toprule
 Experiment & Baseline accuracy & TEST images \\\midrule
-VGG core & 92.39\% & 10,000 accuracy; 512 reconstruction \\
+VGG core & 92.39\% & 10,000 (512 reconstruction) \\
 ViT full TEST & 87.75\% & 10,000 accuracy \\
 ViT original pilot & 88.57\% & 1,024 accuracy \\
-ViT privacy subset & 88.28\% & 512 accuracy and reconstruction \\
+ViT privacy subset & 88.28\% & 512 (both) \\
 \bottomrule\end{tabular}\end{center}
 \begin{itemize}\setlength\itemsep{3mm}
 \item Keep denominators and attacker budgets explicit.

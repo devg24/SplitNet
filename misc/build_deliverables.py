@@ -58,14 +58,50 @@ def main():
             lines.append(f'Pool {i} & {pr.upper()} & '+ ' & '.join(f"{r['accuracy']:.2f}" for r in selected)+r' \\')
     lines += [r'\bottomrule',r'\end{tabular}']
     (ROOT / 'report/tables/accuracy.tex').write_text('\n'.join(lines)+'\n')
-    lines = [r'\begin{tabular}{lrrrr}',r'\toprule',r'Split & Clean SSIM & Noisy SSIM & Clean PSNR & Noisy PSNR \\',r'\midrule']
+    # Reconstruction: original 8-epoch attacker, 120-epoch follow-up, controls and re-identification.
+    attack = {(r['pool'], r['decoder'], int(r['max_epochs'])): r for r in rows('results/robustness/attack/metrics.csv')}
+    reid = {r['setting']: float(r['rank1_pct']) for r in rows('results/robustness/reid/reid.csv')}
+    controls = {r['control']: r for r in rows('results/robustness/control/controls.csv')}
+    lines = [r'\begin{tabular}{lrrrrr}', r'\toprule',
+             r'Split & \multicolumn{2}{c}{Clean SSIM} & Noisy SSIM & PSNR & Re-ID \\',
+             r' & 8 ep & 120 ep & 120 ep & 120 ep & (\%) \\', r'\midrule']
     for i in range(1, 6):
-        c = lookup[f'pool{i}','fp16',0.0]; n = lookup[f'pool{i}','fp16',0.5]
-        lines.append(f"Pool {i} & {float(c['ssim']):.3f} & {float(n['ssim']):.3f} & {float(c['psnr_db']):.2f} & {float(n['psnr_db']):.2f}" + r' \\')
-    m=control['corrected_metrics']
-    lines.append(f"TRAIN mean & \\multicolumn{{2}}{{c}}{{{m['ssim']:.3f}}} & \\multicolumn{{2}}{{c}}{{{m['psnr_db']:.2f}}}"+r' \\')
-    lines += [r'\bottomrule',r'\end{tabular}']
+        pool = f'pool{i}'
+        c8 = lookup[pool, 'fp16', 0.0]
+        c120, n120 = attack[pool, 'clean', 120], attack[pool, 'noise_aware', 120]
+        lines.append(f"Pool {i} & {float(c8['ssim']):.3f} & {float(c120['ssim']):.3f} & {float(n120['ssim']):.3f} & "
+                     f"{float(c120['psnr_db']):.2f} & {reid[pool + '_clean']:.1f}" + r' \\')
+    lines.append(r'\midrule')
+    for label, key in (('Global TRAIN mean', 'global_train_mean'), ('Class TRAIN mean', 'class_mean_vgg_predicted')):
+        m = controls[key]
+        lines.append(f"{label} & \\multicolumn{{3}}{{c}}{{{float(m['ssim']):.3f}}} & {float(m['psnr_db']):.2f} & --" + r' \\')
+    lines += [r'\bottomrule', r'\end{tabular}']
     (ROOT / 'report/tables/reconstruction.tex').write_text('\n'.join(lines)+'\n')
+    # Noise ceiling: largest alpha within the two-point budget on all three noise seeds.
+    noise = rows('results/robustness/noise/accuracy.csv') + rows('results/robustness/noise/accuracy_fine.csv')
+    frontier = {(r['pool'], float(r['alpha'])): r for r in rows('results/robustness/noise/reconstruction.csv')
+                if int(r['max_epochs']) == 120}
+    lines = [r'\begin{tabular}{lrrrr}', r'\toprule',
+             r'Split & Max $\alpha$ & Worst acc. (\%) & Clean SSIM & Noisy SSIM \\', r'\midrule']
+    for i in range(1, 6):
+        pool = f'pool{i}'
+        by_alpha = {}
+        for r in noise:
+            if r['pool'] == pool:
+                by_alpha.setdefault(float(r['alpha']), []).append(float(r['accuracy_pct']))
+        ok = [a for a, v in by_alpha.items() if len(v) == 3 and min(v) >= 90.39]
+        best = max(ok)
+        clean = float(attack[pool, 'clean', 120]['ssim'])
+        if best == 0.5:
+            noisy = f"{float(attack[pool, 'noise_aware', 120]['ssim']):.3f}"
+        elif (pool, best) in frontier:
+            noisy = f"{float(frontier[pool, best]['ssim']):.3f}"
+        else:
+            noisy = '--'
+        shown = f'$\\geq${best:.1f}' if best == max(by_alpha) else f'{best:.1f}'
+        lines.append(f"Pool {i} & {shown} & {min(by_alpha[best]):.2f} & {clean:.3f} & {noisy}" + r' \\')
+    lines += [r'\bottomrule', r'\end{tabular}']
+    (ROOT / 'report/tables/noise_frontier.tex').write_text('\n'.join(lines)+'\n')
     for source, dest in [('report/report.pdf','dashboard/report.pdf'),('slides/final-presentation.pdf','dashboard/presentation.pdf')]:
         if (ROOT / source).exists(): shutil.copy2(ROOT / source, ROOT / dest)
     # Source archives are self-contained and open directly in Overleaf.

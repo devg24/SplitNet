@@ -1,0 +1,16 @@
+model,setting,candidates,rank1_pct,top5_pct
+vgg,pool1_clean,512,100.0,100.0
+vgg,pool1_noise_aware,512,100.0,100.0
+vgg,pool2_clean,512,100.0,100.0
+vgg,pool2_noise_aware,512,100.0,100.0
+vgg,pool3_clean,512,88.28125,96.2890625
+vgg,pool3_noise_aware,512,84.1796875,93.5546875
+vgg,pool4_clean,512,5.46875,16.796875
+vgg,pool4_noise_aware,512,3.90625,10.15625
+vgg,pool5_clean,512,0.5859375,2.34375
+vgg,pool5_noise_aware,512,0.390625,2.1484375
+vit,49_tokens,512,99.4140625,100.0
+vit,98_tokens,512,99.8046875,100.0
+vit,147_tokens,512,99.8046875,100.0
+vit,196_tokens,512,100.0,100.0
+chance,uniform guess,512,0.1953125,0.9765625

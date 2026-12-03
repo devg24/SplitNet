@@ -39,3 +39,7 @@ checkpoints/
 results/tmp/
 *.pth
 *.egg-info/
+
+# Robustness runs: keep CSV/JSON evidence, not weights or tensors
+results/robustness/**/*.pt
+results/robustness/vit49/src/
