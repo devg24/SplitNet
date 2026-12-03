@@ -71,7 +71,7 @@
     "dataset": "CIFAR-10 TRAIN",
     "partition": "decoder_train",
     "samples": 4096,
-    "partitions_path": "results/week3/partitions.json",
+    "partitions_path": "results/vgg/pilot/partitions.json",
     "partitions_sha256": "fc42bbb0c4e489a2f879f3e9a44bcbe0124d0b1f37d7b26e375a5fb45c4ef46b",
     "indices_sha256": "4867af53e28dc8056ba41d068cf3122676fcc5deedeba8ad24239de092f19f3e"
   },

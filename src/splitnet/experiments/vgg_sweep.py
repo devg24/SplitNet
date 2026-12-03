@@ -1,12 +1,12 @@
-"""Week 4: final CIFAR-10 TEST accuracy sweep and reconstruction evaluation.
+"""Final CIFAR-10 TEST accuracy sweep and reconstruction evaluation.
 
 Runs the 40-configuration accuracy sweep (5 pools × 2 precisions × 4 noise
-levels) on the full CIFAR-10 test set, and evaluates frozen Week 3 decoders
+levels) on the full CIFAR-10 test set, and evaluates frozen pilot decoders
 on a TEST subset for reconstruction quality.
 
 Usage:
     python -m splitnet.experiments.vgg_sweep --output results/vgg/main
-    python -m splitnet.experiments.vgg_sweep --output results/tmp/week4_smoke --max-samples 256 --recon-count 64
+    python -m splitnet.experiments.vgg_sweep --output results/tmp/vgg_sweep_smoke --max-samples 256 --recon-count 64
 """
 import argparse
 import csv
@@ -61,9 +61,9 @@ def normal_like(activation, generator):
     return torch.randn(activation.shape, generator=generator).to(activation.device)
 
 
-def load_week3_config(path):
+def load_pilot_config(path):
     """Load calibration scales, selected noise levels, and decoder width
-    from the Week 3 run metadata (results/vgg/pilot/run.json)."""
+    from the pilot run metadata (results/vgg/pilot/run.json)."""
     with open(path, encoding="utf-8") as f:
         config = json.load(f)
     scales = config["calibration_std"]
@@ -107,14 +107,14 @@ def evaluate_mean_control(mean_image, images, batch_size=128):
 
 
 def load_decoder(pool, name, decoder_dir, width):
-    """Load a frozen Week 3 decoder from its saved state dict."""
+    """Load a frozen reconstruction pilot decoder from its saved state dict."""
     shape = SAMPLE_SHAPES[pool]
     decoder = ReconstructionDecoder(shape, width)
     path = Path(decoder_dir) / f"{pool}_{name}.pt"
     if not path.is_file():
         raise FileNotFoundError(
             f"Missing decoder checkpoint: {path}\n"
-            "Ensure you have the Week 3 decoder weights in the decoder directory."
+            "Ensure you have the reconstruction pilot decoder weights in the decoder directory."
         )
     decoder.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
     return decoder.eval()
@@ -160,9 +160,9 @@ def accuracy_sweep(model, images, labels, scales, levels, device, batch_size):
 @torch.inference_mode()
 def reconstruction_eval(model, decoder_dir, width, images, scales, levels,
                         device, batch_size, seed, *, mean_image):
-    """Evaluate frozen Week 3 decoders on TEST images at all five pools.
+    """Evaluate frozen pilot decoders on TEST images at all five pools.
 
-    Uses the same evaluation conditions as Week 3 (mean-image control, clean
+    Uses the same evaluation conditions as the pilot (mean-image control, clean
     decoder at alpha=0, noise-aware decoder at positive alphas) but on TEST
     images that the decoders have never seen.
     """
@@ -174,7 +174,7 @@ def reconstruction_eval(model, decoder_dir, width, images, scales, levels,
     for pool_index, pool in enumerate(EXPERIMENT_SPLITS):
         print(f"Reconstruction: processing {pool}", flush=True)
 
-        # Load frozen decoders trained in Week 3 on TRAIN data
+        # Load frozen decoders trained in the pilot on TRAIN data
         decoders = {
             "clean": load_decoder(pool, "clean", decoder_dir, width).to(device),
             "noise_aware": load_decoder(pool, "noise_aware", decoder_dir, width).to(device),
@@ -290,15 +290,15 @@ def main():
         "--checkpoint", type=Path, default=Path("checkpoints/vgg11_bn.pt"),
     )
     parser.add_argument(
-        "--decoder-dir", type=Path, default=Path("checkpoints/week3"),
-        help="Directory containing frozen Week 3 decoder weights",
+        "--decoder-dir", type=Path, default=Path("checkpoints/vgg_reconstruction"),
+        help="Directory containing frozen reconstruction pilot decoder weights",
     )
     parser.add_argument(
-        "--week3-run", type=Path, default=Path("results/vgg/pilot/run.json"),
-        help="Week 3 run.json with calibration scales and selected noise levels",
+        "--pilot-run", type=Path, default=Path("results/vgg/pilot/run.json"),
+        help="reconstruction pilot run.json with calibration scales and selected noise levels",
     )
     parser.add_argument("--output", type=Path, default=Path("results/vgg/main"))
-    parser.add_argument("--week3-partitions", type=Path,
+    parser.add_argument("--pilot-partitions", type=Path,
                         default=Path("results/vgg/pilot/partitions.json"))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--threads", type=int, default=4)
@@ -326,11 +326,11 @@ def main():
     device = torch.device(args.device)
     started = time.perf_counter()
 
-    # Load model and frozen Week 3 configuration
+    # Load model and frozen reconstruction pilot configuration
     model = load_model(args.checkpoint, device)
-    scales, levels, width = load_week3_config(args.week3_run)
+    scales, levels, width = load_pilot_config(args.pilot_run)
     print(
-        f"Loaded model and Week 3 config: levels={levels}, width={width}",
+        f"Loaded model and reconstruction pilot config: levels={levels}, width={width}",
         flush=True,
     )
 
@@ -364,7 +364,7 @@ def main():
     # --- 2. Reconstruction evaluation on a TEST subset ---
     recon_count = min(args.recon_count, n_samples)
     recon_images = all_images[:recon_count]
-    mean_image, mean_provenance = load_training_mean(args.data_root, args.week3_partitions)
+    mean_image, mean_provenance = load_training_mean(args.data_root, args.pilot_partitions)
 
     recon_rows, all_previews = reconstruction_eval(
         model, args.decoder_dir, width, recon_images,
@@ -393,7 +393,7 @@ def main():
         "reconstruction_samples": recon_count,
         "reconstruction_test_indices": list(range(recon_count)),
         "mean_image_control": mean_provenance,
-        "week3_run": str(args.week3_run),
+        "pilot_run": str(args.pilot_run),
         "decoder_dir": str(args.decoder_dir),
         "decoder_width": width,
         "calibration_std": scales,
@@ -403,7 +403,7 @@ def main():
         "elapsed_seconds": time.perf_counter() - started,
     }
     save_json(args.output / "run.json", metadata)
-    print(f"Saved Week 4 results to {args.output}", flush=True)
+    print(f"Saved full TEST evaluation results to {args.output}", flush=True)
 
 
 if __name__ == "__main__":

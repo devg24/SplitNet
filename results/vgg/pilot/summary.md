@@ -1,10 +1,10 @@
-# Week 3 noise and reconstruction pilot
+# VGG noise and reconstruction pilot
 
 The CPU run completed on November 13, 2026 in 8.9 minutes. It measured 60 utility conditions on 2,048 validation images and 40 reconstruction conditions on 512 held-out images. The holdout comes from CIFAR-10 TRAIN and is disjoint from decoder training, tuning, calibration, and utility validation.
 
 ## Utility pilot
 
-The clean classifier got **2,048/2,048 correct** on the TRAIN-derived utility validation subset. These images may have been used to train the original classifier. The drop estimates are paired comparisons on this subset. Week 4 will measure test accuracy using frozen settings.
+The clean classifier got **2,048/2,048 correct** on the TRAIN-derived utility validation subset. These images may have been used to train the original classifier. The drop estimates are paired comparisons on this subset. The [full TEST evaluation](../main/summary.md) reports accuracy using the frozen settings.
 
 | Relative noise (alpha) | Worst accuracy across all 10 pool/precision cases | Worst drop (percentage points) | Selected |
 | ---: | ---: | ---: | :---: |

@@ -1,4 +1,4 @@
-"""Unit tests for the Week 4 runner and figure generator.
+"""Unit tests for the full TEST evaluation runner and figure generator.
 
 All tests use randomly initialized models and synthetic data —
 no checkpoint, GPU, or CIFAR-10 download required.
@@ -13,7 +13,7 @@ from splitnet.models.vgg import CifarVGG11BN, EXPERIMENT_SPLITS
 from splitnet.attacks.reconstruction import ReconstructionDecoder
 from splitnet.networking.transport import SAMPLE_SHAPES
 from splitnet.experiments.vgg_sweep import (
-    accuracy_sweep, load_decoder, load_week3_config, normal_like,
+    accuracy_sweep, load_decoder, load_pilot_config, normal_like,
 )
 
 
@@ -130,7 +130,7 @@ def test_load_decoder_all_pools():
         assert torch.isfinite(out).all(), f"Non-finite output for {pool}"
 
 
-def test_load_week3_config():
+def test_load_pilot_config():
     """Config loader must extract scales, levels, and width correctly."""
     config = {
         "calibration_std": {
@@ -148,7 +148,7 @@ def test_load_week3_config():
         json.dump(config, f)
         path = f.name
 
-    scales, levels, width = load_week3_config(path)
+    scales, levels, width = load_pilot_config(path)
 
     assert scales == config["calibration_std"]
     assert levels == [0.0, 0.05, 0.20, 0.50]
@@ -175,7 +175,7 @@ def test_normal_like_shape_and_seed():
 
 def test_mean_control_uses_only_saved_train_partition(tmp_path, monkeypatch):
     import numpy as np
-    import splitnet.experiments.vgg_sweep as week4
+    import splitnet.experiments.vgg_sweep as sweep
     train_data = np.stack([np.full((32, 32, 3), v, dtype=np.uint8)
                            for v in (0, 60, 120, 255)])
     calls = []
@@ -187,20 +187,20 @@ def test_mean_control_uses_only_saved_train_partition(tmp_path, monkeypatch):
         calls.append(train)
         assert train is True
         return Dataset()
-    monkeypatch.setattr(week4, "get_cifar10", loader)
+    monkeypatch.setattr(sweep, "get_cifar10", loader)
     partitions = tmp_path / "partitions.json"
     partitions.write_text(json.dumps({"dataset": "CIFAR-10 TRAIN",
                                       "indices": {"decoder_train": [1, 2]}}))
-    mean, source = week4.load_training_mean("unused", partitions)
+    mean, source = sweep.load_training_mean("unused", partitions)
     torch.testing.assert_close(mean, torch.full((1, 3, 32, 32), 90 / 255))
     assert source["partition"] == "decoder_train" and source["samples"] == 2
     assert source["dataset"] == "CIFAR-10 TRAIN"
     original = mean.clone()
     for value in (0, 255):
         test = torch.full((3, 3, 32, 32), value, dtype=torch.uint8)
-        metrics = week4.evaluate_mean_control(mean, test, batch_size=2)
+        metrics = sweep.evaluate_mean_control(mean, test, batch_size=2)
         assert all(torch.isfinite(torch.tensor(v)) for v in metrics.values())
-        expected = week4.image_metrics(mean.expand(3, -1, -1, -1), test.float() / 255).mean(0)
+        expected = sweep.image_metrics(mean.expand(3, -1, -1, -1), test.float() / 255).mean(0)
         torch.testing.assert_close(torch.tensor(list(metrics.values())), expected)
         torch.testing.assert_close(mean, original)
     assert calls == [True]

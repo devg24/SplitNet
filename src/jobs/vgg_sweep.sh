@@ -1,6 +1,6 @@
 #!/bin/bash
 #==============================================================================
-# SplitNet Week 4 — SLURM submission script for T4 GPU
+# SplitNet full TEST evaluation — SLURM submission script for T4 GPU
 #
 # Submit from the repository root:
 #   sbatch src/jobs/vgg_sweep.sh
@@ -8,14 +8,14 @@
 # Prerequisites on the cluster:
 #   1. Clone the repo and install:  pip install -e ".[figures]"
 #   2. Place checkpoint at:         checkpoints/vgg11_bn.pt
-#   3. Copy Week 3 decoder weights: checkpoints/week3/*.pt  (10 files)
+#   3. Copy reconstruction pilot decoder weights: checkpoints/vgg_reconstruction/*.pt  (10 files)
 #   4. Ensure results/vgg/pilot/run.json is present (committed to git)
 #
 # After the job finishes, copy results back to your local machine:
 #   scp -r <cluster>:<repo>/results/vgg/main results/
 #==============================================================================
 
-#SBATCH --job-name=splitnet-w4
+#SBATCH --job-name=splitnet-vgg
 #SBATCH --output=results/vgg/main/slurm-%j.out
 #SBATCH --error=results/vgg/main/slurm-%j.err
 #SBATCH --partition=gpu
@@ -43,7 +43,7 @@ elif [ -d "venv" ]; then
 fi
 
 echo "======================================"
-echo "SplitNet Week 4 — Final TEST Experiment"
+echo "SplitNet full TEST evaluation — Final TEST Experiment"
 echo "======================================"
 echo "Host:       $(hostname)"
 echo "Date:       $(date -Iseconds)"
@@ -51,7 +51,7 @@ echo "Python:     $(python --version 2>&1)"
 echo "PyTorch:    $(python -c 'import torch; print(torch.__version__)')"
 echo "CUDA:       $(python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else "N/A")')"
 echo "Checkpoint: $(ls -lh checkpoints/vgg11_bn.pt 2>/dev/null || echo 'MISSING')"
-echo "Decoders:   $(ls checkpoints/week3/*.pt 2>/dev/null | wc -l) files"
+echo "Decoders:   $(ls checkpoints/vgg_reconstruction/*.pt 2>/dev/null | wc -l) files"
 echo "======================================"
 
 # Stage 0a: Download VGG11-BN checkpoint if missing
@@ -61,25 +61,25 @@ if [ ! -f "checkpoints/vgg11_bn.pt" ]; then
     python src/splitnet/tools/download_checkpoint.py
 fi
 
-# Stage 0b: Train Week 3 decoders if missing (since .pt checkpoints are git-ignored)
-if [ "$(ls checkpoints/week3/*.pt 2>/dev/null | wc -l)" -lt 10 ]; then
+# Stage 0b: Train reconstruction pilot decoders if missing (since .pt checkpoints are git-ignored)
+if [ "$(ls checkpoints/vgg_reconstruction/*.pt 2>/dev/null | wc -l)" -lt 10 ]; then
     echo ""
-    echo "=== Stage 0b: Training Week 3 decoders on GPU (seed 303) ==="
-    mkdir -p checkpoints/week3 results/tmp/week3_slurm
+    echo "=== Stage 0b: Training reconstruction pilot decoders on GPU (seed 303) ==="
+    mkdir -p checkpoints/vgg_reconstruction results/tmp/vgg_pilot_slurm
     python -m splitnet.experiments.vgg_pilot \
         --checkpoint checkpoints/vgg11_bn.pt \
-        --output results/tmp/week3_slurm \
-        --decoder-dir checkpoints/week3 \
+        --output results/tmp/vgg_pilot_slurm \
+        --decoder-dir checkpoints/vgg_reconstruction \
         --device cuda \
         --threads 4
-    echo "Decoders ready: $(ls checkpoints/week3/*.pt 2>/dev/null | wc -l) files"
+    echo "Decoders ready: $(ls checkpoints/vgg_reconstruction/*.pt 2>/dev/null | wc -l) files"
 fi
 
 # Preflight check
 python -c "
-from splitnet.experiments.vgg_sweep import load_week3_config
-scales, levels, width = load_week3_config('results/vgg/pilot/run.json')
-print(f'Week 3 config OK: levels={levels}, width={width}')
+from splitnet.experiments.vgg_sweep import load_pilot_config
+scales, levels, width = load_pilot_config('results/vgg/pilot/run.json')
+print(f'reconstruction pilot config OK: levels={levels}, width={width}')
 print(f'Scales: {scales}')
 "
 
@@ -87,8 +87,8 @@ echo ""
 echo "=== Stage 1: Accuracy sweep + reconstruction evaluation ==="
 python -m splitnet.experiments.vgg_sweep \
     --checkpoint checkpoints/vgg11_bn.pt \
-    --decoder-dir checkpoints/week3 \
-    --week3-run results/vgg/pilot/run.json \
+    --decoder-dir checkpoints/vgg_reconstruction \
+    --pilot-run results/vgg/pilot/run.json \
     --output results/vgg/main \
     --device cuda \
     --threads 4 \
@@ -110,7 +110,7 @@ fi
 
 echo ""
 echo "======================================"
-echo "Week 4 complete. Results in results/vgg/main/"
+echo "full TEST evaluation complete. Results in results/vgg/main/"
 echo "Exit code: $?"
 echo "======================================"
 ls -lh results/vgg/main/

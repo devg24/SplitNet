@@ -45,11 +45,11 @@ def save_json(path, content):
     path.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
 
 
-def week3_partitions():
+def pilot_partitions():
     return json.loads(Path("results/vgg/pilot/partitions.json").read_text())["indices"]
 
 
-def week3_config():
+def pilot_config():
     config = json.loads(Path("results/vgg/pilot/run.json").read_text())
     return config["calibration_std"], config["selected_alphas"], config["decoder_width"]
 
@@ -76,7 +76,7 @@ def scores(prediction, target):
 def run_control(args):
     out = Path("results/vgg/controls")
     train = get_cifar10("data", train=True, download=True)
-    parts = week3_partitions()
+    parts = pilot_partitions()
     fit_images, fit_labels = images_labels(train, parts["decoder_train"])
     fit = fit_images.float().div(255)
     global_mean = fit.mean(0, keepdim=True)
@@ -97,7 +97,7 @@ def run_control(args):
         rows.append({"control": name, "samples": len(target), **dict(zip(METRICS, values.mean(0).tolist()))})
     save_csv(out / "controls.csv", rows)
     save_json(out / "run.json", {
-        "test_indices": "0-511", "fit_partition": "week3 decoder_train (4,096 TRAIN)",
+        "test_indices": "0-511", "fit_partition": "pilot decoder_train (4,096 TRAIN)",
         "vgg_predicted_accuracy_on_512": float((predicted == test_labels).float().mean()),
         "torch": torch.__version__,
     })
@@ -132,7 +132,7 @@ def tuning_mse(decoder, cached, images, scale, levels, seed, batch_size=64):
 
 def fit_with_snapshots(pool, train, train_images, tune, tune_images, scale, levels, width, epochs,
                        checkpoints, seed, batch_size=64):
-    """Week 3 recipe (Adam 1e-3, batch 64, MSE, best tuning epoch), extended to more epochs.
+    """reconstruction pilot recipe (Adam 1e-3, batch 64, MSE, best tuning epoch), extended to more epochs.
 
     Returns the best weights seen within the first k epochs for every k in checkpoints.
     """
@@ -192,8 +192,8 @@ def run_attack(args):
     torch.set_num_threads(args.threads)
     out = Path("results/vgg/attacker_duration")
     out = out / args.device if args.device != "cpu" else out
-    scales, levels, width = week3_config()
-    parts = week3_partitions()
+    scales, levels, width = pilot_config()
+    parts = pilot_partitions()
     train = get_cifar10("data", train=True, download=True)
     train_images, _ = images_labels(train, parts["decoder_train"])
     tune_images, _ = images_labels(train, parts["decoder_tuning"])
@@ -210,8 +210,8 @@ def run_attack(args):
     reconstructions = {}
     for pool in args.pools:
         index = EXPERIMENT_SPLITS.index(pool)
-        seed = 303 + 1000 + 10 * index  # Week 3 seeds
-        eval_seed = 404 + 1000 + 10 * index  # Week 4 evaluation seeds
+        seed = 303 + 1000 + 10 * index  # reconstruction pilot seeds
+        eval_seed = 404 + 1000 + 10 * index  # TEST evaluation seeds
         caches = [cache(model, pool, x) for x in (train_images, tune_images, test_images)]
         meta["pools"][pool] = {}
         for name, training_levels in (("clean", [0.0]), ("noise_aware", levels[1:])):
@@ -247,7 +247,7 @@ def run_noise(args):
     torch.set_num_threads(args.threads)
     out = Path("results/vgg/noise_sweep")
     device = torch.device(args.device)
-    scales, _, width = week3_config()
+    scales, _, width = pilot_config()
     model = load_model("checkpoints/vgg11_bn.pt", device)
     images, labels = test_set()
     clean = sum(int((model(preprocess(b.to(device))).argmax(1).cpu() == y).sum())
@@ -282,8 +282,8 @@ def run_noise_recon(args):
     torch.set_num_threads(args.threads)
     device = torch.device(args.device)
     out = Path("results/vgg/noise_sweep")
-    scales, _, width = week3_config()
-    parts = week3_partitions()
+    scales, _, width = pilot_config()
+    parts = pilot_partitions()
     train = get_cifar10("data", train=True, download=True)
     train_images, _ = images_labels(train, parts["decoder_train"])
     tune_images, _ = images_labels(train, parts["decoder_tuning"])

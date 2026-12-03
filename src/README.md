@@ -13,6 +13,5 @@ Research code and operational tools live here, following the course template. Th
 | `splitnet/tools/` | Weight download, publication builds, HTTP smoke check, and release validation |
 | `notebooks/` | Standalone Colab workflows and their support scripts |
 | `jobs/` | Slurm launch scripts |
-| `archive/presentation/` | Optional earlier JavaScript presentation builder; not the default build route |
 
-Install the package from the repository root with `python -m pip install -e .`. Run commands as modules, for example `python -m splitnet.experiments.vgg_baseline --help`. See [reproduction](../misc/guides/reproduction.md) for supported commands and [the move map](../misc/organization/path_map.csv) for previous names. `splitnet.data` remains the common dataset loader.
+Install the package from the repository root with `python -m pip install -e .`. Run commands as modules, for example `python -m splitnet.experiments.vgg_baseline --help`. See [reproduction](../misc/guides/reproduction.md) for supported commands. `splitnet.data` remains the common dataset loader.

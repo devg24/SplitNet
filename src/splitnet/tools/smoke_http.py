@@ -11,10 +11,10 @@ import time
 import torch
 import uvicorn
 
-from splitnet.networking.legacy_client import EdgeClient, PROFILES
+from splitnet.networking.http_client import EdgeClient, PROFILES
 from splitnet.models.vgg import CifarVGG11BN, EXPERIMENT_SPLITS
 from splitnet.networking.transport import preprocess
-import splitnet.networking.legacy_server as server
+import splitnet.networking.http_server as server
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("results/tmp/http_smoke"))

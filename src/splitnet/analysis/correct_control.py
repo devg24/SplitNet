@@ -1,4 +1,4 @@
-"""Correct only Week 4 mean-control rows; frozen decoder and accuracy rows stay intact.
+"""Correct only full TEST evaluation mean-control rows; frozen decoder and accuracy rows stay intact.
 
 Run: python -m splitnet.analysis.correct_control --results-dir results/vgg/main
 No classifier or decoder weights are required.

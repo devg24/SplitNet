@@ -8,7 +8,7 @@
   "p95_ms": 302.048,
   "deadline_miss_rate": 0.3476,
   "escalation_rate": 0.2193,
-  "trace": "netem/traces/step_calibration.csv",
+  "trace": "src/splitnet/networking/testbed/traces/step_calibration.csv",
   "delay_ms": 10.0,
   "start_index": 5000,
   "duration_s": 80.0,

@@ -1,4 +1,4 @@
-"""Run the Week 3 noise pilot and held-out CIFAR-10 reconstruction evaluation."""
+"""Run the activation-noise pilot and held-out CIFAR-10 reconstruction evaluation."""
 import argparse
 import csv
 import json
@@ -222,8 +222,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", default="data")
     parser.add_argument("--checkpoint", type=Path, default=Path("checkpoints/vgg11_bn.pt"))
-    parser.add_argument("--output", type=Path, default=Path("results/tmp/week3"))
-    parser.add_argument("--decoder-dir", type=Path, default=Path("checkpoints/week3"))
+    parser.add_argument("--output", type=Path, default=Path("results/tmp/vgg_pilot"))
+    parser.add_argument("--decoder-dir", type=Path, default=Path("checkpoints/vgg_reconstruction"))
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=64)
@@ -317,7 +317,7 @@ def main():
 
     metadata["elapsed_seconds"] = time.perf_counter() - started
     save_json(args.output / "run.json", metadata)
-    print(f"Saved Week 3 results to {args.output}", flush=True)
+    print(f"Saved reconstruction pilot results to {args.output}", flush=True)
 
 
 if __name__ == "__main__":

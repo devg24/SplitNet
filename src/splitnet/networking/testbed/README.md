@@ -2,7 +2,7 @@
 
 Two Docker containers on one bridge network: `edge` (client) and `cloud` (server). `tc netem` on each
 container's `eth0` shapes that direction of the link, so every latency is measured on real packets. No
-application code sleeps. The earlier Week 2 and ViT timing runs used application-level delays and are
+application code sleeps. The earlier clean HTTP benchmark and ViT timing runs used application-level delays and are
 superseded by these runs.
 
 ## One-time setup (MacBook)

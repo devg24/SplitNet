@@ -51,8 +51,8 @@ def build_tables(accuracy, reconstruction, network, run):
             'reconstruction_ssim': rr['ssim'], 'reconstruction_psnr_db': rr['psnr_db'],
             'reconstruction_mse': rr['mse'],
             'checkpoint_sha256': run['checkpoint_sha256'],
-            'latency_source': 'results/networking/legacy_http/baseline.json',
-            'latency_environment': 'Week 2 laptop CPU; loopback/application delay emulation',
+            'latency_source': 'results/networking/http_baseline/baseline.json',
+            'latency_environment': 'Laptop CPU; loopback/application delay emulation',
             'latency_measured_for_this_alpha': float(r['alpha']) == 0,
             'latency_scope': 'Clean alpha=0 reference only; positive-noise latency not measured',
         })
@@ -77,7 +77,7 @@ def build_tables(accuracy, reconstruction, network, run):
                 'p95_ms': value['end_to_end_ms']['p95'],
                 'request_tensor_bytes': value.get('request_tensor_bytes', 0),
                 'request_body_bytes': value.get('request_body_bytes', 0),
-                'source': 'results/networking/legacy_http/baseline.json',
+                'source': 'results/networking/http_baseline/baseline.json',
             })
     return master, latency
 
@@ -85,18 +85,18 @@ def build_tables(accuracy, reconstruction, network, run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results-dir', type=Path, default=Path('results/vgg/main'))
-    parser.add_argument('--week2', type=Path, default=Path('results/networking/legacy_http/baseline.json'))
+    parser.add_argument('--http-results', type=Path, default=Path('results/networking/http_baseline/baseline.json'))
     args = parser.parse_args()
     root = args.results_dir
     accuracy = read_csv(root / 'accuracy_sweep.csv')
     reconstruction = read_csv(root / 'reconstruction_metrics.csv')
-    network = json.loads(args.week2.read_text())
+    network = json.loads(args.http_results.read_text())
     run = json.loads((root / 'run.json').read_text())
     master, latency = build_tables(accuracy, reconstruction, network, run)
     write_csv(root / 'combined_results.csv', master)
     write_csv(root / 'latency_summary.csv', latency)
     sources = [root / 'accuracy_sweep.csv', root / 'reconstruction_metrics.csv',
-               root / 'run.json', args.week2, args.week2.with_name('week2_baseline.requests.csv')]
+               root / 'run.json', args.http_results, args.http_results.with_name('requests.csv')]
     audit = {
         'sources_sha256': {str(p): digest(p) for p in sources},
         'accuracy_configurations': len(master), 'accuracy_samples_per_configuration': run['accuracy_samples'],

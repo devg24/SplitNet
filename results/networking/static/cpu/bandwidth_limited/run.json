@@ -42,7 +42,7 @@
   "seed": 909,
   "random_weights": false,
   "argv": [
-    "/repo/src/splitnet/netbench.py",
+    "/repo/src/splitnet/networking/benchmark.py",
     "static",
     "--label",
     "bandwidth_limited",

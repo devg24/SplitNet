@@ -1,8 +1,8 @@
-"""Generate publication-ready figures from Week 4 results.
+"""Generate publication-ready figures from full TEST evaluation results.
 
 Usage:
     python -m splitnet.analysis.figures --results-dir results/vgg/main --output results/vgg/main/figures
-    python -m splitnet.analysis.figures --results-dir results/tmp/week4_smoke --output results/tmp/week4_smoke/figures
+    python -m splitnet.analysis.figures --results-dir results/tmp/vgg_sweep_smoke --output results/tmp/vgg_sweep_smoke/figures
 """
 import argparse
 import csv
@@ -324,7 +324,7 @@ def plot_latency_by_profile(network, output_path):
         ax.set_ylabel("End-to-end latency (ms)")
         ax.legend(fontsize=8)
     fig.suptitle("Clean HTTP inference: p50 bars and p95 markers (100 requests/case)")
-    fig.text(0.5, 0.01, "Week 2 laptop CPU; loopback with application delay emulation. No noisy HTTP measurements.", ha="center", fontsize=9)
+    fig.text(0.5, 0.01, "Laptop CPU; loopback with application delay emulation. No noisy HTTP measurements.", ha="center", fontsize=9)
     fig.tight_layout(rect=(0, 0.04, 1, 0.96))
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -340,7 +340,7 @@ def main():
         "--output", type=Path, default=Path("results/vgg/main/figures"),
         help="Output directory for generated figures",
     )
-    parser.add_argument("--week2-results", type=Path, default=Path("results/networking/legacy_http/baseline.json"))
+    parser.add_argument("--http-results", type=Path, default=Path("results/networking/http_baseline/baseline.json"))
     args = parser.parse_args()
 
     args.output.mkdir(parents=True, exist_ok=True)
@@ -369,7 +369,7 @@ def main():
         args.output / "payload_vs_split.png",
     )
 
-    with args.week2_results.open() as stream:
+    with args.http_results.open() as stream:
         plot_latency_by_profile(json.load(stream), args.output / "latency_by_profile.png")
 
     print(f"All figures saved to {args.output}")

@@ -24,7 +24,7 @@ def rows(name):
 def main():
     accuracy = rows('results/vgg/main/accuracy_sweep.csv')
     recon = rows('results/vgg/main/reconstruction_metrics.csv')
-    network = json.loads((ROOT / 'results/networking/legacy_http/baseline.json').read_text())
+    network = json.loads((ROOT / 'results/networking/http_baseline/baseline.json').read_text())
     control = json.loads((ROOT / 'results/vgg/main/control_correction.json').read_text())
     run = json.loads((ROOT / 'results/vgg/main/run.json').read_text())
     lookup = {(r['pool'], r['precision'], float(r['alpha'])): r for r in recon if r['decoder'] != 'mean'}

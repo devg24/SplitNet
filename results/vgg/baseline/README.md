@@ -1,4 +1,4 @@
-# Week 1 measured results
+# VGG baseline results
 
 The original run covered Pools 1, 3, and 5. On November 9, 2026, we reran the full evaluation at all five max-pooling layers on CPU using the same pretrained checkpoint. The run used all 10,000 CIFAR-10 test images and clean activations.
 
@@ -34,6 +34,6 @@ For a new environment, use the README installation steps. `results/vgg/baseline/
 
 ## Interpretation and remaining work
 
-The Week 1 model correctness and accuracy checks are complete on this machine. These results do not measure reconstruction privacy, serialization overhead, or network latency. They establish a reference for those experiments. The full 10,000-image baseline includes the last partial batch; the upstream evaluation loader uses drop_last=True, so tiny differences from the source's reported 92.39% need not imply a model error.
+The model correctness and accuracy checks are complete on this machine. These results do not measure reconstruction privacy, serialization overhead, or network latency. They establish a reference for those experiments. The full 10,000-image baseline includes the last partial batch; the upstream evaluation loader uses drop_last=True, so tiny differences from the source's reported 92.39% need not imply a model error.
 
-All three automated tests passed, including a multi-batch accounting test with a final partial batch. Team review, a second-machine reproduction, confirmation of compute access, and agreement on deployment placement remain human/team tasks. Initial paper text is in `misc/archive/report_drafts/week1.md`; it needs team review and later transfer to the final LaTeX report.
+For current tests and reproduction commands, see the [reproduction guide](../../../misc/guides/reproduction.md).

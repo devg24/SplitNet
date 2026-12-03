@@ -1,6 +1,6 @@
 # Teammate setup and final reproduction
 
-These instructions describe the reorganized checkout. An older main-branch checkout uses the previous paths; consult the migration map when switching versions.
+Run commands from the repository root. For a list of supported experiments and builds, see reproduction (checkout file: `misc/guides/reproduction.md`).
 
 You need a local copy of the weights only if you will run model inference on that machine. Tests and paper/results review work without weights. A shared GPU machine needs one shared copy.
 
@@ -13,11 +13,11 @@ git clone https://github.com/networks-for-ai-coms6998-hw/project-SplitNet.git
 cd project-SplitNet
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e ".[dev]"
+python -m pip install -e '.[dev,network,figures,vit,presentation]'
 python -m pytest -q
 ```
 
-On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` instead of the two environment creation/activation commands above. The remaining Python commands are the same. On an existing checkout, use `git pull --ff-only` from the project root to get updates; finish or save any local changes first. The current suite includes **13 tests**; see the recorded test output (checkout file: `results/reproduction/pytest.txt`). No GPU, data, or weights are needed for these tests.
+On Windows PowerShell, use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` instead of the two environment creation/activation commands above. The remaining Python commands are the same. On an existing checkout, use `git pull --ff-only` from the project root to get updates; finish or save any local changes first. No GPU, data, or weights are needed for these tests.
 
 ## 2. Download the pretrained weights
 
@@ -60,7 +60,7 @@ python -m splitnet.experiments.vgg_baseline --max-samples 256 --output results/t
 python -m splitnet.experiments.vgg_baseline --output results/tmp/my_baseline.json
 ```
 
-The first run automatically downloads CIFAR-10 into `data/`. CPU is sufficient for Week 1. `results/tmp/` is ignored by Git so your verification runs do not replace the team's recorded baseline.
+The first run automatically downloads CIFAR-10 into `data/`. CPU is sufficient for this evaluation. `results/tmp/` is ignored by Git so your verification runs do not replace the team's recorded baseline.
 
 Our recorded full-test accuracy is **92.39% (9,239/10,000)**. Clean split inference matched the full model at all five pools. FP16 changed one prediction at Pool 2 and left predictions identical at the other four pools. The smoke subset accuracy was 92.58%. Use all 10,000 images when comparing the full baseline. Small logit differences across hardware and software are possible. See the full-test results (checkout file: `results/vgg/baseline/README.md`) for per-pool accuracy and byte counts.
 
@@ -72,16 +72,12 @@ The original host was slow during our run. You may stop that download with Ctrl+
 python -c "from torchvision.datasets.utils import download_and_extract_archive; download_and_extract_archive('https://huggingface.co/datasets/MIT-OL-AI-D/cifar-10-python/resolve/main/cifar-10-python.tar.gz', 'data', filename='cifar-10-python.tar.gz', md5='c58f30108f718f92721af3b95e74349a')"
 ```
 
-Then rerun the evaluation commands. Keep the checksum check enabled. Download locations and checksums are recorded in week1_provenance.json (checkout file: `results/vgg/baseline/provenance.json`).
-
-## What to send back to the team
-
-Record whether tests passed, your full-test accuracy, checkpoint SHA256, device, and any installation issues. Review the measured results (checkout file: `results/vgg/baseline/README.md`) and Week 1 checklist (checkout file: `misc/archive/weekly_plans/week1_plan.md`). Coordinate the shared GPU schedule and Week 2 deployment placement together.
+Then rerun the evaluation commands. Keep the checksum check enabled. Download locations and checksums are recorded in checkpoint provenance (checkout file: `results/vgg/baseline/provenance.json`).
 
 ## Final delivery workflow
 
 For networking, figures, and tests, install `python -m pip install -e '.[dev,network,figures]'`.
-The exact locally tested versions are in requirements-tested.txt (checkout file: `misc/guides/requirements_tested.txt`).
+Dependency ranges are defined in `pyproject.toml`; each saved run records its own environment.
 The GPU evaluation intentionally ran without torchvision; retain the shared CUDA PyTorch and use
 `python -m pip install --no-deps -e .` only after verifying the needed NumPy/dependencies are already installed.
 Do not replace the shared CUDA environment with the laptop package versions.
@@ -102,18 +98,11 @@ five pools/both precisions on batches of three and one. It verifies protocol beh
 With data but no model weights, `python -m splitnet.analysis.correct_control --results-dir results/vgg/main`
 rechecks the fixed TRAIN control without changing matching corrected files.
 
-For pretrained smoke evaluation use the Week 1 commands above. For final reconstruction you also need all ten
-original `checkpoints/week3/pool*_clean.pt` and `pool*_noise_aware.pt` files from Anoushka, or retrain using the saved
-Week 3 configuration into a different output folder. Retrained weights must not be represented as the exact original
-frozen decoder run. Use `python -m splitnet.experiments.vgg_sweep --output results/tmp/week4_check --max-samples 256 --recon-count 64`
+For pretrained smoke evaluation use the baseline commands above. For final reconstruction you also need all ten
+original `checkpoints/vgg_reconstruction/pool*_clean.pt` and `pool*_noise_aware.pt` files from Anoushka, or retrain using the saved
+pilot configuration into a different output folder. Retrained weights must not be represented as the exact original
+frozen decoder run. Use `python -m splitnet.experiments.vgg_sweep --output results/tmp/vgg_sweep_check --max-samples 256 --recon-count 64`
 for a small frozen-weight check. Full defaults evaluate all 10,000 TEST images and 512 reconstructions.
 
 To verify the report independently, copy `report/` to a clean directory and compile `main.tex` with Tectonic or latexmk.
 Use `report/README.md` for the Overleaf import. Slides have their own self-contained source and rehearsal guide.
-
-## Independent review record (teammate to complete)
-
-The agent has run fresh-environment validation; an independent teammate has not yet signed off.
-Record your name/date, environment, test outcome, pretrained smoke/baseline accuracy, checkpoint hash,
-which decoder files you used, installation issues, and any numerical differences in a new reviewed result file.
-Do not check off independent reproduction based only on the agent's recorded run.

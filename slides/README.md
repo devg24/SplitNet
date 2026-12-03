@@ -6,7 +6,7 @@
 - `source/content.json`: shared text, tables, image references, citations, and notes.
 - `source/main.tex`, `source/figures/`: self-contained Beamer PDF source.
 
-There are 23 slides: 20 main slides and three appendix slides. The current team deck is distinct from older local audience-reviewed alternatives, preserved under `misc/archive/presentations/` when present.
+There are 23 slides: 20 main slides and three appendix slides.
 
 ## Supported build route
 
@@ -19,7 +19,7 @@ python -m splitnet.tools.presentation.build_beamer
 python -m splitnet.tools.presentation.build_powerpoint
 ```
 
-The content generator is `src/splitnet/tools/presentation/content.py`. Edit it when changing shared slide wording; it writes `source/content.json`. The Python PowerPoint builder is the supported default. The earlier JavaScript builder is retained under `src/archive/presentation/` as an optional historical route requiring the Artifact Tool runtime.
+The content generator is `src/splitnet/tools/presentation/content.py`. Edit it when changing shared slide wording; it writes `source/content.json`. The Python PowerPoint builder is the supported default.
 
 Compile the PDF from `slides/source/` using `tectonic main.tex` (or `latexmk -pdf main.tex`), then copy its `main.pdf` to `slides/presentation.pdf`. The Beamer and PowerPoint layouts differ; their numerical content and order are shared. No native PowerPoint application test is implied by a successful build.
 

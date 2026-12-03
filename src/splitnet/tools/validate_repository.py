@@ -1,6 +1,5 @@
-"""Check moved files, frozen evidence, imports, links, and testbed paths without inference."""
+"""Validate saved evidence, current documentation, imports and portable workflows."""
 import ast
-import csv
 import hashlib
 import importlib.util
 import json
@@ -12,31 +11,16 @@ from urllib.parse import unquote, urlsplit
 from splitnet._paths import PROJECT_ROOT
 
 
-def migration_rows(root=PROJECT_ROOT):
-    with (root / 'misc/organization/path_map.csv').open() as stream:
-        return list(csv.DictReader(stream))
-
-
-def resolve_previous_path(path, root=PROJECT_ROOT):
-    """Resolve a frozen record's previous path without rewriting its provenance."""
-    rows = migration_rows(root)
-    exact = {row['previous_path']: row['current_path'] for row in rows}
-    if path in exact:
-        return root / exact[path]
-    return root / path
-
-
-def check_migration(root=PROJECT_ROOT):
-    rows = migration_rows(root)
-    protected = 0
-    for row in rows:
-        path = root / row['current_path']
-        assert path.is_file(), f'Missing moved file: {row["previous_path"]} -> {path}'
-        if row['preserve_bytes'] == 'true':
-            actual = hashlib.sha256(path.read_bytes()).hexdigest()
-            assert actual == row['previous_sha256'], f'Frozen evidence changed: {path}'
-            protected += 1
-    return len(rows), protected
+def check_evidence(root=PROJECT_ROOT):
+    """Check saved data and required input artifacts against the current manifest."""
+    manifest = json.loads((root / 'results/manifest.json').read_text())
+    assert manifest, 'Evidence manifest is empty'
+    for name, expected in manifest.items():
+        path = root / name
+        assert path.is_file(), f'Missing evidence: {name}'
+        actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert actual == expected, f'Evidence checksum changed: {name}'
+    return len(manifest)
 
 
 def local_target(value):
@@ -60,11 +44,10 @@ class HTMLLinks(HTMLParser):
 
 def check_links(root=PROJECT_ROOT):
     broken, count = [], 0
-    # Frozen experiment records and historical local alternatives are not current documentation.
     docs = [root/'README.md']
     for folder in ['src', 'misc', 'report', 'slides', 'dashboard', 'results']:
         docs += [p for p in (root/folder).rglob('*.md')
-                 if '__pycache__' not in p.parts and 'audience_review' not in p.parts]
+                 if '__pycache__' not in p.parts]
     docs = list(dict.fromkeys(docs))
     for path in docs:
         if path == root/'misc/methodology/network_preregistration.md':
@@ -145,12 +128,12 @@ def check_compose(root=PROJECT_ROOT):
 
 
 def main():
-    files, protected = check_migration()
+    files = check_evidence()
     links = check_links()
     imports = check_imports()
     notebooks = check_notebooks()
     mounts = check_compose()
-    print(f'Validated {files} migration entries, {protected} unchanged evidence files, '
+    print(f'Validated {files} evidence files, '
           f'{links} local links, {imports} internal imports, {notebooks} notebooks, and {mounts} Docker mounts.')
 
 

@@ -16,7 +16,7 @@ def sources():
         accuracy = list(csv.DictReader(stream))
     with (ROOT / 'results/vgg/main/reconstruction_metrics.csv').open() as stream:
         recon = list(csv.DictReader(stream))
-    network = json.loads((ROOT / 'results/networking/legacy_http/baseline.json').read_text())
+    network = json.loads((ROOT / 'results/networking/http_baseline/baseline.json').read_text())
     run = json.loads((ROOT / 'results/vgg/main/run.json').read_text())
     return accuracy, recon, network, run
 

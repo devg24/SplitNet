@@ -1,12 +1,12 @@
 # Reproduction guide
 
-Run these commands from the repository root after the [setup guide](setup.md). Preserve the recorded evidence by writing new experiment runs to `results/tmp/` or a new run directory. Do not overwrite a published run while checking the organization.
+Run these commands from the repository root after the [setup guide](setup.md). Preserve the recorded evidence by writing new experiment runs to `results/tmp/` or a new run directory. Do not overwrite a published run during reproduction.
 
 ## Tests and protocol checks
 
 ```bash
 python -m pytest -q
-python -m splitnet.tools.validate_organization
+python -m splitnet.tools.validate_repository
 python -m splitnet.tools.smoke_http --output results/tmp/http_smoke
 ```
 
@@ -16,9 +16,9 @@ The HTTP check uses a synthetic random model and checks protocol/logit correctne
 
 ```bash
 python -m splitnet.experiments.vgg_baseline --max-samples 256 --output results/tmp/vgg_baseline.json
-python -m splitnet.networking.legacy_server
+python -m splitnet.networking.http_server
 # In a second terminal:
-python -m splitnet.experiments.legacy_http
+python -m splitnet.experiments.http_baseline
 python -m splitnet.experiments.vgg_pilot --output results/tmp/vgg_pilot --decoder-dir checkpoints/vgg_pilot_repro
 python -m splitnet.experiments.vgg_sweep --output results/tmp/vgg_sweep
 ```

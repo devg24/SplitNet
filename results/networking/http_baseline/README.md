@@ -1,4 +1,4 @@
-# Week 2 HTTP benchmark results
+# Clean HTTP benchmark results
 
 Rerun on November 9, 2026 at all five max-pooling splits on one macOS arm64 laptop. The edge and cloud ran in separate CPU processes over loopback. The three emulated profiles add configured delays around real HTTP requests. The checkpoint hash, package versions, and thread settings are in the benchmark JSON.
 
@@ -44,4 +44,4 @@ Cells show **p50 / p95 in milliseconds** across 100 single-image observations pe
 
 On the emulated bandwidth-limited profile, the median latency for Pool 2 fell from **104.62 ms** in FP32 to **73.29 ms** in FP16. Pool 4 went from **54.91 ms** to **46.35 ms**. These measurements reflect one laptop and application-level network emulation.
 
-See the [benchmark JSON](baseline.json) for per-stage percentiles, the [request CSV](requests.csv) for individual measurements, and the [methodology and run commands](../../../misc/methodology/legacy_http.md).
+See the [benchmark JSON](baseline.json) for per-stage percentiles, the [request CSV](requests.csv) for individual measurements, and the [methodology and run commands](../../../misc/methodology/http_baseline.md).

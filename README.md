@@ -16,7 +16,7 @@ SplitNet studies what a device should send to a cloud image classifier. We evalu
 - **Present the project:** [PowerPoint](slides/presentation.pptx), [slide PDF](slides/presentation.pdf), and [speaking guide](slides/rehearsal.md).
 - **Explore the results:** [dashboard](dashboard/README.md) and [experiment index](results/README.md).
 - **Run the code:** [setup](misc/guides/setup.md) and [reproduction commands](misc/guides/reproduction.md).
-- **Find a moved file or command:** [organization guide](misc/organization/README.md) and [complete path map](misc/organization/path_map.csv).
+- **Find the implementation:** [source map](src/README.md).
 
 ## The three studies
 
@@ -35,7 +35,7 @@ The report states the findings and their limits. Reconstruction quality is not a
 | [report/](report/README.md) | Independently compilable LaTeX paper and compiled `report.pdf` |
 | [slides/](slides/README.md) | Current presentation exports and their shared source |
 | [dashboard/](dashboard/README.md) | Static website and generated publication copies |
-| [misc/](misc/README.md) | Setup guides, methodology, course records, retained artifacts, and historical documents |
+| [misc/](misc/README.md) | Setup guides, methodology, course records and retained model artifacts |
 | tests/ | Tests of split correctness, token merging, policies, evidence joins, and repository organization |
 
 The five course-template folders (`src`, `report`, `slides`, `dashboard`, `misc`) are retained. Dependencies are defined in [pyproject.toml](pyproject.toml). Downloaded datasets, large checkpoints, and temporary runs are ignored by Git.
@@ -75,10 +75,10 @@ The checked-in website can be newer than the published site. Preview locally wit
 python -m http.server 8766 --directory dashboard
 ```
 
-[Deployment instructions](dashboard/README.md) describe the existing GitHub Pages workflow. Reorganizing this branch does not deploy it.
+[Deployment instructions](dashboard/README.md) describe the existing GitHub Pages workflow. Local changes do not deploy it.
 
 ## Project records
 
-[Decisions](misc/decisions.md) · [contributions](misc/contributions.md) · [AI assistance](misc/ai_assistance.md) · [historical weekly plans](misc/archive/weekly_plans/five_week_checklist.md)
+[Decisions](misc/decisions.md) · [contributions](misc/contributions.md) · [AI assistance](misc/ai_assistance.md)
 
-Keep these records accurate. Historical run metadata and the network preregistration retain their original bytes; the path map resolves their previous repository locations.
+The original network preregistration is retained as a research record. Current experiment names and paths describe the studies rather than the course schedule. Numerical evidence is indexed in `results/manifest.json`.

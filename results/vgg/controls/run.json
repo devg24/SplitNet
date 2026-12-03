@@ -1,6 +1,6 @@
 {
   "test_indices": "0-511",
-  "fit_partition": "week3 decoder_train (4,096 TRAIN)",
+  "fit_partition": "pilot decoder_train (4,096 TRAIN)",
   "vgg_predicted_accuracy_on_512": 0.93359375,
   "torch": "2.15.0"
 }

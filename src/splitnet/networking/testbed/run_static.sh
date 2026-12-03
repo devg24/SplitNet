@@ -2,7 +2,7 @@
 # Static link profiles (Tier 1). Run from the repo root on the host:
 #   sh src/splitnet/networking/testbed/run_static.sh            # all profiles, 100 requests per case
 #   REQUESTS=10 sh src/splitnet/networking/testbed/run_static.sh unshaped bandwidth_limited   # quick check
-# Same rates and RTTs as the Week 2 profiles, now as real packets, plus loss.
+# Same rates and RTTs as the clean HTTP benchmark profiles, now as real packets, plus loss.
 set -e
 DC="docker compose -f src/splitnet/networking/testbed/docker-compose.yml"
 REQUESTS=${REQUESTS:-100}

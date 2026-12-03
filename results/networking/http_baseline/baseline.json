@@ -121,7 +121,7 @@
     "requests_per_case": 100,
     "warmup_per_case": 5,
     "concurrency": 1,
-    "request_log": "week2_baseline.requests.csv",
+    "request_log": "requests.csv",
     "profiles": [
       {
         "name": "unshaped",

@@ -1,4 +1,4 @@
-"""Verify and benchmark the Week 2 HTTP pipeline against the local model."""
+"""Verify and benchmark the clean HTTP pipeline against the local model."""
 import argparse
 import csv
 from dataclasses import asdict
@@ -13,7 +13,7 @@ import torch
 import torchvision
 from torchvision import datasets, transforms
 
-from splitnet.networking.legacy_client import EdgeClient, PROFILES
+from splitnet.networking.http_client import EdgeClient, PROFILES
 from splitnet.models.vgg import EXPERIMENT_SPLITS, load_model
 from splitnet.networking.transport import MAX_BATCH, elapsed_ms, preprocess, sync
 from splitnet.experiments.vgg_baseline import checksum
@@ -144,7 +144,7 @@ def main() -> None:
     parser.add_argument("--repeats", type=int, default=100)
     parser.add_argument("--warmup", type=int, default=5)
     parser.add_argument("--profile", action="append", choices=PROFILES, help="Repeat to select profiles")
-    parser.add_argument("--output", type=Path, default=Path("results/tmp/week2.json"))
+    parser.add_argument("--output", type=Path, default=Path("results/tmp/http_baseline.json"))
     args = parser.parse_args()
     if not 1 <= args.batch_size <= MAX_BATCH:
         parser.error(f"--batch-size must be between 1 and {MAX_BATCH}")

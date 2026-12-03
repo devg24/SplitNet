@@ -14,7 +14,7 @@ function update(){
  $('bytes-note').textContent=`${Math.abs(reduction).toFixed(1)}% ${reduction>=0?'smaller':'larger'} than raw RGB tensor`;
  $('latency').textContent=timing.end_to_end_ms.p50.toFixed(2)+' ms';
  $('latency-note').textContent=`p95 ${timing.end_to_end_ms.p95.toFixed(2)} ms · raw p50 ${raw.end_to_end_ms.p50.toFixed(2)} ms`;
- $('timing-scope').textContent=r.alpha>0?'This is the clean α=0 CPU HTTP reference, not a timing of the selected noisy configuration. No noisy HTTP latency was measured.':'This clean timing comes from Week 2 laptop CPU HTTP; utility/reconstruction are from the separate final TEST evaluation.';
+ $('timing-scope').textContent=r.alpha>0?'This is the clean α=0 CPU HTTP reference, not a timing of the selected noisy configuration. No noisy HTTP latency was measured.':'This clean timing comes from Laptop CPU HTTP; utility/reconstruction are from the separate final TEST evaluation.';
  $('interpretation-title').textContent=`${labelPool(r.pool)} / ${r.precision.toUpperCase()} / α ${r.alpha.toFixed(2)}`;
  $('interpretation').textContent=`${r.accuracy.toFixed(2)}% accuracy meets the 90.39% threshold. The evaluated decoder scores ${(r.ssim-data.control.ssim).toFixed(4)} SSIM above the fixed TRAIN mean. The clean request body is ${r.clean_request_body_bytes.toLocaleString()} B, including metadata. ${r.pool==='pool5'?'This split executes nearly all feature extraction on the edge.':'This activation contains more tensor bytes than raw uint8 RGB.'}`;
  drawScatter(r);renderTable();
@@ -38,5 +38,5 @@ function renderTable(){
 }
 for(const id of ['pool','precision','alpha','profile'])$(id).addEventListener('change',()=>{if(data)update();});
 for(const id of ['table-pool','table-sort'])$(id).addEventListener('change',()=>{if(data)renderTable();});
-$('example-pool').addEventListener('change',()=>{const p=$('example-pool').value;$('example-image').src=`assets/pilot_pool${p}_examples.png`;$('example-image').alt=`Pool ${p} Week 3 TRAIN-holdout examples: original RGB, TRAIN mean, clean FP16, and noisy FP16 at alpha 0.50`;});
+$('example-pool').addEventListener('change',()=>{const p=$('example-pool').value;$('example-image').src=`assets/pilot_pool${p}_examples.png`;$('example-image').alt=`Pool ${p} reconstruction pilot TRAIN-holdout examples: original RGB, TRAIN mean, clean FP16, and noisy FP16 at alpha 0.50`;});
 fetch('data.json').then(r=>{if(!r.ok)throw Error('Results unavailable');return r.json();}).then(value=>{data=value;update();}).catch(()=>{$('load-error').hidden=false;});

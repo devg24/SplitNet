@@ -44,9 +44,9 @@ SLIDES = [
     slide("Shortcut 1  Forty VGG settings",
           ["5 split points × 2 precisions × 4 noise levels",
            "10,000 TEST images for accuracy; 512 for reconstruction",
-           "All 40 stay within 2 points of 92.39%, across three noise seeds"],
+           "All 40 meet the 2-point budget; FP16 also meets it across three noise seeds"],
           source="results/vgg/main; results/vgg/noise_sweep",
-          notes="Noise levels 0, 0.05, 0.20 and 0.50 were selected on TRAIN before TEST. Seeds 405 and 406 move any "
+          notes="Noise levels 0, 0.05, 0.20 and 0.50 were selected on TRAIN before TEST. Seeds 405 and 406 move any FP16 "
                 "setting by at most 0.28 points; the worst case is 90.89% at Pool 1, alpha 0.50. Attackers: one clean "
                 "and one noise-aware decoder per pool, first trained for 8 epochs, then retrained for 120."),
     slide("Depth hides the image; a weak attacker understates shallow leakage",
@@ -55,7 +55,7 @@ SLIDES = [
           notes="Left: the original 8-epoch attacker was still improving at Pools 1 to 4. Retraining with the same "
                 "recipe for 120 epochs raises SSIM by 0.05 to 0.09 there; the ordering is unchanged. Pool 5 does not "
                 "move. Right: identification collapses between Pool 3 and Pool 4, and every ViT budget sits with "
-                "VGG Pools 1 and 2. The 8-epoch checkpoints reproduce Week 4 within 0.003 SSIM."),
+                "VGG Pools 1 and 2. The 8-epoch checkpoints reproduce full TEST evaluation within 0.003 SSIM."),
     slide("Pool 5 reveals about what the label reveals",
           ["Identification collapses between Pool 3 and Pool 4, not gradually with SSIM."],
           table=[["120-epoch attacker", "SSIM", "Re-identified"],

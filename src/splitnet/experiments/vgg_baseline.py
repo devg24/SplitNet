@@ -1,4 +1,4 @@
-"""Week 1 acceptance test: pretrained CIFAR-10 accuracy + split equivalence.
+"""Baseline acceptance test: pretrained CIFAR-10 accuracy + split equivalence.
 
 Example:
     python -m splitnet.experiments.vgg_baseline --checkpoint checkpoints/vgg11_bn.pt --max-samples 256

@@ -3,8 +3,8 @@
 Attacker strength, controls, noise frontier, re-identification and latency crossover. All runs used the team MacBook (Apple M2 Pro,
 PyTorch 2.15.0; MPS for training, CPU for the control). No latency is measured, so the hardware does not
 change any metric beyond float rounding. Reproduction checks: the 8-epoch VGG decoders reproduce the
-Week 4 TEST SSIM within 0.003 at every pool, the global-mean control reproduces 0.134118 exactly, the
-seed-404 noise sweep reproduces the Week 4 accuracies (one image differs at Pool 3), and the saved T4
+full TEST SSIM within 0.003 at every pool, the global-mean control reproduces 0.134118 exactly, the
+seed-404 noise sweep reproduces the full TEST evaluation accuracies (one image differs at Pool 3), and the saved T4
 ViT decoders score 0.86646 / 0.81646 / 0.77820 SSIM on Mac-computed tokens (reported: 0.8665 / 0.8165 / 0.7782).
 
 | Experiment | Command | Output |

@@ -8,7 +8,7 @@
 #
 # Before submitting, copy from the MacBook (both git-ignored):
 #   checkpoints/deit_tiny_fb_in1k.pt   made on the Mac with: python -m splitnet.models.vit
-#   checkpoints/vgg11_bn.pt            (already on the cluster from Week 4)
+#   checkpoints/vgg11_bn.pt            (already on the cluster from full TEST evaluation)
 # Submit from the repo root:  sbatch src/jobs/profile_t4.sh
 #==============================================================================
 #SBATCH --job-name=splitnet-t4-compute
