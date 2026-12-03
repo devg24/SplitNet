@@ -1,4 +1,5 @@
 {
+  "dashboard/README.md": "2526ce55ba1bd86aa10b634929f6f409708563b755b595f24c784efa8f3d7cc3",
   "dashboard/app.js": "fbb7507eab02d99a35e0fdc0026e33702c6f6da6144e5d205558ab42cc2476f6",
   "dashboard/assets/accuracy_sweep.csv": "eadb91703ef338dee3cbed4971f2acff9137a87e77a4736995c18d3daa92a360",
   "dashboard/assets/accuracy_vs_noise.png": "2cb80aabeb96e3f7bdc48b10c1101907c11b514ea609780c0d80b287ced48bbb",
@@ -29,11 +30,12 @@
   "dashboard/data.json": "ba15f4f320dbee099896eeb308859931dbde068b783d41aca93d4dcad0969bdd",
   "dashboard/extensions.js": "8db16f143ca5c49ce8c20580ad6295d37e4e8dc91fae5a8f0ad2d58eda4a505f",
   "dashboard/extensions.json": "ca795c2fce304eded8d55d0974e44529029ac3aa30cfb004fd3e71bbd61a85ea",
-  "dashboard/index.html": "a5913cd8e271eb30cba4f7f993c290ee1e11e73d302f058019b2e94a690b18e1",
-  "dashboard/presentation-source.zip": "13405bb1719657556887f38c4032b799e1a177fcea3135088ed5dffa856e39e4",
-  "dashboard/presentation.pdf": "1a062b42376a0a492c6821b5f7586813090f3edcf38cec30490e6861f3a75c42",
-  "dashboard/presentation.pptx": "2b668c328fb854b5dd7188b6b9ef0a1286953d9bf94695fbb084469be02fb25c",
-  "dashboard/report-source.zip": "ae801814c2258d5abaabb7e73307fb8acbaaf593ee583c61f17f4a528b289b1e",
-  "dashboard/report.pdf": "19f12b9b97f47a3fb16dfde6c1fc5c67aa6967876b6d502eb2c528464c24f9a1",
+  "dashboard/index.html": "609091f654236774d09c76aade2b71a59639321f7a86d610ce581f898953b424",
+  "dashboard/presentation-source.zip": "724d07f11512fd18320db36a8264a5e4a9a9712ad7176a69e5a4e494600e1525",
+  "dashboard/presentation.pdf": "2b31bb00234a094bcc7e7f14d5f04841d4078f871b5adf4094466f3b3a74edb9",
+  "dashboard/presentation.pptx": "d9d9e1c9425788af66d4577097e35882b26637743db619972821ffc3ee0201ad",
+  "dashboard/report-source.zip": "ba59fe2b0250f91a6331043e816cc9dcf79b0aee156b7e90e3e3bceb9fb71bbb",
+  "dashboard/report.pdf": "9752751f7e90f3046b166e1d0418f925e93ac603be9a30ec44eb1d14b76d7a33",
+  "dashboard/setup_guide.md": "b3949f3e382696b534a47724bec15608a0379ee8f615cae2160e82f38ba0d441",
   "dashboard/style.css": "6acd03b61bf8d7a89704d8fcf3776a59b5b7d42952c43ab738198a29e7a9bc0d"
 }

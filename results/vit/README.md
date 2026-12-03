@@ -1,19 +1,16 @@
-# ViT extension results
+# Vision Transformer results
 
-DeiT-Tiny (`deit_tiny_patch16_224.fb_in1k`, frozen, ImageNet-pretrained) with a CIFAR-10
-linear head, split after transformer block 6. The edge sends CLS plus 196, 147, 98 or 49
-patch tokens as FP16 (75,648 / 56,832 / 38,016 / 19,200 bytes). Code: `src/splitnet/vit.py`.
+The frozen DeiT-Tiny backbone has a fitted CIFAR-10 head and a split after block 6. Patch-token budgets are 196, 147, 98, and 49, with CLS preserved and FP16 transmission. [Implementation](../../src/splitnet/models/vit.py).
 
-| Folder | What it holds | Source |
-| --- | --- | --- |
-| `original_run/` | Head fitting, budget validation and the original 1,024-image accuracy (seed 606) | Anoushka's `splitnet_vit_results.zip`, as copied inside the 120-epoch privacy archive |
-| `privacy_epochs_20/`, `_60/`, `_120/` | Reconstruction attack per budget (seed 707); 120 epochs is the main result, 20/60 are the attacker-length study | `misc/splitnet_vit_privacy_results*.zip` (decoder weights stay in the ZIPs) |
-| `accuracy_full/` | All 10,000 TEST images, all four budgets plus the unsplit model, per-image logits and confidence | `python -m splitnet.vit_accuracy` (Tier 0.1) |
+| Folder | Scope |
+| --- | --- |
+| `original_run/` | Original head fitting, selected settings, and 1,024-image pilot |
+| `accuracy_full/` | Full 10,000-image TEST evaluation, all budgets |
+| `accuracy_train_validation/` | Saved TRAIN-validation predictions used for offline policy fitting |
+| `offline_policy/` | Matched-byte confidence policy comparison |
+| `reconstruction/epochs_20/`, `epochs_60/`, `epochs_120/` | Original three-budget reconstruction duration study |
+| `reconstruction/tokens_49/` | Later 49-token decoder and reproduction checks of saved decoders |
 
-Known gaps:
+The 49-token reconstruction study has been completed. Re-identification is recorded separately in `results/comparison/reidentification/reid.csv`. The original pilot's application-delay timings are historical; packet-shaped network measurements are under `results/networking/`.
 
-- `original_run/requests.csv` (the 630 raw timing rows) is not in any committed archive. Those
-  latencies used application-level sleeps, not a real network, and are superseded by the netem runs.
-- The 49-token rung has no reconstruction decoder yet (needs the 120-epoch recipe on a GPU).
-- The original latency numbers and the "adaptive" policy result should not be reported as
-  measurements; see the plan doc.
+Original decoder/head artifacts remain in [the retained ZIPs](../../misc/artifacts/README.md). Extracted run metadata is immutable. Historical source scripts repeated in the result folders were byte-identical and have been consolidated into `src/notebooks/`; the original ZIP snapshots are retained.

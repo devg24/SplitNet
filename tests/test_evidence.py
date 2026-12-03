@@ -5,19 +5,19 @@ from pathlib import Path
 
 import pytest
 
-from splitnet.evidence import build_tables
+from splitnet.analysis.evidence import build_tables
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def sources():
-    with (ROOT / 'results/week4/accuracy_sweep.csv').open() as stream:
+    with (ROOT / 'results/vgg/main/accuracy_sweep.csv').open() as stream:
         accuracy = list(csv.DictReader(stream))
-    with (ROOT / 'results/week4/reconstruction_metrics.csv').open() as stream:
+    with (ROOT / 'results/vgg/main/reconstruction_metrics.csv').open() as stream:
         recon = list(csv.DictReader(stream))
-    network = json.loads((ROOT / 'results/week2_baseline.json').read_text())
-    run = json.loads((ROOT / 'results/week4/run.json').read_text())
+    network = json.loads((ROOT / 'results/networking/legacy_http/baseline.json').read_text())
+    run = json.loads((ROOT / 'results/vgg/main/run.json').read_text())
     return accuracy, recon, network, run
 
 

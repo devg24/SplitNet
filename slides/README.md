@@ -1,15 +1,26 @@
-# SplitNet presentation
+# Presentation
 
-The deck asks "what should the edge send?" and tests three shortcuts that follow the paper's contributions: VGG split depth and noise, ViT token budgets with attacker duration and re-identification, and adaptive transmission on packet-shaped links.
+- [presentation.pptx](presentation.pptx): current editable class deck.
+- [presentation.pdf](presentation.pdf): current PDF, with the same slide order and findings.
+- [rehearsal.md](rehearsal.md): proposed speaking guide and questions.
+- `source/content.json`: shared text, tables, image references, citations, and notes.
+- `source/main.tex`, `source/figures/`: self-contained Beamer PDF source.
 
-- `final-presentation.pptx`: editable PowerPoint, with native text/tables, embedded result figures, and speaker notes with evidence and limitations.
-- `final-presentation.pdf`: matching-content Beamer PDF, 20 main slides and three appendix slides. Typography/layout differ from the PowerPoint; numerical claims and order are shared.
-- `content.json`: shared presentation content and speaker notes, written by `misc/slide_content.py`.
-- `main.tex`: generated Beamer source; figures are self-contained in `figures/`.
-- `rehearsal.md`: suggested speaking structure and questions; no completed human rehearsal is claimed.
+There are 23 slides: 20 main slides and three appendix slides. The current team deck is distinct from older local audience-reviewed alternatives, preserved under `misc/archive/presentations/` when present.
 
-From the repository root, regenerate scientific assets with `python misc/build_extension_assets.py` (Matplotlib required), then `python misc/slide_content.py` and `python misc/build_slides.py`. Compile `slides/main.tex` from `slides/` with `latexmk -pdf main.tex` (or `tectonic main.tex`), and copy `main.pdf` to `final-presentation.pdf`.
+## Supported build route
 
-Build the PowerPoint with `python slides/build_powerpoint.py` (requires `python-pptx`). It reproduces the layout of the original `build_powerpoint.mjs`/`author_powerpoint.mjs` authoring scripts, which need the `@oai/artifact-tool` runtime and are kept for reference. The December 2 build was checked for text fit with Arial metrics and for package integrity with python-pptx; no office application test is claimed.
+From the repository root, after installing `.[figures,presentation]`:
 
-Use the appendix for sample-size distinctions and secondary time-weighted metrics. Rehearse against the actual allotted duration. Do not describe T4 replay as a live remote-GPU deployment. Policy privacy is bounded by the single-payload results (every rung is identifiable; escalated images count at least at 196 tokens), not measured directly.
+```bash
+python -m splitnet.tools.build_figures
+python -m splitnet.tools.presentation.content
+python -m splitnet.tools.presentation.build_beamer
+python -m splitnet.tools.presentation.build_powerpoint
+```
+
+The content generator is `src/splitnet/tools/presentation/content.py`. Edit it when changing shared slide wording; it writes `source/content.json`. The Python PowerPoint builder is the supported default. The earlier JavaScript builder is retained under `src/archive/presentation/` as an optional historical route requiring the Artifact Tool runtime.
+
+Compile the PDF from `slides/source/` using `tectonic main.tex` (or `latexmk -pdf main.tex`), then copy its `main.pdf` to `slides/presentation.pdf`. The Beamer and PowerPoint layouts differ; their numerical content and order are shared. No native PowerPoint application test is implied by a successful build.
+
+After either final export changes, run `python -m splitnet.tools.build_deliverables` and `python -m splitnet.tools.validate_release` to update the dashboard copies and source ZIP.

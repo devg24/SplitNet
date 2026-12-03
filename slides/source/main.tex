@@ -1,0 +1,269 @@
+\documentclass[aspectratio=169,14pt]{beamer}
+\geometry{paperwidth=254mm,paperheight=142.875mm}
+\setbeamerfont{normal text}{size=\fontsize{18}{23}}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,graphicx,booktabs,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{ink}{HTML}{142B3C}\definecolor{ocean}{HTML}{005E77}\definecolor{warm}{HTML}{D66E33}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=ocean}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\raise1pt\hbox{\textbullet}}
+\setbeamertemplate{footline}{\hspace{5mm}\scriptsize SplitNet \hfill COMS 6998 \hspace{5mm}\insertframenumber\hspace{5mm}\vspace{3mm}}
+\setbeamertemplate{frametitle}{\vspace{5mm}\insertframetitle\par\vspace{2mm}}
+\setbeamerfont{frametitle}{size=\fontsize{26}{30},series=\bfseries}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{18}{23}}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\newcommand{\source}[1]{\par\vspace{2mm}{\tiny\color{gray}#1}}
+\title{SplitNet}
+\subtitle{What should the edge send?}
+\author{Soaiba Nuzhat \quad Anoushka Khajanchi \quad Dev Goyal}
+\date{Columbia University \quad COMS 6998 \quad Fall 2026}
+\begin{document}
+
+\begin{frame}{SplitNet}
+\begin{itemize}\setlength\itemsep{3mm}
+\item What should the edge send?
+\item Three tempting shortcuts in split inference, measured on CIFAR-10
+\item Soaiba Nuzhat $\cdot$ Anoushka Khajanchi $\cdot$ Dev Goyal\\COMS 6998 $\cdot$ Fall 2026
+\end{itemize}
+\end{frame}
+\begin{frame}{What should the edge send?}
+\begin{itemize}\setlength\itemsep{3mm}
+\item 1  Add noise or split deeper (VGG)
+\item 2  Send fewer tokens (ViT)
+\item 3  Adapt to the network (packet-shaped links)
+\item Each looks like it should help. We measure what it actually buys.
+\end{itemize}
+\source{Report: Introduction}
+\end{frame}
+\begin{frame}{The cloud can inspect the transmitted representation}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Edge computes features $\rightarrow$ network carries representation $\rightarrow$ cloud predicts
+\item An honest-but-curious cloud can also try to reconstruct the image.
+\item We measure accuracy, reconstruction, identifiability, bytes and latency.
+\end{itemize}
+\source{Report: System and Threat Model}
+\end{frame}
+\begin{frame}{Shortcut 1  Forty VGG settings}
+\begin{itemize}\setlength\itemsep{3mm}
+\item 5 split points $\times$ 2 precisions $\times$ 4 noise levels
+\item 10,000 TEST images for accuracy; 512 for reconstruction
+\item All 40 stay within 2 points of 92.39\%, across three noise seeds
+\end{itemize}
+\source{results/vgg/main; results/vgg/noise\_sweep}
+\end{frame}
+\begin{frame}{Depth hides the image; a weak attacker understates shallow leakage}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/attacker_identity.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item 120-epoch attacker: SSIM 0.964 at Pool 1, 0.145 at Pool 5. The 8-epoch one was off by up to 0.09.
+\end{itemize}
+\source{results/vgg/attacker\_duration; results/comparison/reidentification}
+\end{frame}
+\begin{frame}{Pool 5 reveals about what the label reveals}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+120-epoch attacker & SSIM & Re-identified \\\midrule
+Pool 1 & 0.964 & 100\% \\
+Pool 3 & 0.457 & 88.3\% \\
+Pool 4 & 0.217 & 5.5\% \\
+Pool 5 & 0.145 & 0.6\% \\
+Class-mean image (no attack) & 0.144 & --- \\
+Random guess & --- & 0.2\% \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Identification collapses between Pool 3 and Pool 4, not gradually with SSIM.
+\end{itemize}
+\source{results/vgg/controls; results/comparison/reidentification}
+\end{frame}
+\begin{frame}{Noise can't do the job within the accuracy budget}
+\small\begin{center}\begin{tabular}{lrrrr}\toprule
+Split & Max $\alpha$ & Worst accuracy & Clean SSIM & Noisy SSIM \\\midrule
+Pool 1 & 0.5 & 90.89\% & 0.964 & 0.909 \\
+Pool 2 & 0.7 & 90.84\% & 0.785 & 0.728 \\
+Pool 3 & 0.8 & 90.96\% & 0.457 & 0.423 \\
+Pool 4 & 2.0 & 90.65\% & 0.217 & 0.162 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item The largest noise each split tolerates lowers SSIM by at most 0.06.
+\item Pool 1's $\alpha$ = 0.5 was already its ceiling: $\alpha$ = 0.6 gives 89.96\%.
+\end{itemize}
+\source{results/vgg/noise\_sweep}
+\end{frame}
+\begin{frame}{Splitting VGG never wins on latency}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Setting & Tensor bytes & Accuracy & SSIM \\\midrule
+Raw RGB & 3,072 & 92.39\% & Full image \\
+Pool 5 FP16; $\alpha$=0.50 & 1,024 & 92.38\% & 0.146 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Raw upload beats local once the edge is 2.1$\times$ slower than our testbed.
+\item On a 5$\times$ slower edge, Pool 5 costs about 22 ms more than raw: a privacy purchase.
+\end{itemize}
+\source{results/networking/edge\_crossover; results/networking/static/cpu}
+\end{frame}
+\begin{frame}{Shortcut 2  ViT token budgets}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Tokens & Payload B & Accuracy & Drop pp \\\midrule
+196 & 75,648 & 87.75\% & 0 pp \\
+147 & 56,832 & 87.59\% & 0.16 pp \\
+98 & 38,016 & 86.26\% & 1.49 pp \\
+49 & 19,200 & 81.93\% & 5.82 pp \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Frozen DeiT-Tiny; block 6 of 12 is the only split tested.
+\item 49 tokens misses the two-point target. All payloads exceed raw CIFAR RGB.
+\end{itemize}
+\source{results/vit/accuracy\_full/accuracy.csv}
+\end{frame}
+\begin{frame}{Fewer tokens lower fidelity, not identifiability}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Patch tokens & SSIM 20 epochs & SSIM 120 epochs & Re-identified \\\midrule
+196 & 0.6838 & 0.8665 & 100\% \\
+147 & 0.6498 & 0.8165 & 99.8\% \\
+98 & 0.6309 & 0.7782 & 99.8\% \\
+49 & 0.5711 & 0.6763 & 99.4\% \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Same 512 TEST images. Mean image: SSIM 0.1345. Chance re-identification: 0.2\%.
+\end{itemize}
+\source{results/vit/reconstruction/epochs\_{20,120}; results/vit/reconstruction/tokens\_49; results/comparison/reidentification}
+\end{frame}
+\begin{frame}{Merged tokens still support recognizable reconstruction}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/vit_reconstruction_examples.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Original | TRAIN mean | 196 tokens | 147 tokens | 98 tokens
+\end{itemize}
+\source{120-epoch run; fixed TEST indices 0--3}
+\end{frame}
+\begin{frame}{A weak attacker produces false privacy}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/vit_training.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item At 98 tokens: SSIM 0.631 after 20 epochs, 0.778 after 120.
+\item The same holds for VGG. Judge privacy with a well-trained attacker.
+\end{itemize}
+\source{results/vit/reconstruction/epochs\_120/training.json}
+\end{frame}
+\begin{frame}{Shortcut 3  Adapt to the link and model confidence}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Bandwidth policy: choose the largest token budget predicted to finish within 100 ms.
+\item Escalation: if the model is unsure, send the same image again at 196 tokens.
+\item Both request bodies and both latencies count.
+\end{itemize}
+\source{Artic (Wu et al., 2026); src/splitnet/networking/policy.py}
+\end{frame}
+\begin{frame}{Separate measured execution from hardware replay}
+\small\begin{center}\begin{tabular}{lr}\toprule
+Configuration & What is measured or substituted \\\midrule
+CPU cloud & Live CPU inference and packet-shaped network \\
+T4 compute profile & GPU compute measured separately on 300 images \\
+Static T4 estimate & CPU compute replaced by T4 median in saved requests \\
+Dynamic T4 replay & Real packet transfer; stored logits and T4 compute delay \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Two containers on one laptop; no live remote-GPU deployment.
+\end{itemize}
+\source{results/compute; results/networking; src/splitnet/analysis/static\_t4.py}
+\end{frame}
+\begin{frame}{Cloud hardware changes static placement comparisons}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+5 Mbps / 20 ms RTT & CPU cloud p50 ms & T4 estimate p50 ms \\\midrule
+VGG raw & 41.78 & 29.93 \\
+VGG pool5-fp16 & 37.87 & 30.13 \\
+VGG local & 14.47 & 14.47 \\
+ViT raw & 76.9 & 32.92 \\
+ViT 49 & 105.84 & 85.42 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Raw upload can be preferable when cloud computation is faster.
+\end{itemize}
+\source{results/networking/static/t4\_estimate/summary.csv}
+\end{frame}
+\begin{frame}{Adaptive policies trade accuracy against deadline misses}
+\begin{center}\includegraphics[width=\textwidth,height=.50\textheight,keepaspectratio]{figures/policy_tradeoff.png}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Two test traces; three repeats; a common 100 ms deadline.
+\end{itemize}
+\source{results/networking/adaptive/t4\_replay/summary.csv; misc/methodology/network\_preregistration.md}
+\end{frame}
+\begin{frame}{LTE example  Accuracy recovery costs time and bytes}
+\small\begin{center}\begin{tabular}{lrrrr}\toprule
+Policy & Images & Accuracy & Miss >100 ms & Mean kB \\\midrule
+Fixed 49 & 2375 & 82.36\% & 9.52\% & 19.2 \\
+Fixed 98 & 1943 & 85.85\% & 52.55\% & 38.02 \\
+Fixed 147 & 1564 & 86.76\% & 78.71\% & 56.83 \\
+Fixed 196 & 1278 & 86.85\% & 98.12\% & 75.65 \\
+Bandwidth & 2319 & 84.39\% & 11.73\% & 25.09 \\
+Escalation & 1515 & 86.27\% & 37.89\% & 46.87 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Accuracy concerns each policy's processed images, not an identical paired set.
+\item Every rung is $\geq$99.4\% identifiable: adaptation is a systems choice, not a privacy one.
+\end{itemize}
+\source{T4 replay; pooled across three repeats; results/comparison/reidentification}
+\end{frame}
+\begin{frame}{Offline escalation did not establish a matched-byte gain}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+Policy & TEST accuracy & Mean bytes \\\midrule
+Fixed 147 & 87.59\% & 56,832 \\
+98 then escalate if unsure & 87.61\% & 56,126 \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Paired gain: 0.02 percentage points; 95\% interval -0.307 to 0.347.
+\item McNemar p = 0.952; confidence steers spending, not accuracy.
+\end{itemize}
+\source{results/vit/offline\_policy/matched\_bytes.csv}
+\end{frame}
+\begin{frame}{What we could not establish}
+\begin{itemize}\setlength\itemsep{3mm}
+\item No formal guarantee: one attacker family per model, one training seed each.
+\item Re-identification uses 512 candidates and pixel matching.
+\item Resends are bounded at the 196-token exposure, not attacked.
+\item No live remote GPU; only ViT block 6 tested.
+\end{itemize}
+\source{Report: Discussion and Limitations}
+\end{frame}
+\begin{frame}{What should the edge send?}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Trusted cloud: upload the image. Splitting never wins on latency.
+\item Untrusted cloud: split deep or run locally. Only depth reduced identification.
+\item Noise and token merging change bytes and pixels, not who is in the image.
+\item Adapt to the link for deadlines; judge privacy with a strong attacker.
+\end{itemize}
+\source{Report: Conclusion}
+\end{frame}
+\appendix
+\begin{frame}{Appendix  Distinct baselines and evaluation populations}
+\small\begin{center}\begin{tabular}{lrr}\toprule
+Experiment & Baseline accuracy & TEST images \\\midrule
+VGG core & 92.39\% & 10,000 (512 reconstruction) \\
+ViT full TEST & 87.75\% & 10,000 accuracy \\
+ViT original pilot & 88.57\% & 1,024 accuracy \\
+ViT privacy subset & 88.28\% & 512 (both) \\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Keep denominators and attacker budgets explicit.
+\end{itemize}
+\source{results/vgg/main; results/vit}
+\end{frame}
+\begin{frame}{Appendix  Step trace and secondary time-weighted misses}
+\small\begin{center}\begin{tabular}{lrrr}\toprule
+Policy & Accuracy & Request miss & Time miss \\\midrule
+Fixed 49 & 82.17\% & 19.4\% & 28.98\% \\
+Fixed 98 & 86.16\% & 35.27\% & 50.26\% \\
+Fixed 147 & 87.14\% & 32.66\% & 51.96\% \\
+Fixed 196 & 87.07\% & 58.81\% & 75.3\% \\
+Bandwidth & 83.94\% & 18.06\% & 26.93\% \\
+Escalation & 86.84\% & 28.6\% & 53.81\% \\
+\bottomrule\end{tabular}\end{center}
+\source{results/networking/adaptive/t4\_replay/summary.csv}
+\end{frame}
+\begin{frame}{Appendix  References and reproducible evidence}
+\begin{itemize}\setlength\itemsep{3mm}
+\item Kang et al. Neurosurgeon. ASPLOS 2017.  Mireshghallah et al. Shredder. ASPLOS 2020.
+\item Touvron et al. DeiT. ICML 2021.  Bolya et al. ToMe. ICLR 2023.
+\item Wu et al. Artic. arXiv:2602.12641, 2026.  Netravali et al. Mahimahi. USENIX ATC 2015.
+\end{itemize}
+\source{Full bibliography and result paths in the report}
+\end{frame}
+\end{document}

@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from splitnet.policy import BandwidthPolicy, EscalationPolicy, FixedPolicy, LinkEstimator, StageTimes, parse_policy
-from splitnet.vit import payload_bytes
+from splitnet.networking.policy import BandwidthPolicy, EscalationPolicy, FixedPolicy, LinkEstimator, StageTimes, parse_policy
+from splitnet.models.vit import payload_bytes
 
 
 def calibrated(mbps, base_ms=20.0):

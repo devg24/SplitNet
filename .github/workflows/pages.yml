@@ -30,9 +30,11 @@ jobs:
           python-version: '3.11'
 
       - name: Rebuild and validate static delivery assets
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
         run: |
-          python misc/build_deliverables.py
-          python misc/validate_release.py
+          python -m splitnet.tools.build_deliverables
+          python -m splitnet.tools.validate_release
 
       - uses: actions/configure-pages@v5
 

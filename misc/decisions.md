@@ -28,12 +28,12 @@ Does the choice of split depth, transport precision, and moderate activation noi
 ## Noise pilot (Week 3)
 - Use Gaussian noise with standard deviation alpha times the fixed per-pool activation standard deviation estimated from 512 calibration images in TRAIN. Apply noise before casting to the wire dtype.
 - The 2,048-image utility validation pilot measured six relative levels and selected **0, 0.05, 0.20, and 0.50**. The worst validation drop at 0.50 was 0.44 percentage points. The frozen classifier's clean accuracy was 100% on this TRAIN-derived subset.
-- The reconstruction decoder handles all five pool shapes, including Pool 5's 512 × 1 × 1 input. Use the saved partitions and training settings for reproduction. [Privacy methodology](../report/week3-privacy-methodology.md)
+- The reconstruction decoder handles all five pool shapes, including Pool 5's 512 × 1 × 1 input. Use the saved partitions and training settings for reproduction. [Privacy methodology](methodology/vgg_reconstruction.md)
 
 ## Scope
 Do not add additional architectures, datasets, modalities, INT8, or multiple attacker families before completing the core experiments.
 
 ## Open decisions
-- Checkpoint provenance/hash and measured accuracy are recorded in `results/week1_provenance.json` and `results/week1_baseline.json` after evaluation.
+- Checkpoint provenance/hash and measured accuracy are recorded in `results/vgg/baseline/provenance.json` and `results/vgg/baseline/baseline.json` after evaluation.
 - Decide on edge/cloud runtime placement for timing before Week 2.
 - Confirm max GPU hours and when the T4 is accessible to each member.

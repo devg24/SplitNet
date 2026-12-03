@@ -2,8 +2,8 @@
 import pytest
 import torch
 
-from splitnet.compute_cost import vgg_costs, vit_costs, vit_param_total
-from splitnet.vit import BUDGETS, EMBED_DIM, decode, encode, merge_to_budget, merge_tokens, payload_bytes, wire_roundtrip
+from splitnet.analysis.compute_cost import vgg_costs, vit_costs, vit_param_total
+from splitnet.models.vit import BUDGETS, EMBED_DIM, decode, encode, merge_to_budget, merge_tokens, payload_bytes, wire_roundtrip
 
 
 def tokens(batch=2, seed=0):
@@ -66,7 +66,7 @@ def test_cost_tables_are_consistent():
 
 def test_deit_lite_matches_timm_exactly():
     timm = pytest.importorskip("timm")
-    from splitnet.deit_lite import DeiTTiny
+    from splitnet.models.deit_lite import DeiTTiny
 
     torch.manual_seed(0)
     reference = timm.create_model("deit_tiny_patch16_224.fb_in1k", pretrained=False, num_classes=0).eval()
