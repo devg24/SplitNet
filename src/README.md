@@ -1,6 +1,6 @@
 # Source code
 
-Research code and operational tools live here, following the course template. The static website's browser assets remain in `dashboard/` so it can be published directly.
+Experiment code and supporting tools live here, following the course template. The static website's browser assets remain in `dashboard/` so it can be published directly.
 
 | Location | Contents |
 | --- | --- |
@@ -10,7 +10,7 @@ Research code and operational tools live here, following the course template. Th
 | `splitnet/networking/` | HTTP clients/servers, wire transport, policy controller, benchmark cases |
 | `splitnet/networking/testbed/` | Docker configuration, packet shaping, trace generation, and network run scripts |
 | `splitnet/analysis/` | Evidence joins, plots, compute accounting, and network summaries |
-| `splitnet/tools/` | Weight download, publication builds, HTTP smoke check, and release validation |
+| `splitnet/tools/` | Classifier weight download and HTTP correctness check |
 | `notebooks/` | Standalone Colab workflows and their support scripts |
 | `jobs/` | Slurm launch scripts |
 

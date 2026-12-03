@@ -6,7 +6,6 @@ Run these commands from the repository root after the [setup guide](setup.md). P
 
 ```bash
 python -m pytest -q
-python -m splitnet.tools.validate_repository
 python -m splitnet.tools.smoke_http --output results/tmp/http_smoke
 ```
 
@@ -49,7 +48,7 @@ THRESHOLD=0.835 CLOUD=t4 sh src/splitnet/networking/testbed/run_policies.sh
 
 These require Docker, the model inputs, and (for T4 replay) saved logits and the measured compute profile. They start containers and produce new timings. They are not required for a source-only release check. The [preregistration](../methodology/network_preregistration.md) is preserved as an immutable historical record; use the current testbed guide for runnable paths.
 
-## Saved-result analysis and deliverables
+## Saved-result analysis
 
 ```bash
 python -m splitnet.analysis.compute_cost --help
@@ -57,17 +56,6 @@ python -m splitnet.analysis.evidence --help
 python -m splitnet.analysis.figures --help
 python -m splitnet.analysis.static_t4 --help
 python -m splitnet.analysis.policy_summary --help
-python -m splitnet.tools.build_figures
-python -m splitnet.tools.presentation.content
-python -m splitnet.tools.presentation.build_beamer
-python -m splitnet.tools.presentation.build_powerpoint
 ```
 
-Compile the [paper](../../report/README.md) and [slide PDF](../../slides/README.md), then run:
-
-```bash
-python -m splitnet.tools.build_deliverables
-python -m splitnet.tools.validate_release
-```
-
-Publication builders read existing experimental evidence. They do not train attackers. The PowerPoint builder needs the `presentation` extra; plot builders need `figures`. Tectonic or a TeX installation is required to compile PDFs. These external tools are separate from inference dependencies.
+These commands analyze saved measurements without generating documents. Experimental plots use the `figures` extra. The [paper](../../report/README.md) and [slides](../../slides/README.md) retain their LaTeX sources and finished exports.

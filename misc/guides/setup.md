@@ -13,7 +13,7 @@ git clone https://github.com/networks-for-ai-coms6998-hw/project-SplitNet.git
 cd project-SplitNet
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev,network,figures,vit,presentation]'
+python -m pip install -e '.[dev,network,figures,vit]'
 python -m pytest -q
 ```
 
@@ -74,7 +74,7 @@ python -c "from torchvision.datasets.utils import download_and_extract_archive; 
 
 Then rerun the evaluation commands. Keep the checksum check enabled. Download locations and checksums are recorded in [checkpoint provenance](../../results/vgg/baseline/provenance.json).
 
-## Final delivery workflow
+## Additional experiment dependencies
 
 For networking, figures, and tests, install `python -m pip install -e '.[dev,network,figures]'`.
 Dependency ranges are defined in `pyproject.toml`; each saved run records its own environment.
@@ -88,8 +88,6 @@ Weight-free checks:
 python -m pytest -q
 python -m splitnet.tools.smoke_http
 python -m splitnet.analysis.evidence
-python -m splitnet.tools.build_deliverables
-python -m splitnet.tools.validate_release
 ```
 
 The smoke uses a seeded random classifier and actual localhost HTTP, checking raw RGB and all

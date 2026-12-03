@@ -30,13 +30,13 @@ The report states the findings and their limits. Reconstruction quality is not a
 
 | Folder | Purpose |
 | --- | --- |
-| [src/](src/README.md) | Models, attacks, experiments, analysis, build tools, network testbed, jobs, and notebooks |
+| [src/](src/README.md) | Models, attacks, experiments, analysis, network testbed, jobs, and notebooks |
 | [results/](results/README.md) | Saved numerical evidence, experiment metadata, and frozen run records |
 | [report/](report/README.md) | Independently compilable LaTeX paper and compiled `report.pdf` |
-| [slides/](slides/README.md) | Current presentation exports and their shared source |
+| [slides/](slides/README.md) | Editable PowerPoint, PDF and LaTeX slide source |
 | [dashboard/](dashboard/README.md) | Static website and generated publication copies |
 | [misc/](misc/README.md) | Setup guides, methodology, course records and retained model artifacts |
-| tests/ | Tests of split correctness, token merging, policies, evidence joins, and repository organization |
+| tests/ | Tests of split correctness, token merging, policies, and evidence joins |
 
 The five course-template folders (`src`, `report`, `slides`, `dashboard`, `misc`) are retained. Dependencies are defined in [pyproject.toml](pyproject.toml). Downloaded datasets, large checkpoints, and temporary runs are ignored by Git.
 
@@ -47,23 +47,11 @@ Python 3.10 or newer, from a clean checkout:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev,network,figures,vit,presentation]'
+python -m pip install -e '.[dev,network,figures,vit]'
 python -m pytest -q
 ```
 
 Tests do not download data or model weights. For inference, follow the [checkpoint guide](misc/guides/setup.md). For commands that only read saved evidence, see [reproduction](misc/guides/reproduction.md).
-
-To rebuild publication assets without training models:
-
-```bash
-python -m splitnet.tools.build_figures
-python -m splitnet.tools.presentation.content
-python -m splitnet.tools.presentation.build_beamer
-python -m splitnet.tools.presentation.build_powerpoint
-# Compile the paper and Beamer PDF as described in report/ and slides/.
-python -m splitnet.tools.build_deliverables
-python -m splitnet.tools.validate_release
-```
 
 ## Dashboard
 

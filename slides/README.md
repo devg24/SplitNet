@@ -1,26 +1,20 @@
 # Presentation
 
-- [presentation.pptx](presentation.pptx): current editable class deck.
-- [presentation.pdf](presentation.pdf): current PDF, with the same slide order and findings.
-- [rehearsal.md](rehearsal.md): proposed speaking guide and questions.
-- `source/content.json`: shared text, tables, image references, citations, and notes.
-- `source/main.tex`, `source/figures/`: self-contained Beamer PDF source.
+- [presentation.pptx](presentation.pptx): editable class deck with speaker notes.
+- [presentation.pdf](presentation.pdf): PDF version with the same slide order and findings.
+- [rehearsal.md](rehearsal.md): speaking guide and audience questions.
+- `source/main.tex` and `source/figures/`: self-contained Beamer source.
 
 There are 23 slides: 20 main slides and three appendix slides.
 
-## Supported build route
-
-From the repository root, after installing `.[figures,presentation]`:
+Edit the PowerPoint directly in PowerPoint or Keynote. Edit `source/main.tex` for the Beamer version. To compile its PDF, run from `slides/source/`:
 
 ```bash
-python -m splitnet.tools.build_figures
-python -m splitnet.tools.presentation.content
-python -m splitnet.tools.presentation.build_beamer
-python -m splitnet.tools.presentation.build_powerpoint
+tectonic main.tex
+# Or:
+latexmk -pdf main.tex
 ```
 
-The content generator is `src/splitnet/tools/presentation/content.py`. Edit it when changing shared slide wording; it writes `source/content.json`. The Python PowerPoint builder is the supported default.
+Copy `main.pdf` to `slides/presentation.pdf`. Keep both versions consistent when changing slide content. No custom presentation-generation code is included.
 
-Compile the PDF from `slides/source/` using `tectonic main.tex` (or `latexmk -pdf main.tex`), then copy its `main.pdf` to `slides/presentation.pdf`. The Beamer and PowerPoint layouts differ; their numerical content and order are shared. No native PowerPoint application test is implied by a successful build.
-
-After either final export changes, run `python -m splitnet.tools.build_deliverables` and `python -m splitnet.tools.validate_release` to update the dashboard copies and source ZIP.
+After a revision, update the copies in `dashboard/presentation.pptx`, `dashboard/presentation.pdf` and `dashboard/presentation-source.zip`. The source ZIP contains the contents of `source/`, with `main.tex` at its root.

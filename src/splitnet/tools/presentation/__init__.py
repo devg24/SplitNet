@@ -1,1 +1,0 @@
-"""SplitNet tools presentation components."""

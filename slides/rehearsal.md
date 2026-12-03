@@ -33,6 +33,6 @@ Agree speaker ownership within the team. If time is short, keep slides 5, 6, 10,
 ## Team checks before presenting
 
 - Verify all speakers use the same saved paper and slide versions.
-- Open the PPTX in PowerPoint or Keynote once: it is now built with python-pptx (`src/splitnet/tools/presentation/build_powerpoint.py`), and no office app was used to check it.
+- Open the PPTX in PowerPoint or Keynote and check the slide layout before presenting.
 - Time a complete rehearsal and decide which backup slides to use.
 - Keep the reported sample sizes, scope and negative findings when speaking.
