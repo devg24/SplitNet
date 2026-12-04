@@ -58,4 +58,4 @@ python -m splitnet.analysis.static_t4 --help
 python -m splitnet.analysis.policy_summary --help
 ```
 
-These commands analyze saved measurements without generating documents. Experimental plots use the `figures` extra. The [paper](../../report/README.md) and [slides](../../slides/README.md) retain their LaTeX sources and finished exports.
+These commands analyze saved measurements without generating documents. Experimental plots use the `figures` extra. The [paper](../../report/README.md) and [slides](../../slides/) retain their LaTeX sources and finished exports.

@@ -13,7 +13,7 @@ SplitNet studies what a device should send to a cloud image classifier. We evalu
 ## Start here
 
 - **Read the findings:** [report PDF](report/report.pdf) and [report source](report/README.md).
-- **Present the project:** [PowerPoint](slides/presentation.pptx), [slide PDF](slides/presentation.pdf), and [speaking guide](slides/rehearsal.md).
+- **Present the project:** [PowerPoint with speaker notes](slides/presentation.pptx) and [slide PDF](slides/presentation.pdf).
 - **Explore the results:** [dashboard](dashboard/README.md) and [experiment index](results/README.md).
 - **Run the code:** [setup](misc/guides/setup.md) and [reproduction commands](misc/guides/reproduction.md).
 - **Find the implementation:** [source map](src/README.md).
@@ -33,7 +33,7 @@ The report states the findings and their limits. Reconstruction quality is not a
 | [src/](src/README.md) | Models, attacks, experiments, analysis, network testbed, jobs, and notebooks |
 | [results/](results/README.md) | Saved numerical evidence, experiment metadata, and frozen run records |
 | [report/](report/README.md) | Independently compilable LaTeX paper and compiled `report.pdf` |
-| [slides/](slides/README.md) | Editable PowerPoint, PDF and LaTeX slide source |
+| [slides/](slides/) | Editable PowerPoint, PDF and LaTeX slide source |
 | [dashboard/](dashboard/README.md) | Static website and generated publication copies |
 | [misc/](misc/README.md) | Setup guides, methodology, course records and retained model artifacts |
 | tests/ | Tests of split correctness, token merging, policies, and evidence joins |
@@ -67,6 +67,6 @@ python -m http.server 8766 --directory dashboard
 
 ## Project records
 
-[Decisions](misc/decisions.md) · [contributions](misc/contributions.md) · [AI assistance](misc/ai_assistance.md)
+[Methodology](misc/methodology/README.md) · [AI assistance](misc/ai_assistance.md)
 
 The original network preregistration is retained as a research record. Current experiment names and paths describe the studies rather than the course schedule. Numerical evidence is indexed in `results/manifest.json`.
