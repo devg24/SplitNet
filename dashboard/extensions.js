@@ -15,11 +15,15 @@
   el('vit-accuracy-note').textContent=`${r.correct.toLocaleString()} / ${r.samples.toLocaleString()} correct · ${r.drop_pp.toFixed(2)} pp drop`;
   el('vit-bytes').textContent=r.tensor_bytes.toLocaleString()+' B';
   el('vit-bytes-note').textContent=`${(100*(1-r.tensor_bytes/75648)).toFixed(2)}% below 196 tokens · ${(r.tensor_bytes/3072).toFixed(3)}× raw RGB`;
-  el('vit-ssim').textContent=p?p.ssim.toFixed(4):'Not tested';
-  el('vit-ssim-note').textContent=p?`512 TEST images · ${epochs}-epoch training budget`:'No 49-token reconstruction study';
-  el('vit-psnr').textContent=p?p.psnr_db.toFixed(2)+' dB':'Not tested';
-  el('vit-psnr-note').textContent=p?`TRAIN mean: ${evidence.mean_control_psnr_db.toFixed(2)} dB`:'No privacy conclusion for this budget';
-  el('vit-scope').textContent=`Accuracy uses the full 10,000-image TEST set; reconstruction uses a 512-image subset. ${tokens===49?'49 tokens fails the two-percentage-point accuracy target, and reconstruction was not evaluated.':`This budget meets the observed two-point full-TEST accuracy target. ${p.selected_epoch?`The 120-epoch run selects checkpoint epoch ${p.selected_epoch}.`:''}`} Bytes include CLS; exclude HTTP headers and lower-layer framing. All token payloads exceed native raw RGB.`;
+  const reid=evidence.vit_reid.find(x=>x.tokens===tokens);
+  el('vit-ssim').textContent=p.ssim.toFixed(4);
+  el('vit-ssim-note').textContent=`512 TEST images · ${epochs}-epoch training budget`+(epochs===120?` · ${reid.rank1_pct.toFixed(1)}% re-identified`:'');
+  el('vit-psnr').textContent=p.psnr_db.toFixed(2)+' dB';
+  el('vit-psnr-note').textContent=`TRAIN mean: ${evidence.mean_control_psnr_db.toFixed(2)} dB`;
+  const budget=tokens===49?'49 tokens misses the two-point accuracy target.':'This budget stays within the two-point accuracy target.';
+  const checkpoint=p.selected_epoch?` The 120-epoch run keeps the checkpoint from epoch ${p.selected_epoch}.`:'';
+  const hardware=tokens===49?' The 49-token decoder was trained later with the same recipe on an Apple M2 Pro.':'';
+  el('vit-scope').textContent=`Accuracy uses all 10,000 TEST images; reconstruction and re-identification use 512 of them. ${budget}${checkpoint}${hardware} Bytes include the CLS token but not HTTP headers or lower-layer framing. Every token payload is larger than the raw CIFAR image.`;
   const table=el('vit-accuracy-table'); table.replaceChildren();
   for(const a of evidence.accuracy){const tr=cellRow([a.tokens,a.accuracy.toFixed(2)+'%',a.drop_pp.toFixed(2),a.tensor_bytes.toLocaleString(),(a.tensor_bytes/3072).toFixed(3)]);if(a.tokens===tokens)tr.className='selected';table.append(tr);}
  }
@@ -44,7 +48,17 @@
    svg.append(svgNode('text',{x:x(r[metric])+dx,y:y(r.accuracy)+dy,'text-anchor':dx<0?'end':'start',fill:'#142b3c','font-size':12},r.label));
   }
  }
- function init(){updateVit();updatePolicy();for(const r of evidence.static){el('static-table').append(cellRow([r.model.toUpperCase(),r.case==='local'?'Local':r.case,r.cpu_cloud_p50_ms,r.t4_cloud_p50_ms]));}}
+ function renderRobustness(){
+  const pool=p=>`Pool ${p.slice(-1)}`;
+  for(const r of evidence.vgg_attack)el('vgg-attack-table').append(cellRow([pool(r.pool),r.clean_ssim_8.toFixed(3),r.clean_ssim_120.toFixed(3),r.noisy_ssim_120.toFixed(3),r.clean_psnr_120.toFixed(2),r.rank1_pct.toFixed(1)+'%']));
+  const c=evidence.vgg_controls;
+  el('vgg-attack-table').append(cellRow(['Global TRAIN mean','—',c.global_train_mean.ssim.toFixed(3),'—',c.global_train_mean.psnr_db.toFixed(2),'—']));
+  el('vgg-attack-table').append(cellRow(['Class TRAIN mean','—',c.class_mean_vgg_predicted.ssim.toFixed(3),'—',c.class_mean_vgg_predicted.psnr_db.toFixed(2),'—']));
+  el('vgg-attack-table').append(cellRow(['Uniform guess','—','—','—','—',evidence.reid_chance_pct.toFixed(1)+'%']));
+  for(const r of evidence.noise_frontier)el('noise-frontier-table').append(cellRow([pool(r.pool),(r.at_largest_tested?'≥ ':'')+r.max_alpha.toFixed(1),r.worst_accuracy_pct.toFixed(2)+'%',r.clean_ssim_120.toFixed(3),r.noisy_ssim_120===null?'—':r.noisy_ssim_120.toFixed(3)]));
+  for(const r of evidence.vit_reid){const p=evidence.privacy.find(x=>x.tokens===r.tokens&&x.epochs===120);el('vit-reid-table').append(cellRow([r.tokens,p.ssim.toFixed(3),p.psnr_db.toFixed(2),r.rank1_pct.toFixed(1)+'%']));}
+ }
+ function init(){updateVit();updatePolicy();renderRobustness();for(const r of evidence.static){el('static-table').append(cellRow([r.model.toUpperCase(),r.case==='local'?'Local':r.case,r.cpu_cloud_p50_ms,r.t4_cloud_p50_ms]));}}
  for(const id of ['vit-budget','vit-epochs'])el(id).addEventListener('change',()=>{if(evidence)updateVit();});
  for(const id of ['policy-trace','policy-metric'])el(id).addEventListener('change',()=>{if(evidence)updatePolicy();});
  fetch('extensions.json').then(r=>{if(!r.ok)throw Error('Extension evidence unavailable');return r.json();}).then(d=>{evidence=d;init();}).catch(()=>{el('extension-error').hidden=false;});

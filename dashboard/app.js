@@ -8,15 +8,15 @@ function update(){
  const r=current(), timing=data.network.cases[$('profile').value][`${r.pool}_${r.precision}`], raw=data.network.cases[$('profile').value].raw_uint8;
  $('accuracy').textContent=r.accuracy.toFixed(2)+'%';
  $('accuracy-note').textContent=`${r.correct.toLocaleString()} / ${r.samples.toLocaleString()} correct · ${r.drop_pp.toFixed(2)} pp drop`;
- $('ssim').textContent=r.ssim.toFixed(4);$('ssim-note').textContent=`PSNR ${r.psnr_db.toFixed(2)} dB · ${r.decoder==='clean'?'clean':'noise-aware'} decoder`;
+ $('ssim').textContent=r.ssim.toFixed(4);$('ssim-note').textContent=`PSNR ${r.psnr_db.toFixed(2)} dB · 8-epoch ${r.decoder==='clean'?'clean':'noise-aware'} decoder`;
  $('bytes').textContent=r.tensor_bytes.toLocaleString()+' B';
  const reduction=100*(1-r.tensor_bytes/3072);
- $('bytes-note').textContent=`${Math.abs(reduction).toFixed(1)}% ${reduction>=0?'smaller':'larger'} than raw RGB tensor`;
+ $('bytes-note').textContent=reduction>=0?`${reduction.toFixed(1)}% smaller than raw RGB tensor`:`${(r.tensor_bytes/3072).toFixed(2)}× the raw RGB tensor`;
  $('latency').textContent=timing.end_to_end_ms.p50.toFixed(2)+' ms';
  $('latency-note').textContent=`p95 ${timing.end_to_end_ms.p95.toFixed(2)} ms · raw p50 ${raw.end_to_end_ms.p50.toFixed(2)} ms`;
- $('timing-scope').textContent=r.alpha>0?'This is the clean α=0 CPU HTTP reference, not a timing of the selected noisy configuration. No noisy HTTP latency was measured.':'This clean timing comes from Laptop CPU HTTP; utility/reconstruction are from the separate final TEST evaluation.';
+ $('timing-scope').textContent=r.alpha>0?'This timing is for the clean (α = 0) request on a laptop CPU. Noisy requests were never timed.':'This timing comes from the laptop CPU HTTP benchmark; accuracy and reconstruction come from the separate final TEST run.';
  $('interpretation-title').textContent=`${labelPool(r.pool)} / ${r.precision.toUpperCase()} / α ${r.alpha.toFixed(2)}`;
- $('interpretation').textContent=`${r.accuracy.toFixed(2)}% accuracy meets the 90.39% threshold. The evaluated decoder scores ${(r.ssim-data.control.ssim).toFixed(4)} SSIM above the fixed TRAIN mean. The clean request body is ${r.clean_request_body_bytes.toLocaleString()} B, including metadata. ${r.pool==='pool5'?'This split executes nearly all feature extraction on the edge.':'This activation contains more tensor bytes than raw uint8 RGB.'}`;
+ $('interpretation').textContent=`Accuracy is ${r.accuracy.toFixed(2)}%, above the 90.39% threshold. The attacker scores ${(r.ssim-data.control.ssim).toFixed(4)} SSIM above the average-TRAIN-image baseline. A clean request body is ${r.clean_request_body_bytes.toLocaleString()} bytes, including metadata. ${r.pool==='pool5'?'This split runs nearly all feature extraction on the edge.':'This activation is larger than the raw uint8 image.'}`;
  drawScatter(r);renderTable();
 }
 function svgElement(tag,attrs,text){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el;}

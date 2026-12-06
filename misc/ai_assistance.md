@@ -6,4 +6,4 @@ For the mean-image correction, Codex recomputed the control using the saved deco
 
 Claude (Anthropic) assisted on the `extension-artic` branch with extension planning, code, tests, the network testbed, result analysis and documentation. Dev ran experiments on his MacBook and the course T4.
 
-The team remains responsible for reviewing code, citations, assumptions, numerical claims and this disclosure against the course policy. Automated checks do not establish independent teammate reproduction, presentation rehearsal or native PowerPoint review. Git history and the [contribution record](contributions.md) provide attribution; AI assistance must not be represented as independent human validation.
+The team remains responsible for reviewing code, citations, assumptions, numerical claims and this disclosure against the course policy. Automated checks do not establish independent teammate reproduction, presentation rehearsal or native PowerPoint review. Git history provides attribution; AI assistance must not be represented as independent human validation.
