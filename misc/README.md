@@ -1,3 +1,9 @@
-# misc/
+# Project documentation
 
-Everything that doesn't belong elsewhere: proposal, milestone writeups, extra figures, notes, small data samples, AI-usage notes, etc. Organize it however you like.
+- [Setup and weights](guides/setup.md)
+- [Reproduction commands](guides/reproduction.md)
+- [Measurement protocols](methodology/README.md)
+- [Retained ViT artifacts](artifacts/README.md)
+- [AI assistance disclosure](ai_assistance.md)
+
+Code lives in `src/`, numerical evidence in `results/`, and final submissions in `report/` and `slides/`. The five course-template folders are retained; the website is published from `dashboard/`.

@@ -1,23 +1,19 @@
 # SplitNet report
 
-`report.pdf` is the compiled research report. `main.tex`, `references.bib`, `tables/`, and `figures/` are self-contained source.
+[report.pdf](report.pdf) is the compiled paper. `main.tex`, `extension_methodology.tex`, `extension_results.tex`, `references.bib`, `tables/` and `figures/` form a self-contained LaTeX project.
 
-## Compile independently
+## Edit and compile
 
-From this folder, use either:
+Edit the LaTeX source directly. From this folder, compile with either:
 
 ```bash
 tectonic main.tex
-# Or a conventional TeX Live installation:
+# Or:
 latexmk -pdf main.tex
 ```
 
-Both produce `main.pdf`; copy/rename it to `report.pdf` for the final repository deliverable.
+Copy the resulting `main.pdf` to `report.pdf`. Tables and figures are checked in; no Python document generator is required. Saved measurements are indexed in [results/](../results/README.md).
 
-## Open in Overleaf
+For Overleaf, upload `dashboard/report-source.zip` as a new project and select `main.tex`. Use pdfLaTeX or XeLaTeX.
 
-Download `dashboard/report-source.zip`, create an Overleaf project using **New Project → Upload Project**, and select that archive. The main document is `main.tex`. Choose pdfLaTeX or XeLaTeX. This archive contains the bibliography, generated tables, and all referenced figures; it needs no files outside the project.
-
-The source is ready for Overleaf import. An upload to a team Overleaf account and team editing/sign-off are not claimed. Confirm the actual course page limit, required template/citation style, and deadline before submitting; the repository did not specify them.
-
-Tables and figure assets are refreshed by `python misc/build_deliverables.py` from the repository root. If underlying results change, regenerate assets, recompile the PDFs, then rerun the builder to refresh the dashboard copies and source ZIPs.
+After a revision, update `dashboard/report.pdf` and `dashboard/report-source.zip` to match this folder. The dashboard serves these checked-in files directly.

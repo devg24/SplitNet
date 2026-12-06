@@ -1,0 +1,55 @@
+{
+  "model": "deit_tiny_patch16_224.fb_in1k",
+  "split_after_block": 6,
+  "backbone": "ImageNet-pretrained, frozen",
+  "head": "CIFAR-10 linear probe, fitted on TRAIN",
+  "head_epoch": 29,
+  "seed": 606,
+  "device": "cuda",
+  "device_name": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "timm": "1.0.22",
+  "config": {
+    "output": "vit_results",
+    "train_count": 4096,
+    "test_count": 1024,
+    "epochs": 60,
+    "batch_size": 32,
+    "requests": 30,
+    "split": 6
+  },
+  "validation_correct": {
+    "196": 451,
+    "147": 452,
+    "98": 441
+  },
+  "eligible": [
+    196,
+    147,
+    98
+  ],
+  "policy": {
+    "lan_like": 98,
+    "bandwidth_limited": 98,
+    "high_latency": 98
+  },
+  "profiles": {
+    "lan_like": [
+      100,
+      1
+    ],
+    "bandwidth_limited": [
+      5,
+      20
+    ],
+    "high_latency": [
+      100,
+      80
+    ]
+  },
+  "scope": "Real loopback HTTP, co-located edge/cloud on same device, application-level link delays. Oracle link profile known before request; no probing or model reloading. No reconstruction evaluation.",
+  "merging": "One-boundary cosine bipartite averaging of patch hidden states. CLS preserved. Standard suffix attention. No ToMe proportional-attention patch.",
+  "accuracy_reference": "Unmerged FP16 transmission with this fitted ViT head; independently measured.",
+  "backbone_state_sha256": "312971a8ba07a912582d3dbc800897fdc102baaa67c16ebfd71877b1a5b84fe8"
+}

@@ -1,0 +1,18 @@
+{
+  "label": "lte_test_r2",
+  "policy": "bandwidth-100ms",
+  "images": 757,
+  "accuracy": 0.819,
+  "mean_bytes": 19224.9,
+  "p50_ms": 89.666,
+  "p95_ms": 119.793,
+  "deadline_miss_rate": 0.1863,
+  "escalation_rate": 0.0,
+  "trace": "src/splitnet/networking/testbed/traces/lte_test.csv",
+  "delay_ms": 10.0,
+  "start_index": 7000,
+  "duration_s": 70.0,
+  "alpha": 0.3,
+  "deadline_ms": 100.0,
+  "random_weights": false
+}

@@ -1,0 +1,18 @@
+{
+  "label": "step_test_r1",
+  "policy": "escalate-100ms-t0.835",
+  "images": 581,
+  "accuracy": 0.8709,
+  "mean_bytes": 54252.4,
+  "p50_ms": 94.334,
+  "p95_ms": 295.698,
+  "deadline_miss_rate": 0.2771,
+  "escalation_rate": 0.1979,
+  "trace": "src/splitnet/networking/testbed/traces/step_test.csv",
+  "delay_ms": 10.0,
+  "start_index": 5000,
+  "duration_s": 80.0,
+  "alpha": 0.3,
+  "deadline_ms": 100.0,
+  "random_weights": false
+}

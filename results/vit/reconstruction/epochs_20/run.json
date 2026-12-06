@@ -1,0 +1,22 @@
+{
+  "seed": 707,
+  "epochs": 20,
+  "batch_size": 64,
+  "device": "cuda",
+  "device_name": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "timm": "1.0.22",
+  "backbone_sha256": "312971a8ba07a912582d3dbc800897fdc102baaa67c16ebfd71877b1a5b84fe8",
+  "source_zip_sha256": "63d09ded56d7f4afe565337282a196839ff6752565938f1a5ff1142454d3d114",
+  "split_after_block": 6,
+  "head_sha256": "b2d564deb3e7da540d0abafae45d090fb8bf58a5ac5e1d66743d0f2cee771b1a",
+  "scope": "Frozen original ViT; FP16 activations including CLS; one separate decoder per token budget. Observed wire order is available, but no hidden merge maps or original patch positions beyond information in received embeddings and wire order.",
+  "targets": "Original CIFAR-10 32x32 RGB in [0,1]; classifier input uses original experiment's 224x224 preprocessing.",
+  "decoder": "Learned wire-order embeddings (197 slots at every budget), 64 learned spatial queries, width 64, cross-attention (4 heads), MLP, convolution/pixel-shuffle RGB output",
+  "optimizer": "AdamW, learning rate .001, weight decay .001, MSE, best tuning epoch",
+  "mean_control": "Fixed pixelwise mean of decoder fitting images only; same image for every example and budget",
+  "attacker_knowledge": "Paired auxiliary TRAIN images and boundary activations, model/preprocessing, token budget, and received wire order; no held-out reconstruction targets used for fitting or selection",
+  "utility_scope": "Reevaluated original frozen classifier on the exact TEST subset used for reconstruction; classification baseline is the 196-token ViT",
+  "metrics": "Per-image RGB MSE, PSNR peak 1 capped at 120dB, SSIM 11x11 Gaussian sigma1.5 valid windows",
+  "elapsed_seconds": 107.70838698399984
+}

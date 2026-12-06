@@ -1,15 +1,17 @@
-# src/
+# Source code
 
-All project code goes here: data collection, preprocessing, models, experiments, analysis, plotting.
+Experiment code and supporting tools live here, following the course template. The static website's browser assets remain in `dashboard/` so it can be published directly.
 
-Suggested (optional) layout:
+| Location | Contents |
+| --- | --- |
+| `splitnet/models/` | CIFAR VGG, split ViT, and the lightweight DeiT implementation |
+| `splitnet/attacks/` | Reconstruction decoder, noise transmission, and image metrics |
+| `splitnet/experiments/` | VGG baseline/pilot/sweep, ViT accuracy, robustness, offline policies, GPU profiling |
+| `splitnet/networking/` | HTTP clients/servers, wire transport, policy controller, benchmark cases |
+| `splitnet/networking/testbed/` | Docker configuration, packet shaping, trace generation, and network run scripts |
+| `splitnet/analysis/` | Evidence joins, plots, compute accounting, and network summaries |
+| `splitnet/tools/` | Classifier weight download and HTTP correctness check |
+| `notebooks/` | Standalone Colab workflows and their support scripts |
+| `jobs/` | Slurm launch scripts |
 
-```
-src/
-├── data/          # loaders / download scripts (not the raw data itself)
-├── models/
-├── experiments/
-└── analysis/
-```
-
-Put dependencies in a `requirements.txt` (or `pyproject.toml` / `environment.yml`) at the repo root and document how to run things in the top-level README.
+Install the package from the repository root with `python -m pip install -e .`. Run commands as modules, for example `python -m splitnet.experiments.vgg_baseline --help`. See [reproduction](../misc/guides/reproduction.md) for supported commands. `splitnet.data` remains the common dataset loader.

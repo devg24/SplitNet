@@ -1,0 +1,29 @@
+# Two containers on one bridge network; tc netem on each eth0 shapes that direction.
+# Edge -> cloud (uplink) is shaped on the edge, cloud -> edge (downlink) on the cloud.
+name: splitnet-netem
+services:
+  cloud:
+    build: .
+    image: splitnet-netem
+    pull_policy: build
+    # CLOUD_EXTRA adds the T4-replay flags (set by run_policies.sh when CLOUD=t4).
+    command: sh -c "python -m splitnet.networking.server --models both --host 0.0.0.0 --port 8080 --threads 2 $${CLOUD_EXTRA}"
+    environment:
+      CLOUD_EXTRA: ${CLOUD_EXTRA:-}
+    cap_add: [NET_ADMIN]
+    cpus: 2
+    working_dir: /repo
+    volumes:
+      - ../../../..:/repo
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface:ro
+  edge:
+    image: splitnet-netem
+    pull_policy: never   # built by the cloud service; never pulled from a registry
+    command: sleep infinity
+    cap_add: [NET_ADMIN]
+    cpus: 2
+    working_dir: /repo
+    depends_on: [cloud]
+    volumes:
+      - ../../../..:/repo
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface:ro

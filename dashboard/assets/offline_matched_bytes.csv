@@ -1,0 +1,3 @@
+base,threshold,rule,validation_accuracy_pct,validation_mean_bytes,validation_escalation_rate,test_accuracy_pct,test_mean_bytes,test_escalation_rate,fixed147_test_accuracy_pct,fixed147_bytes,policy_minus_fixed147_pts,ci95_low,ci95_high,mcnemar_p
+49,0.93,largest threshold with validation mean bytes <= fixed-147,87.5,56433.0,0.4922,87.48,53619.8,0.455,87.59,56832,-0.11,-0.45,0.23,0.564
+98,0.835,largest threshold with validation mean bytes <= fixed-147,87.891,56780.2,0.248,87.61,56126.1,0.2394,87.59,56832,0.02,-0.307,0.347,0.952

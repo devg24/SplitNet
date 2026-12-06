@@ -1,4 +1,4 @@
-# Example workflow: publish ./dashboard to GitHub Pages on every push to main.
+# Publish the checked-in static dashboard on every push to main.
 # One-time setup: repo Settings -> Pages -> Source: "GitHub Actions".
 name: Deploy dashboard to GitHub Pages
 
@@ -24,15 +24,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Rebuild and validate static delivery assets
-        run: |
-          python misc/build_deliverables.py
-          python misc/validate_release.py
 
       - uses: actions/configure-pages@v5
 

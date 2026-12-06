@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 
-from splitnet.model import CifarVGG11BN, EXPERIMENT_SPLITS, POOL_INDICES
+from splitnet.models.vgg import CifarVGG11BN, EXPERIMENT_SPLITS, POOL_INDICES
 
 
 def test_architecture_and_pool_indices():
@@ -36,7 +36,7 @@ def test_clean_split_matches_unsplit():
 
 
 def test_evaluation_counts_every_batch_and_partial_batch():
-    from splitnet.week1 import evaluate
+    from splitnet.experiments.vgg_baseline import evaluate
     from torch.utils.data import DataLoader, TensorDataset
 
     torch.manual_seed(4)

@@ -1,1 +1,1 @@
-"""SplitNet: edge/cloud split inference coursework starter."""
+"""SplitNet experiments in representation exposure and edge–cloud inference."""

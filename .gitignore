@@ -39,3 +39,18 @@ checkpoints/
 results/tmp/
 *.pth
 *.egg-info/
+
+# Robustness runs: keep CSV/JSON evidence, not weights or tensors
+results/vit/reconstruction/tokens_49/src/
+
+# Intermediate document builds (final exports remain tracked)
+report/main.pdf
+slides/source/main.pdf
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# Local packaging output
+build/
+dist/

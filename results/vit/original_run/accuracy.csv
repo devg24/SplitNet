@@ -1,0 +1,4 @@
+keep,patch_tokens,transmitted_tokens,correct,samples,accuracy,request_body_bytes
+196,196,197,907,1024,0.8857421875,75648
+147,196,148,896,1024,0.875,56832
+98,196,99,888,1024,0.8671875,38016

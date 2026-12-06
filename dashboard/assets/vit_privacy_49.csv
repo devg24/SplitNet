@@ -1,0 +1,17 @@
+check,keep,value,original,selected_epoch
+accuracy_512,196,0.8828125,,
+accuracy_512,147,0.869140625,,
+accuracy_512,98,0.857421875,,
+accuracy_512,49,0.8125,,
+saved_120ep_decoder_ssim,196,0.8664581775665283,0.8665,
+saved_120ep_decoder_psnr,196,24.329463958740234,,
+saved_120ep_decoder_ssim,147,0.8164567351341248,0.8165,
+saved_120ep_decoder_psnr,147,23.022428512573242,,
+saved_120ep_decoder_ssim,98,0.7781968712806702,0.7782,
+saved_120ep_decoder_psnr,98,22.23210906982422,,
+new_49_decoder_ssim_max20,49,0.5711358189582825,,20
+new_49_decoder_psnr_max20,49,19.61872100830078,,
+new_49_decoder_ssim_max60,49,0.6693906188011169,,60
+new_49_decoder_psnr_max60,49,20.667051315307617,,
+new_49_decoder_ssim_max120,49,0.6762974262237549,,76
+new_49_decoder_psnr_max120,49,20.68722152709961,,
