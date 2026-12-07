@@ -14,143 +14,392 @@
 \setlength{\columnsep}{0.25in}
 \setlength{\parskip}{2pt}
 \raggedbottom
+% Consolidated editable source reconstructed from the team's selected final PDF.
+% All prose, tables and references are here; only figure images are external.
 \title{SplitNet: Measuring Reconstruction, Utility, and Communication in Edge--Cloud Inference}
 \author{Soaiba Nuzhat (sn3093) \and Anoushka Khajanchi (ak5446) \and Dev Goyal (dg3513)}
 \date{COMS 6998: Networks for AI \quad Fall 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Split inference promises that the cloud sees features instead of the input image. We ask what an edge device should actually send, and measure accuracy, reconstruction, identifiability, bytes and latency across three studies on CIFAR-10. In a frozen VGG11-BN, all 40 combinations of five split points, two precisions and four Gaussian-noise levels stay within a two-point accuracy budget against 92.39\% on 10,000 TEST images at seed 404; the FP16 settings also remain within budget across three noise seeds. Noise does little: the largest noise the budget allows lowers attacker SSIM by at most 0.06. Depth works: a 120-epoch attacker matches every reconstruction to its original at Pools 1--2 but 0.6\% at Pool 5 (chance 0.2\%), where reconstructions sit within 0.002 SSIM of a class-average image. Attacker training matters: an 8-epoch attacker understated shallow-split SSIM by up to 0.09. In a frozen DeiT-Tiny split at block 6, merging tokens from 196 to 49 lowers SSIM from 0.866 to 0.676, yet 99.4\% of images remain identifiable. On packet-shaped step and LTE traces with a 100 ms deadline, bandwidth-aware token selection cuts LTE deadline misses from 98.12\% (fixed 196 tokens) to 11.73\% for 2.5 points of accuracy; confidence-triggered resends recover accuracy but show no gain at matched bytes. No VGG split is ever the fastest option on an edge as fast as or slower than our testbed. Splitting is therefore a privacy purchase, and only deep splits buy privacy. Results are empirical, cover one attacker family per model, and use T4 replay rather than a live remote GPU.
+Split inference sends intermediate features, rather than the input image, from an edge device to the cloud. Features are not pixels, but they may still reveal them. We ask what an edge device should send, and answer with three connected studies on CIFAR-10 that measure accuracy, reconstruction quality, identifiability, communication size and latency. \textbf{Study 1} varies split depth, numerical precision and Gaussian noise in a frozen VGG11-BN. All 40 configurations stay within two accuracy points of the 92.39\% baseline, but noise within that budget lowers attacker SSIM by at most 0.06. Depth is far more effective: a 120-epoch attacker enables re-identification of every image at Pools 1--2 but only 0.6\% at Pool 5 (chance 0.2\%). \textbf{Study 2} asks whether sending fewer tokens from a DeiT-Tiny split has a similar effect. Merging 196 patch tokens down to 49 lowers SSIM from 0.866 to 0.676, yet 99.4\% of images remain identifiable. \textbf{Study 3} uses those token budgets to adapt to changing bandwidth under a 100 ms deadline. On an LTE trace, bandwidth-aware selection reduces deadline misses from 98.12\% (always 196 tokens) to 11.73\% for 2.5 points of accuracy, while confidence-triggered resends show no accuracy gain at matched bytes. Together, among the settings where we measured identification, only running deep into the network on the edge strongly reduced it, at a computational cost; the results also indicate that token adaptation is a performance mechanism rather than a privacy defense. Results are empirical, cover one attacker design per model, and replace a live remote GPU with measured-time replay.
 \end{abstract}
 
 \section{Introduction}
-Distributing neural inference between an edge device and a cloud service changes both computation placement and the representation transmitted. Keeping raw RGB locally does not by itself establish input privacy: an intermediate representation may still support reconstruction. A useful assessment must therefore consider accuracy, reconstruction quality, communication size, and request latency together.
+Neural inference can be divided between an edge device, such as a camera or phone, and a cloud service. The edge runs the first layers of a network, transmits the resulting intermediate representation, and the cloud completes the prediction. Because the raw image never leaves the device, this arrangement is often assumed to protect the input. That assumption does not follow automatically: if the representation retains enough information, a curious cloud provider can learn to reconstruct the image from it.
 
-SplitNet asks one question: \emph{what should the edge send?} Each study tests a cheap knob that looks like it should help, and asks what it actually buys:
+Hiding the input is also not free. The choice of representation affects classification accuracy, the number of bytes sent, how much computation the edge performs and how long each request takes. We therefore ask a single question: \emph{what should the edge send?}
+
+We answer it through three studies. Each examines one way of changing the transmission, and each result motivates the next.
 \begin{enumerate}
-\item \textbf{Add noise or split deeper (VGG).} Five split points, two precisions and calibrated Gaussian noise, with a corrected TRAIN-derived control. Depth works, but by Pool 5 the edge runs 89\% of the computation and the representation carries little beyond the class label. Noise does almost nothing within the accuracy budget.
-\item \textbf{Send fewer tokens (ViT).} Token merging at a fixed split, with attackers trained for 20, 60 and 120 epochs. Fewer tokens lower pixel fidelity but leave nearly every image identifiable, and a weak attacker would have made the representation look private.
-\item \textbf{Adapt to the network.} Bandwidth-aware token selection and confidence-triggered resends on packet-shaped traces. Adaptation trades accuracy for deadlines, but every rung of the ladder is equally identifiable, so it is a systems decision, not a privacy one.
+\item \textbf{Can split depth or added noise hide the image?} Using a convolutional network, we vary where the network is cut, how precisely activations are encoded and how much noise is added. Depth substantially reduces exposure and noise does not, but a deep split leaves most of the computation on the edge.
+\item \textbf{Can sending less hide the image instead?} Vision transformers represent an image as a set of tokens, which can be merged to shrink the transmission without moving the split. Merging reduces bytes and reconstruction fidelity, but nearly every image remains identifiable.
+\item \textbf{Can token merging still help the system?} Although merging does not protect identity, it provides an adjustable payload. We test whether choosing the token count at run time helps requests meet a deadline on changing networks.
 \end{enumerate}
-A latency crossover analysis ties the studies together: no VGG split is ever the fastest option on an edge as fast as or slower than our testbed, so splitting is chosen for privacy, never for speed. We retain unsuccessful comparisons, report the negative results as findings, and distinguish measured execution from replay and compute substitution.
+Throughout, we separate what was measured directly from what was estimated by substituting or replaying GPU compute times, and we report negative results alongside positive ones. Section 2 reviews related work. Section 3 defines the system, attacker, metrics and testbeds shared by the studies. Sections 4--6 present the three studies, each with its own question, setup, results and conclusion. Sections 7--8 bring them together.
 
 \section{Related Work}
-Neurosurgeon partitions neural computation between mobile devices and datacenters to improve system efficiency~\cite{kang2017}. It motivates measuring placement and communication rather than assuming cloud execution is always preferable. Our testbed fixes five candidate boundaries and adds empirical reconstruction evaluation; it does not implement Neurosurgeon's scheduler.
+\textbf{Partitioning inference.} Neurosurgeon divides neural computation between mobile devices and datacenters to improve system efficiency~\cite{kang2017}. It motivates measuring where computation is placed and what is communicated, rather than assuming that cloud execution is always preferable. We examine five fixed split points and add an empirical reconstruction evaluation; we do not implement Neurosurgeon's scheduler.
 
-Shredder learns additive noise distributions offline while retaining the original network~\cite{mireshghallah2020}. SplitNet instead samples isotropic Gaussian noise scaled by fixed TRAIN activation statistics. We do not reproduce Shredder's learned noise objective or claim its guarantees or reported performance.
+\textbf{Protecting and attacking representations.} Shredder learns additive noise distributions offline while keeping the original network~\cite{mireshghallah2020}. We instead add isotropic Gaussian noise scaled by fixed training-set statistics, and claim neither Shredder's guarantees nor its performance. He, Zhang and Lee study model inversion in collaborative inference~\cite{he2019}, which motivates our attacker who observes intermediate activations. We use SSIM~\cite{wang2004} and PSNR to quantify visual reconstruction quality; neither certifies protection against every inference attack.
 
-He, Zhang, and Lee study model inversion in collaborative inference~\cite{he2019}, motivating an attacker who observes intermediate activations. Our reconstruction evaluations cover only the specified decoder families and training budgets, rather than the space of possible inversion methods. SSIM~\cite{wang2004} and PSNR measure visual reconstruction quality, not protection against every inference attack.
+\textbf{Efficient and adaptive transformers.} DeiT supplies our transformer backbone~\cite{touvron2021}, and ToMe motivates merging similar vision tokens~\cite{bolya2023}; our merger is a simplified version applied at the split boundary. Artic studies AI-oriented video communication with capability-aware bitrate control and context-aware streaming~\cite{wu2026}. We adapt its ideas of bandwidth feedback and model confidence to independent images, but do not reproduce its video system or benchmark. (Artic is distinct from Snowflake's Arctic Inference, whose GPU parallelism mechanisms we do not implement.)
 
-DeiT supplies the transformer backbone~\cite{touvron2021}; ToMe motivates merging similar vision tokens~\cite{bolya2023}. Our boundary-only merger is a simplified implementation. Artic studies AI-oriented video communication with capability-aware bitrate control and context-aware streaming~\cite{wu2026}. We adapt bandwidth feedback and model-confidence ideas to independent CIFAR images using same-image escalation. We do not reproduce its video streaming system or benchmark. Artic here is distinct from Snowflake's Arctic Inference; the latter's GPU parallelism mechanisms are not implemented.
-
-\section{System and Threat Model}
-For the core study, the classifier is the 28,149,514-parameter CIFAR-10 VGG11-BN distributed by Phan~\cite{phan}. We use its pretrained checkpoint without changing weights. The verified SHA256 is recorded in the repository manifests. Inputs are $32\times32$ RGB, converted to $[0,1]$ and normalized with means $(0.4914,0.4822,0.4465)$ and standard deviations $(0.2471,0.2435,0.2616)$. Evaluation mode freezes batch normalization and disables dropout.
-
-The edge runs through one selected max-pooling layer at feature index 3, 7, 14, 21, or 28. It sends an FP32 or FP16 activation; the cloud restores FP32 and runs the remaining layers. The raw-upload control sends uint8 RGB for full cloud computation. The full-local control executes the whole model on the edge.
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small,align=center}, box/.style={draw,rounded corners,inner sep=5pt,text width=0.85\columnwidth}, >={Latex}]
-\node[box] (edge) {Edge: normalize RGB and run to selected pool};
-\node[box,below=of edge] (wire) {Calibrated noise, then FP32/FP16 transmission};
-\node[box,below=of wire] (cloud) {Cloud: restore FP32 and complete classification};
-\node[box,below=of cloud] (attack) {Cloud attacker: reconstruct RGB from activation};
-\draw[->] (edge)--(wire);\draw[->] (wire)--node[right]{representation}(cloud);\draw[->] (wire.east) -- ++(4mm,0) |- (attack.east);
+\section{Common Framework}
+This section defines what all three studies share. Model-specific choices appear within each study.
+\subsection{Split inference}
+In split inference, the edge computes an intermediate representation, encodes it and sends it to the cloud, which runs the remaining layers and returns a prediction (Figure~\ref{fig:architecture}). We compare it with two reference deployments: \emph{raw upload}, where the edge sends the uint8 RGB image and the cloud does all the computation, and \emph{local inference}, where the edge runs the whole model and sends nothing.
+\begin{figure}[t]\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small,align=center},box/.style={draw,rounded corners,inner sep=5pt,text width=0.85\columnwidth},>={Latex}]
+\node[box] (edge) {Edge: run the first part of the network};
+\node[box,below=of edge] (wire) {Encode (optional noise or token merging; FP32/FP16) and transmit};
+\node[box,below=of wire] (cloud) {Cloud: finish classification};
+\node[box,below=of cloud] (attack) {Cloud attacker: decoder reconstructs the RGB image};
+\draw[->] (edge)--(wire);\draw[->] (wire)--node[right]{representation}(cloud);\draw[->] (wire.east)--++(4mm,0)|-(attack.east);
 \end{tikzpicture}
-\caption{System and attacker access. The privacy experiment simulates the transmitted representation locally. HTTP latency was measured separately with clean activations. The attacker observes the activation; it need not wait for classification.}
-\label{fig:architecture}
+\caption{Split inference and attacker access. The attacker observes the same representation as the classifier and need not wait for classification.}\label{fig:architecture}
 \end{figure}
+The system is implemented with a FastAPI server that validates each tensor's shape, data type and body length, and a client that reuses its HTTP connection. A request body holds a four-byte metadata length, compact JSON metadata and the contiguous tensor bytes. A VGG response carries ten FP32 logits (40 bytes per image).
 
-The intended recipient is an honest-but-curious cloud provider: it follows inference but can inspect decrypted activations. It knows the model architecture, weights, split, precision, and noise level and can train on auxiliary CIFAR-10 TRAIN images. Reconstruction targets the input RGB image. Class prediction is already available to the cloud and is not our primary privacy target. External interceptors, malicious clients, and formal differential privacy are outside scope.
+\subsection{Threat model and attacker}
+We assume an \emph{honest-but-curious} cloud provider: it performs inference correctly but may inspect the decrypted representation. It knows the model architecture and weights, the split point, the precision and any noise level, and can train on auxiliary images from the CIFAR-10 training set (TRAIN).
 
-The FastAPI server validates tensor shape, dtype, and body length. The client reuses an HTTP connection. Bodies contain a four-byte metadata-length prefix, compact JSON metadata, and contiguous tensor bytes. Responses carry ten FP32 logits (40 bytes/image). Tensor bytes, request-body bytes, and response-body bytes are recorded separately; HTTP headers and lower-layer framing are excluded.
+To mount an attack, the provider trains a \emph{decoder}, a separate neural network that takes the transmitted representation and outputs an estimate of the original image. The decoder learns from pairs of representations and images, and is then evaluated on images from the test set (TEST) that played no part in fitting or checkpoint selection. The predicted class is already known to the cloud, so our privacy target is the input image itself. Network eavesdroppers, malicious clients and formal differential privacy are outside our scope.
 
-\section{Experimental Methodology}
-\subsection{Partitions and utility selection}
-The baseline evaluation tested the original model and verified clean split logits against unsplit inference on every batch at $10^{-6}$ absolute and relative tolerance. The full 10,000-image TEST baseline is 9,239 correct. Pool 2 FP16 changes one prediction, giving 92.40\%; other clean FP16 pools score 92.39\%.
+A decoder that fails shows only that \emph{that} decoder, trained in \emph{that} way, failed. We therefore also examine how results change with longer decoder training.
 
-Seed 303 partitions TRAIN into 4,096 decoder-training, 512 calibration, 2,048 utility-validation, 256 decoder-tuning, and 512 reconstruction-holdout images. These subsets are disjoint, with exact indices saved. The frozen classifier achieves 100\% on the TRAIN-derived utility subset, which may overlap its original pretraining data; that pilot is not an estimate of TEST generalization.
+\subsection{Metrics}
+\textbf{Utility} is top-1 classification accuracy. We treat a loss of at most two percentage points from a model's own baseline as the accuracy budget.
 
-For pool $p$, let $s_p$ be the population standard deviation over calibration activations. We form
+\textbf{Reconstruction fidelity} compares a decoder's output with the original image. The structural similarity index (SSIM)~\cite{wang2004} compares local brightness, contrast and structure; 1 denotes identical images. We use the RGB channel average with an $11\times11$ Gaussian window ($\sigma=1.5$) over valid spatial positions. Peak signal-to-noise ratio (PSNR, in dB, peak value one) measures pixel error. Both are averaged over images, and higher values mean more faithful reconstruction.
+
+\textbf{Re-identification} asks whether a reconstruction is good enough to single out its source. Each reconstruction is compared by pixel distance with 512 TEST originals, and we report the fraction for which the correct original is closest (rank 1). Chance is 0.2\%. Unlike SSIM, this measure states directly how often the attacker can tell which image was sent, given a candidate set.
+
+\textbf{Reference baselines} show what an attacker achieves without using the representation. The \emph{global mean} guesses the average TRAIN image for every input. The \emph{class mean} guesses the average TRAIN image of the predicted class, which is a stronger reference because the cloud already knows that class. Both are computed from decoder-training images only.
+
+\textbf{Communication and latency.} Tensor bytes count the transmitted representation alone; request bytes add our metadata but exclude HTTP headers and lower-layer framing. End-to-end latency runs from the start of preprocessing until the prediction is available to the client, including preprocessing, computation, serialization and network time, but excluding model and dataset loading.
+
+\subsection{Testbed}
+Latency depends on how the network and the cloud are modeled, so we state both.
+
+\textbf{Packet-level network.} Two Docker containers on a MacBook bridge, each capped at two CPU cores, act as edge and cloud and exchange real packets shaped by Linux \texttt{tc netem}. The static profiles are: unshaped; 100 Mbps with 1 ms round-trip time (RTT); 5 Mbps with 20 ms RTT (called \emph{bandwidth-limited}); 100 Mbps with 80 ms RTT; and bandwidth-limited with 1\% or 3\% uplink loss. Each case has 100 requests.
+
+\textbf{GPU cloud compute.} The cloud is modeled as an NVIDIA T4, profiled on 300 images after 20 warm-ups at batch size one. For the static comparisons, a \emph{T4 estimate} replaces the container's own server computation time in each recorded request with the T4 median for that case, keeping edge and network time. In \emph{T4-replay} runs, real request bodies are transferred, and the server waits for the T4 median before returning precomputed logits. Neither is a live deployment against a remote GPU.
+
+Table~\ref{tab:overview} summarizes how the three studies use this framework.
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.16\columnwidth}p{.25\columnwidth}p{.25\columnwidth}p{.25\columnwidth}@{}}\toprule
+& Study 1 & Study 2 & Study 3\\\midrule
+Question & Do depth or noise hide the input? & Do fewer tokens hide it? & Can token count track the network?\\
+Model & VGG11-BN & DeiT-Tiny, split at block 6 & Same as Study 2\\
+Varied & Split, precision, noise & Token budget & Run-time budget policy\\
+Privacy evaluation & Decoders, SSIM, re-ID & Decoders, SSIM, re-ID & Relies on Study 2\\
+Systems evaluation & Bytes, compute, latency & Bytes, compute, latency & Accuracy and deadline misses\\\bottomrule
+\end{tabular}
+\caption{Overview of the three studies.}\label{tab:overview}\end{table}
+
+\section{Study 1: Can Split Depth or Noise Hide the Input?}
+Two intuitive defenses are to cut the network later, so that the representation is further removed from pixels, and to add noise before transmission. This study measures what each achieves and what it costs. Specifically: how do split depth, precision and noise affect accuracy, reconstruction, bytes and latency?
+
+\subsection{Setup}
+\textbf{Classifier.} We use the 28,149,514-parameter CIFAR-10 VGG11-BN distributed by Phan~\cite{phan}, with its pretrained weights unchanged; the checkpoint's SHA256 hash is recorded in the repository manifests. Inputs are $32\times32$ RGB images, scaled to $[0,1]$ and normalized with channel means $(0.4914,0.4822,0.4465)$ and standard deviations $(0.2471,0.2435,0.2616)$. Evaluation mode freezes batch normalization and disables dropout.
+
+\textbf{Split points and precision.} We cut after each of the five max-pooling layers (feature indices 3, 7, 14, 21 and 28), called Pool 1 to Pool 5. The edge sends the activation as FP32 or FP16; the cloud restores FP32 and runs the remaining layers. Table~\ref{tab:sizes} lists the resulting shapes and sizes. Split inference was verified to reproduce unsplit logits on every batch (absolute and relative tolerance $10^{-6}$).
+\begin{table}[t]\centering\scriptsize
+\begin{tabular}{@{}llrr@{}}\toprule
+Split & Shape ($C\times H\times W$) & FP32 bytes & FP16 bytes\\\midrule
+Pool 1 & $64\times16\times16$ & 65,536 & 32,768\\
+Pool 2 & $128\times8\times8$ & 32,768 & 16,384\\
+Pool 3 & $256\times4\times4$ & 16,384 & 8,192\\
+Pool 4 & $512\times2\times2$ & 8,192 & 4,096\\
+Pool 5 & $512\times1\times1$ & 2,048 & 1,024\\\midrule
+Raw RGB & $3\times32\times32$ (uint8) & \multicolumn{2}{c}{3,072}\\\bottomrule
+\end{tabular}
+\caption{Tensor size per image at each split point.}\label{tab:sizes}\end{table}
+
+\textbf{Data partitions.} A fixed seed (303) divides TRAIN into disjoint subsets: 4,096 images for decoder training, 256 for decoder tuning, 512 for calibration, 2,048 for utility validation and 512 held out for reconstruction. Exact indices are saved.
+
+\textbf{Noise.} Activation magnitudes differ across layers, so we scale noise to each split. Let $s_p$ be the population standard deviation of the activations $a_p$ at pool $p$ over the calibration images. The transmitted tensor is
 \begin{equation}
-\widetilde a_p=\operatorname{cast}_q(a_p+\alpha s_p z),\qquad z\sim\mathcal N(0,I),
+\widetilde a_p=\operatorname{cast}_q(a_p+\alpha s_p z),\quad z\sim\mathcal N(0,I),
 \end{equation}
-then restore FP32. Noise precedes transmission rounding. A six-level utility pilot selects the smallest, middle, and largest eligible positive levels whose worst utility drop across pools/precisions is at most two points: $0.05,0.20,0.50$, plus zero. Scales and choices are frozen before final TEST evaluation. Noise draws are paired across precision and alpha within a pool/batch for evaluation comparisons.
+where $\alpha$ sets the relative noise level and $\operatorname{cast}_q$ converts to precision $q$. To choose levels without consulting TEST, a pilot over six levels on the utility-validation subset selected the smallest, middle and largest positive values that kept the worst accuracy drop within budget: $\alpha\in\{0.05,0.20,0.50\}$, in addition to $\alpha=0$. Scales and levels were frozen before the TEST evaluation. The classifier scores 100\% on this TRAIN subset, which may overlap its pretraining data, so the pilot is not an estimate of TEST accuracy. Noise draws are paired across precisions and noise levels for each pool and batch.
 
-\subsection{VGG attacker training}
-Each pool has one clean and one noise-aware convolutional decoder with width 24. A $1\times1$ projection and pixel shuffle expand deep features to at least $4\times4$; convolution/pixel-shuffle blocks upsample to $32\times32$, followed by RGB sigmoid output. The known alpha is supplied as a constant input channel. Shape-specific projections imply different parameter counts across pools.
+Five splits, two precisions and four noise levels give 40 configurations. Their accuracy is measured on all 10,000 TEST images (noise seed 404, batch size 128, Tesla T4, Python 3.14.4, PyTorch 2.14.0+cu130).
 
-Adam at learning rate 0.001 trains for eight epochs with batch size 64 and RGB MSE. The best epoch is selected on decoder tuning MSE. Clean and noise-aware decoders share architecture and initialization per pool but have separately trained weights. Positive noise levels and both precisions share the pool's noise-aware weights. Thus a clean-to-noisy comparison changes both the intervention and trained decoder; positive-level comparisons hold those trained weights fixed.
+\textbf{Decoders.} Each pool has one decoder trained on clean activations and one \emph{noise-aware} decoder trained on noisy activations. Both are width-24 convolutional networks: a $1\times1$ projection and pixel shuffle expand deep features to at least $4\times4$, and further convolution and pixel-shuffle blocks upsample to a $32\times32$ RGB image with sigmoid output. The noise-aware decoder receives $\alpha$ as a constant input channel and is shared across positive noise levels and both precisions. The two decoders at a pool share architecture and initialization but not trained weights. Consequently, comparing clean with noisy results changes both the input and the decoder, whereas comparisons among positive noise levels hold the decoder fixed. Parameter counts differ across pools because the projections depend on activation shape.
 
-Final reconstruction uses the first 512 TEST images and frozen pilot decoders. Metrics average per-image MSE, PSNR with peak one, and RGB channel-averaged SSIM with an $11\times11$ Gaussian window ($\sigma=1.5$), valid spatial windows. Higher SSIM/PSNR indicate more faithful reconstruction under the evaluated attacker.
+\textbf{Training duration.} Decoders are trained with Adam (learning rate 0.001, batch size 64, RGB mean squared error) and selected by tuning error. An initial 8-epoch budget left the best checkpoint at the final epoch for Pools 1--4, indicating that training had not finished. We therefore trained every decoder for up to 120 epochs with the same architecture, optimizer, partitions and seeds; 120-epoch results are primary and 8-epoch results are shown for comparison. Reconstruction uses the first 512 TEST images.
 
-The input-independent mean control is now constructed from the saved 4,096 decoder TRAIN images. A control-only review corrected an earlier implementation that fit the mean from the evaluated TEST subset. Recomputing only five control rows yields 0.134119 SSIM and 12.651621 dB; original control values were 0.137245 and 12.663041 dB. The correction manifest preserves the original rows, source hashes, exact TEST indices, and TRAIN-partition provenance. All 40 decoder rows and the accuracy sweep were preserved.
+\textbf{Robustness checks.} We repeat the FP16 accuracy sweep with three noise seeds (404--406) and extend it to $\alpha=4.0$. At each pool, the largest $\alpha$ that stays within budget on all three seeds receives its own 120-epoch noise-aware decoder. Because these maxima are read from TEST results, they describe the trade-off frontier and are not validated operating points. The longer-training and robustness runs used an Apple M2 Pro (PyTorch 2.15, MPS); they measure no latency.
 
-\subsection{Attacker strength, controls and identification}
-After the ViT study showed that attacker training duration matters, we retrained every VGG decoder with the same architecture, optimizer, partitions and seeds for up to 120 epochs. We kept the best tuning checkpoint within the first 8, 20, 60 and 120 epochs, scoring each on the same 512 TEST images and original evaluation noise draws. The 8-epoch checkpoints reproduce the original TEST SSIM within 0.003 at every pool. A class-conditional control assigns each TEST image the mean of the decoder-training images of its \emph{predicted} class, which the cloud already observes. Re-identification ranks the 512 TEST originals by pixel distance to each reconstruction and reports the rank-1 rate (chance 0.2\%). Three noise seeds (404--406) repeat the FP16 10,000-image accuracy sweep and extend it to $\alpha$ up to 4.0. At each pool, the largest $\alpha$ that stays within budget on all three seeds receives a 120-epoch noise-aware decoder. Those levels were read off TEST, so they describe a frontier rather than a validated setting. These runs used an Apple M2 Pro (PyTorch 2.15, MPS). None of them measures latency, so the hardware affects results only through float rounding.
+\subsection{Accuracy: all selected settings stay within budget}
+We first confirm that the configurations are usable. The unmodified model classifies 9,239 of 10,000 TEST images correctly (92.39\%), so the budget threshold is 90.39\%. All 40 configurations exceed it (Table~\ref{tab:accuracy}, Figure~\ref{fig:accuracy}). The weakest is Pool 1 at $\alpha=0.50$, with 91.03\% (a 1.36-point drop). FP16 and FP32 differ by at most 0.01 points. The other noise seeds change FP16 accuracy by at most 0.28 points, with a worst case of 90.89\%. A few settings score one image above the baseline; we offer no causal explanation. Utility therefore does not separate these options, and the choice among them rests on privacy and cost.
+\begin{table}[t]\centering\scriptsize
+\begin{tabular}{llrrrr}
+\toprule
+Split & Precision & $\alpha=0$ & $0.05$ & $0.20$ & $0.50$ \\
+\midrule
+Pool 1 & FP32 & 92.39 & 92.36 & 92.07 & 91.03 \\
+Pool 1 & FP16 & 92.39 & 92.36 & 92.06 & 91.03 \\
+Pool 2 & FP32 & 92.39 & 92.40 & 92.38 & 91.95 \\
+Pool 2 & FP16 & 92.40 & 92.40 & 92.38 & 91.95 \\
+Pool 3 & FP32 & 92.39 & 92.38 & 92.26 & 91.81 \\
+Pool 3 & FP16 & 92.39 & 92.38 & 92.26 & 91.81 \\
+Pool 4 & FP32 & 92.39 & 92.38 & 92.32 & 92.21 \\
+Pool 4 & FP16 & 92.39 & 92.38 & 92.32 & 92.21 \\
+Pool 5 & FP32 & 92.39 & 92.40 & 92.37 & 92.38 \\
+Pool 5 & FP16 & 92.39 & 92.40 & 92.37 & 92.38 \\
+\bottomrule
+\end{tabular}
+\caption{TEST top-1 accuracy (\%), 10,000 images, seed 404.}\label{tab:accuracy}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/accuracy_vs_noise.png}
+\caption{Accuracy against noise level. The budget threshold is 90.39\%.}\label{fig:accuracy}\end{figure}
 
-\subsection{HTTP measurements and environments}
-Correctness checks used TEST indices 0--256 in batches of 16 plus a final partial batch. Raw upload and all ten split/precision cases matched precision-matched local references ($10^{-5}$ tolerance), with 238/257 correct. Timing used 100 sequential single-image requests per case after five warm-ups, ending when logits are available at the client. Dataset/model loading are excluded; preprocessing, serialization, compute, HTTP, and added link delay are included.
+\subsection{Reconstruction: depth reduces exposure}
+We next ask what the cloud can recover. Clean FP16 reconstruction SSIM falls steadily with depth, from 0.964 at Pool 1 to 0.145 at Pool 5 (Table~\ref{tab:recon}; Figure~\ref{fig:vggtrain}).
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Split & \multicolumn{2}{c}{Clean SSIM} & Noisy SSIM & PSNR & Re-ID \\
+ & 8 ep. & 120 ep. & 120 ep. & (dB) & (\%) \\
+\midrule
+Pool 1 & 0.918 & 0.964 & 0.909 & 31.24 & 100.0 \\
+Pool 2 & 0.693 & 0.785 & 0.747 & 23.74 & 100.0 \\
+Pool 3 & 0.387 & 0.457 & 0.442 & 18.37 & 88.3 \\
+Pool 4 & 0.194 & 0.217 & 0.199 & 14.42 & 5.5 \\
+Pool 5 & 0.146 & 0.145 & 0.146 & 13.07 & 0.6 \\
+\midrule
+Global mean & \multicolumn{3}{c}{0.134} & 12.65 & -- \\
+Class mean & \multicolumn{3}{c}{0.144} & 13.06 & -- \\
+\bottomrule
+\end{tabular}
+\caption{FP16 reconstruction on 512 TEST images. PSNR and re-ID are for clean 120-epoch decoders. Noisy results use $\alpha=0.50$ and the noise-aware decoder. Chance re-identification is 0.2\%.}\label{tab:recon}\end{table}
 
-Unshaped loopback is compared with application-level profiles: 100 Mbps/+1 ms RTT, 5 Mbps/+20 ms RTT, and 100 Mbps/+80 ms RTT. Each direction adds half the RTT plus body bits/rate. This is not packet-level emulation and omits loss, congestion, and retransmissions. The full-local control is measured once. The four HTTP profiles and local control total 4,500 observations. Stage percentiles need not sum to an end-to-end percentile, and HTTP time contains cloud processing.
+\textbf{Identification drops sharply between Pools 3 and 4.} Every image is re-identified at Pools 1--2 and 88.3\% at Pool 3, but only 5.5\% at Pool 4 and 0.6\% (3 of 512) at Pool 5. SSIM declines gradually over the same range, so a moderate SSIM, such as 0.457 at Pool 3, should not be read as protection.
 
-Clean HTTP latency is laptop CPU (four threads), separate from final TEST evaluation on a Tesla T4. The final manifest records seed 404, batch size 128, Python 3.14.4, and PyTorch 2.14.0+cu130. Its 28.2-second runtime describes the evaluation job, not request latency. The control-only correction ran later on CPU. There is one documented final evaluation seed.
+\textbf{Pool 5 reveals little beyond the label.} The class-mean baseline scores 0.1435 SSIM and 13.06 dB. Pool 5 decoders score 0.1447--0.1457 and about 13.07 dB. For this attacker, access to the Pool 5 activation adds very little visual fidelity beyond knowing the predicted class.
 
-\input{extension_methodology}
+\textbf{Short training understates leakage.} Extending training from 8 to 120 epochs raises SSIM by 0.046, 0.092, 0.070 and 0.023 at Pools 1--4, without changing the ordering of splits. Pool 5 is essentially unchanged (0.146 and 0.145), and its best checkpoint occurs by epoch 54. An evaluation that stopped at 8 epochs would have made the shallow splits look safer than they are.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/vgg_attacker_duration.png}
+\caption{Clean FP16 reconstruction SSIM by split for 8-epoch and 120-epoch decoders. The dashed line is the class mean.}\label{fig:vggtrain}\end{figure}
 
-\section{Contribution 1: VGG Split Representation Study}
-\subsection{Accuracy}
-All 40 final configurations meet the 90.39\% accuracy threshold (Table~\ref{tab:accuracy}). The worst observed condition is Pool 1 at alpha 0.50, with 91.03\% (1.36-point drop). Pool 5 FP16 achieves 92.40\%, 92.37\%, and 92.38\% at alpha 0.05, 0.20, and 0.50. Two further noise seeds leave every FP16 setting within budget; FP16 accuracy varies by at most 0.28 points across seeds, and the worst case is 90.89\% (Pool 1, $\alpha=0.50$). One-image improvements are recorded counts without an established causal explanation. FP16/FP32 accuracy differences are at most 0.01 points. The full TEST evaluation saves correct counts, not per-image logits; its equal counts do not independently prove logit equivalence.
+\subsection{Noise: little protection within the budget}
+Having seen the effect of depth, we ask whether noise can substitute for it at shallow splits. Table~\ref{tab:noise} shows the largest noise each pool tolerates. Even at these levels, SSIM falls by at most 0.06 relative to the clean decoder. Pool 1 has no headroom beyond the original levels: $\alpha=0.60$ already gives 89.96\% accuracy. Apart from Pool 5, only Pool 4 at $\alpha=2.0$ approaches the class-mean level (0.162 against 0.144), at an accuracy cost of 1.35--1.74 points, and Pool 4 already leaked comparatively little without noise. Noise therefore did not substitute for depth.
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Split & Max $\alpha$ & Worst acc. (\%) & Clean SSIM & Noisy SSIM \\
+\midrule
+Pool 1 & 0.5 & 90.89 & 0.964 & 0.909 \\
+Pool 2 & 0.7 & 90.84 & 0.785 & 0.728 \\
+Pool 3 & 0.8 & 90.96 & 0.457 & 0.423 \\
+Pool 4 & 2.0 & 90.65 & 0.217 & 0.162 \\
+Pool 5 & $\geq$4.0 & 90.99 & 0.145 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Largest $\alpha$ within budget on all three seeds (FP16) and the corresponding 120-epoch SSIM. Pool 5 remains within budget at the largest level tested.}\label{tab:noise}\end{table}
 
-\begin{table*}[t]
-\centering\input{tables/accuracy.tex}
-\caption{TEST top-1 accuracy (\%) on 10,000 images, seed 404. All 40 conditions meet the two-point budget against 92.39\%. For FP16, noise seeds 405 and 406 change entries by at most 0.28 points and keep those settings within budget.}
-\label{tab:accuracy}
-\end{table*}
-\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/accuracy_vs_noise.png}\caption{Accuracy under frozen noise settings. The threshold is 90.39\%; FP16 is transmission precision only.}\label{fig:accuracy}\end{figure}
+\subsection{Cost: communication, computation and latency}
+Depth reduces exposure, so we now ask what a deep split costs.
 
-\subsection{Reconstruction}
-\textbf{Depth hides the image, and a weak attacker understates how much shallow splits leak.} Clean FP16 SSIM falls with depth from 0.964 at Pool 1 to 0.145 at Pool 5 under the 120-epoch attacker (Table~\ref{tab:recon}, Figure~\ref{fig:attackid}). The original 8-epoch attacker selected its final epoch at Pools 1--4, so it was still improving. Training to 120 epochs raises SSIM by 0.046, 0.092, 0.070 and 0.023 at Pools 1--4, and the ordering is unchanged. Pool 5 does not move (0.146 at 8 epochs, 0.145 at 120), and its best checkpoint arrives by epoch 54.
+\textbf{Bytes.} Only Pool 5 is smaller than the raw image (Table~\ref{tab:sizes}, Figure~\ref{fig:payload}). In FP16 it sends 1,024 tensor bytes rather than 3,072, a 66.7\% reduction; the corresponding request bodies are 1,079 and 3,126 bytes, a 65.5\% reduction. Pools 1--4 expand the data: Pool 1 in FP32 is $21.3\times$ raw RGB, and Pool 4 in FP16 is $1.33\times$. Noise does not change payload size.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/payload_vs_split.png}
+\caption{Tensor bytes per image (log scale), excluding framing.}\label{fig:payload}\end{figure}
 
-\textbf{Pool 5 reveals about what the label reveals.} The class-conditional control scores 0.1435 SSIM and 13.06 dB; Pool 5 decoders score 0.1447--0.1457 and 13.07 dB. Rank-1 re-identification is 0.6\% (3 of 512 images; chance is 0.2\%), against 5.5\% at Pool 4, 88.3\% at Pool 3 and 100\% at Pools 1--2. Identification therefore collapses between Pool 3 and Pool 4, not gradually with SSIM. This is an empirical statement about one decoder family, not a guarantee against stronger attacks.
+\textbf{Edge computation.} By Pool 5 the edge holds 32.8\% of the parameters but performs 89.0\% of the counted multiply--accumulate operations (MACs). The count omits normalization and activation functions and does not measure runtime or energy.
 
-\textbf{Noise cannot do the job within the budget.} The largest noise each pool tolerates lowers 120-epoch SSIM by at most 0.06 (Table~\ref{tab:noise}). Pool 1's $\alpha=0.50$ was already its ceiling: $\alpha=0.60$ gives 89.96\%. Only Pool 4 at $\alpha=2.0$ approaches the class-mean level (0.162), at a cost of 1.35--1.74 points. Noise helps only where the representation is already thin.
+\textbf{Latency with a GPU cloud.} We first verified that raw upload and all ten split--precision cases match local references at the same precision (tolerance $10^{-5}$; 238 of 257 TEST images correct). Table~\ref{tab:vgglatency} then compares median latency on the bandwidth-limited profile. Although Pool 5 FP16 sends a third of the bytes of raw upload, the two take about the same time (30.13 and 29.93 ms), and local inference is faster than both (14.47 ms). A smaller payload thus does not guarantee faster inference.
+\begin{table}[t]\centering\small
+\begin{tabular}{lr}\toprule VGG case & Median latency (ms)\\\midrule
+Raw upload (T4 estimate) & 29.93\\
+Pool 5, FP16 (T4 estimate) & 30.13\\
+Local & 14.47\\\bottomrule\end{tabular}
+\caption{Packet-level testbed, bandwidth-limited profile.}\label{tab:vgglatency}\end{table}
 
-VGG TEST decoder example grids remain unavailable without the original frozen weights; existing reconstruction pilot images use a disjoint TRAIN holdout and are labeled accordingly on the dashboard.
+\textbf{Sensitivity to edge speed.} A real edge device may be slower or faster than our container. To explore this, we multiply the measured edge computation time of each request by a factor $k$, holding network and cloud time fixed:
+\begin{equation}T(k)=kT_{\mathrm{edge}}+T_{\mathrm{network}}+T_{\mathrm{cloud}}.\end{equation}
+Here $k=1$ is our testbed edge (two M2 Pro cores) and $k=5$ is a device five times slower. On the bandwidth-limited profile with T4 cloud time, raw upload overtakes local inference once $k$ reaches about 2.1, while Pool 5 FP16 beats raw upload only for an edge faster than the testbed ($k<1$). Across all six static profiles, a split point is the fastest option only when $k\leq0.6$, that is, on an edge at least 1.7 times faster than ours. At $k=5$, Pool 5 takes about 52 ms against 30 ms for raw upload: keeping the image off the cloud with this split costs roughly 22 ms on this link. This analysis rescales measured times; it is not a measurement on slower hardware.
 
-\begin{table*}[t]\centering\input{tables/reconstruction.tex}\caption{FP16 reconstruction on 512 TEST images. ``8 ep'' is the original 8-epoch attacker; ``120 ep'' is the retrained attacker with the same recipe. Noisy means $\alpha=0.50$ with a separately trained noise-aware decoder. Re-ID is the rank-1 rate among the 512 originals for the clean 120-epoch decoder; chance is 0.2\%. The class mean is indexed by the VGG's predicted class. PSNR is in dB.}\label{tab:recon}\end{table*}
-\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{figures/attacker_identity.png}\caption{Left: clean FP16 TEST SSIM by VGG split for the original 8-epoch and retrained 120-epoch attackers; the dashed line is the class-mean image. Right: rank-1 re-identification among 512 TEST originals against SSIM for VGG splits (P1--P5) and ViT token budgets. Every ViT budget, including 49 tokens, is identified at least 99.4\% of the time.}\label{fig:attackid}\end{figure*}
-\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{4pt}\input{tables/noise_frontier.tex}\caption{Largest $\alpha$ within the two-point budget on all three noise seeds (10,000 TEST images, FP16), and 120-epoch SSIM without and with that noise. $\alpha$ was read off TEST, so this is a descriptive frontier. Pool 5 stays within budget at the largest level tested.}\label{tab:noise}\end{table}
+\subsection{Takeaway}
+For this network and attacker, depth reduces what can be recovered and noise within the accuracy budget does not come close. The protective deep split, however, leaves 89\% of counted computation on the edge and in our network profiles it was not the fastest option on any edge as slow as or slower than our testbed. This motivates a different approach: instead of moving the split deeper, can the edge keep a fixed split and simply send less information? Study 2 tests this.
 
-\subsection{Communication and clean latency}
-Pool 5 FP16 uses 1,024 tensor bytes/image versus 3,072 for raw RGB, a 66.7\% reduction (Figure~\ref{fig:payload}). HTTP request bodies are 1,079 versus 3,126 bytes, a distinct 65.5\% reduction. Pools 1--4 expand tensor bytes relative to raw RGB: Pool 1 FP32 is 65,536 bytes ($21.3\times$); Pool 4 FP16 is 4,096 bytes ($1.33\times$).
+\section{Study 2: Can Sending Fewer Tokens Hide the Input?}
+A vision transformer processes an image as a sequence of tokens, each summarizing one image patch. Similar tokens can be merged, which shrinks the representation without moving the split. If merging discards the detail an attacker needs, it would offer an adjustable privacy control. We test whether it does.
 
-In the bandwidth-limited profile, clean Pool 5 FP16 p50 latency is 38.29 ms versus 42.16 ms for raw upload. Network benefits depend on the profile: unshaped p50 is approximately 8.46 ms at Pool 5 FP16 versus 7.51 ms for raw upload. Full-local p50 is 7.44 ms. Figure~\ref{fig:latency} shows the variation; a smaller payload does not imply faster inference in every profile. Noise does not change payload size, and no noisy HTTP latency was measured.
+\subsection{Setup}
+\textbf{Classifier.} We use a frozen ImageNet-pretrained DeiT-Tiny backbone~\cite{touvron2021} with a CIFAR-10 linear head, fitted on 4,096 TRAIN images and selected on 512 head-tuning images (epoch 29 of at most 60). Each $32\times32$ image is resized and cropped to the backbone's $224\times224$ input; reconstruction still targets the $32\times32$ image. This is the same dataset as Study 1, presented at a larger input size.
 
-\textbf{Splitting never wins on latency.} We scale the measured edge time in each saved netem request by a slowdown factor $k$, keeping network and cloud time fixed, and compare every case with local inference. On the bandwidth-limited link with T4 cloud compute, raw upload beats local once the edge is 2.1 times slower than our testbed (two M2 Pro cores), and Pool 5 FP16 beats raw upload only on an edge faster than the testbed. Across all six profiles, a split point is the fastest option only when $k\leq0.6$, that is, on an edge at least 1.7 times faster than the testbed. At $k=5$, Pool 5 takes about 52 ms against 30 ms for raw upload. Choosing Pool 5 is a privacy purchase of roughly 22 ms on this link, not a speedup.
+\textbf{Split and token budgets.} The edge runs six of the twelve transformer blocks; the cloud runs the other six and the head. Block 6 was chosen as a midpoint and is the only split evaluated, so token comparisons hold depth fixed and say nothing about the best split location. At the split there are 196 patch tokens of width 192, plus a classification (CLS) token. A simplified ToMe-inspired~\cite{bolya2023} step averages pairs of similar tokens, chosen by cosine similarity in a bipartite matching, to retain 147 or 98 patch tokens while preserving CLS. The 49-token setting applies it twice ($196\rightarrow98\rightarrow49$). This is not the full ToMe method with layer-wise merging and proportional attention. Tokens are sent in FP16 and restored to FP32 without added noise, so a request carries $(k+1)\times192\times2$ tensor bytes for $k$ patch tokens.
 
-\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/payload_vs_split.png}\caption{Tensor bytes per image, excluding framing. FP16 halves each activation; only Pool 5 is smaller than raw uint8 RGB.}\label{fig:payload}\end{figure}
-\begin{figure*}[t]\centering\includegraphics[width=0.84\textwidth]{figures/latency_by_profile.png}\caption{Clean CPU HTTP measurements. Bars are p50; markers are p95, 100 requests/case. Shaped profiles add application delays over loopback. Full-local p50 is a shared reference. These are not timings of noisy configurations.}\label{fig:latency}\end{figure*}
+\textbf{Decoders.} We train a separate decoder for each of the four budgets. It sees the FP16 token embeddings, including CLS, and their order in the transmission, but not the record of which patches were merged. Learned position embeddings for that order and 64 spatial queries feed a four-head cross-attention layer of width 64, followed by a multilayer perceptron and a convolution and pixel-shuffle image output (155,571 parameters). Fitting uses the same 4,096 TRAIN images as the decoder-training set of Study 1, and checkpoints are selected on the 512 head-tuning images. A separate 512-image TRAIN holdout, excluding all earlier TRAIN groups, provides an additional check; TEST images 0--511 are never used for fitting or selection.
 
-\input{extension_results}
+\textbf{Training.} Decoders use AdamW (learning rate 0.001, weight decay 0.001), batch size 64, pixel mean squared error and seed 707. We allow 20, 60 and 120 epochs with identical partitions and matched seeds, selecting the lowest tuning error; these are three training budgets, not independent replications. Decoders for 196, 147 and 98 tokens were trained on a T4. The 49-token decoder was trained with the same recipe on an Apple M2 Pro (MPS), where the T4-trained decoders reproduce their SSIM to four decimals on recomputed tokens. Accuracy is evaluated on all 10,000 TEST images (Apple MPS).
 
-\section{Discussion and Limitations}
-Across the three studies, changing the transmitted representation affects utility, reconstruction and communication, but lower payload alone does not establish privacy or end-to-end speed. The VGG Pool 5 candidate executes most counted feature computation at the edge. ViT token merging lowers cloud work and payload relative to unmerged tokens, while even its smallest payload exceeds raw CIFAR RGB. This ratio is an artifact of upsampling $32\times32$ CIFAR to $224\times224$: at native $224\times224$ resolution, raw uint8 RGB is 150,528 bytes, so 196 tokens would be half of raw and 49 tokens an eighth. A faster cloud can favor raw upload instead of splitting. No universal best placement or token budget is established. In particular, the ViT study evaluates only the block-6 midpoint, unlike the five-boundary VGG study. Its results are conditional on that split and do not establish that halfway through the backbone is optimal. Because every token budget at block 6 remains identifiable, later ViT splits are the natural next experiment: the VGG results suggest that depth, not token count, is what reduces exposure. Evaluating earlier and later splits with matched attacker budgets and network conditions is future work.
+\subsection{Utility and size: merging saves bytes at an accuracy cost}
+We first establish what each budget costs in accuracy. Unmerged, the model reaches 87.75\% (Table~\ref{tab:vitacc}). Retaining 147 or 98 tokens loses 0.16 or 1.49 points, with paired 95\% upper bounds of 0.49 and 1.924, so both stay within the two-point budget. At 49 tokens the loss is 5.82 points, outside it.
+\begin{table}[t]\centering\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Patch tokens & Bytes & Accuracy (\%) & Drop (points) \\
+\midrule
+196 & 75,648 & 87.75 & -- \\
+147 & 56,832 & 87.59 & 0.16 \\
+98 & 38,016 & 86.26 & 1.49 \\
+49 & 19,200 & 81.93 & 5.82 \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy on 10,000 TEST images and tensor bytes (including CLS) for each token budget.}\label{tab:vitacc}\end{table}
+Merging from 196 to 98 tokens cuts the token payload by 49.75\%. The payload is nevertheless large relative to the source image: 98 tokens are 12.375 times, and 49 tokens 6.25 times, the 3,072 bytes of raw CIFAR RGB. This is largely a consequence of upsampling small images to the backbone's input size (Section 7).
 
-Both attackers now train for up to 120 epochs, but they still differ in architecture, partitions and optimizer, so absolute SSIM values cannot rank intrinsic architecture privacy. Re-identification gives a common scale, and on it every ViT budget falls with VGG Pools 1--2. Each decoder is trained with one seed; the three noise seeds cover noise-draw variance, not attacker variance. Re-identification uses a 512-image gallery and pixel-space matching, so larger galleries would lower the rates and learned matchers could raise them. One dataset does not establish generalization, and non-reconstruction leakage remains unmeasured. No formal differential-privacy guarantee follows.
+\subsection{Reconstruction: longer training reveals more}
+We now measure what the cloud can recover. Fidelity improves with decoder training at every budget (Table~\ref{tab:vitprivacy}, Figure~\ref{fig:vittrain}). At 98 tokens, SSIM rises from 0.631 at 20 epochs to 0.766 at 60 and 0.778 at 120; stopping early would have substantially understated leakage. The 196-token decoder still selects its final epoch, so full convergence is not established.
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{SSIM by max. epochs} & PSNR & Best & Re-ID \\
+Tokens & 20 & 60 & 120 & (dB) & epoch & (\%) \\
+\midrule
+196 & 0.6838 & 0.8401 & 0.8665 & 24.33 & 120 & 100.0 \\
+147 & 0.6498 & 0.7943 & 0.8165 & 23.02 & 104 & 99.8 \\
+98 & 0.6309 & 0.7657 & 0.7782 & 22.23 & 90 & 99.8 \\
+49$^\dagger$ & 0.5711 & 0.6694 & 0.6763 & 20.69 & 76 & 99.4 \\
+\bottomrule
+\end{tabular}
+\caption{Reconstruction on 512 TEST images. PSNR, best epoch and re-ID are from the 120-epoch run. $^\dagger$Decoder trained on an Apple M2 Pro with the same recipe. Chance re-identification is 0.2\%.}\label{tab:vitprivacy}\end{table}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/vit_training_ssim.png}\par
+\includegraphics[width=\columnwidth]{figures/vit_training_loss.png}
+\caption{Top: TEST SSIM for three training budgets. Bottom: tuning error over 120 epochs. Budgets of 196, 147 and 98 tokens are shown.}\label{fig:vittrain}\end{figure}
+At 120 epochs, fewer tokens do lower fidelity. Relative to 196 tokens, SSIM changes by $-0.05000$ at 147 tokens (paired bootstrap 95\% interval $[-0.05233,-0.04755]$) and by $-0.08826$ at 98 tokens ($[-0.09164,-0.08486]$), and at 49 tokens it falls to 0.676. The intervals use 2,000 image resamples and reflect variation across images for fixed decoders, not across training seeds. All decoders far exceed the global-mean baseline (0.134480 SSIM, 12.654874 dB).
 
-The dynamic controllers optimize deadlines and expenditure, not privacy. Joint exposure from an initial transmission plus a full-budget retry is bounded below by the 196-token result but not attacked directly; a cloud observing both requests may recover more. The VGG two-point budget is not a constraint enforced by the adaptive controller, which can choose the lower-accuracy 49-token rung.
+On the TRAIN holdout, SSIM is 0.8618, 0.8111 and 0.7720 for 196, 147 and 98 tokens, consistent with the TEST trend. Figure~\ref{fig:vitexamples} shows that content remains recognizable.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/vit_reconstruction_examples.png}
+\caption{TEST images 0--3: original, global mean, and reconstructions from 196, 147 and 98 tokens (120-epoch decoders).}\label{fig:vitexamples}\end{figure}
 
-Trace runs process different image counts and associate different images with the same wall-clock network condition. Pooled Wilson intervals do not capture temporal correlation, overlapping images across repeats or run-level variability; H1/H2 are point-estimate criteria. The matched-image offline comparison provides a more controlled accuracy test and does not establish an escalation benefit. Maximum softmax confidence is not demonstrated to be calibrated.
+\subsection{Identification: nearly every image is still recognized}
+Lower SSIM matters for privacy only if it stops the attacker from telling images apart. It does not here. Re-identification is 100\% at 196 tokens, 99.8\% at 147 and 98, and 99.4\% at 49. Figure~\ref{fig:reid} places these beside the VGG splits of Study 1: every token budget sits with the identifiable splits, far from Pools 4 and 5. Token merging at block 6 therefore lowers fidelity without materially reducing identification. These rates apply to a 512-image candidate set and raw-pixel matching; they describe this attacker and are not an upper bound on leakage.
+\begin{figure}[t]\centering\includegraphics[width=\columnwidth]{figures/reidentification.png}
+\caption{Re-identification against SSIM for ViT token budgets and VGG splits (P1--P5), all with 120-epoch decoders. The two models use different decoders and partitions, so horizontal positions should not be used to rank architectures.}\label{fig:reid}\end{figure}
 
-The packet-level testbed improves on delay-only loopback but remains a single-laptop container environment with sequential requests, no cross traffic, and a limited trace set. T4 replay and static compute substitution do not reproduce GPU jitter, contention, batching or remote-service queueing. Analytical MACs omit some operations and do not measure energy. Independent end-to-end deployment reproduction and team sign-off are not established by saved logs alone.
+\subsection{Cost: computation and latency}
+We also record what merging does for system cost. At block 6 the edge holds 51.7\% of parameters. Because merging removes only later work, the edge's share of counted MACs rises from 51.2\% at 196 tokens to 82.2\% at 49 as the cloud's work shrinks. These counts omit normalization, activations and the merging step itself.
+
+On the bandwidth-limited profile with T4 estimates, raw upload (with the cloud resizing the image) is faster than every token budget. Table~\ref{tab:vitlatency} shows the smallest budget: the 49-token split is faster than local inference but much slower than raw upload.
+\begin{table}[t]\centering\small
+\begin{tabular}{lr}\toprule ViT case & Median latency (ms)\\\midrule
+Raw upload (T4 estimate) & 32.92\\
+Split, 49 tokens (T4 estimate) & 85.42\\
+Local & 101.45\\\bottomrule\end{tabular}
+\caption{Packet-level testbed, bandwidth-limited profile.}\label{tab:vitlatency}\end{table}
+
+\subsection{Takeaway}
+Sending fewer tokens is not a substitute for depth: it reduces bytes, cloud work and fidelity, but not meaningfully the attacker's ability to identify the image. It does, however, give the edge an adjustable payload at a fixed split. Study 3 asks whether that adjustability is useful for meeting deadlines, with no claim of added privacy.
+
+\section{Study 3: Can Token Budgets Adapt to the Network?}
+When bandwidth varies, one fixed payload is either too large when the link is slow or needlessly lossy when it is fast. We test whether the edge can choose its token budget per request, and whether it should send more detail when the classifier is unsure.
+
+\subsection{Setup}
+We use the Study 2 model and token budgets $\{49,98,147,196\}$. Every request has a 100 ms deadline.
+
+\textbf{Policies.} We compare four \emph{fixed} budgets with two adaptive policies.
+\begin{itemize}
+\item \textbf{Bandwidth selection} picks the largest budget whose estimated edge, transfer and server time fits within 100 ms, or 49 if none fits. It starts at 98 until it has measurements. Throughput samples from body-arrival feedback are smoothed with an exponentially weighted moving average (weight 0.3), base latency is estimated as the minimum over 20 recent observations, and stage times are smoothed similarly. The link is measured, not given to the controller in advance. This is not a new congestion-control protocol.
+\item \textbf{Escalation} first applies bandwidth selection. If the maximum softmax probability is below 0.835 and fewer than 196 tokens were sent, it sends the same image again with all 196 tokens and uses the second prediction. Both bodies and both latencies count. The threshold is the largest value on a 0.005 grid for which mean bytes on TRAIN validation data do not exceed those of fixed-147; it is frozen before TEST. We resend the same image because CIFAR images are independent, so confidence on a previous image says little about the next.
+\end{itemize}
+\textbf{Network traces.} Experiments run on the packet-level testbed with T4 replay (Section 3.4). We use an 80 s synthetic step trace and a 70 s LTE uplink trace derived from Mahimahi's Verizon trace~\cite{netravali2015}, aggregated to one-second rates with disjoint calibration and test segments. Each trace has three repeats, starting at TEST indices 5000, 7000 and 9000, with policy order shuffled. Requests are sequential and runs last a fixed duration, so faster policies process more images than slower ones.
+
+\textbf{Hypotheses.} The recorded protocol states three:
+\begin{description}
+\item[H1] No fixed budget \emph{dominates} bandwidth selection (is at least as good on both accuracy and miss rate, and better on one), and bandwidth selection misses fewer deadlines than fixed-196.
+\item[H2] Escalation is more accurate than bandwidth selection.
+\item[H3] At comparable mean bytes, escalation is more accurate than fixed-147, with a paired interval above zero.
+\end{description}
+H1 and H2 are judged on point estimates. H3 is tested offline, with both policies evaluated on the same images. Amendments that made T4 replay the primary configuration and changed policy ordering are recorded in \path{misc/methodology/network_preregistration.md}.
+
+\textbf{Reporting.} The miss rate is the fraction of completed requests exceeding 100 ms. Because fewer requests complete while the link is slow, this can underweight slow periods. We therefore also report a secondary \emph{time-weighted} miss rate, added later and not preregistered: the share of request time spent in requests that miss the deadline.
+
+\subsection{Bandwidth selection reduces deadline misses}
+Table~\ref{tab:policy} and Figure~\ref{fig:policy} report all policies. The controller does adapt: on the step trace it sends 49 tokens for about 62\% of processed images and 196 for 28\%; on the LTE trace it sends 49 for 69\% and 98 for 31\%.
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Trace & Policy & Images & Acc. (\%) & Miss (\%) & \shortstack{Time\\miss (\%)} & Mean kB \\
+\midrule
+Step & Fixed 49 & 2546 & 82.17 & 19.4 & 28.98 & 19.2 \\
+ & Fixed 98 & 2226 & 86.16 & 35.27 & 50.26 & 38.02 \\
+ & Fixed 147 & 1920 & 87.14 & 32.66 & 51.96 & 56.83 \\
+ & Fixed 196 & 1702 & 87.07 & 58.81 & 75.3 & 75.65 \\
+ & Bandwidth & 2509 & 83.94 & 18.06 & 26.93 & 36.75 \\
+ & Escalation & 1832 & 86.84 & 28.6 & 53.81 & 57.02 \\
+LTE & Fixed 49 & 2375 & 82.36 & 9.52 & 12.76 & 19.2 \\
+ & Fixed 98 & 1943 & 85.85 & 52.55 & 60.88 & 38.02 \\
+ & Fixed 147 & 1564 & 86.76 & 78.71 & 85.3 & 56.83 \\
+ & Fixed 196 & 1278 & 86.85 & 98.12 & 98.88 & 75.65 \\
+ & Bandwidth & 2319 & 84.39 & 11.73 & 15.24 & 25.09 \\
+ & Escalation & 1515 & 86.27 & 37.89 & 61.35 & 46.87 \\
+\bottomrule
+\end{tabular}
+\caption{T4-replay results pooled over three repeats. Policies process different images. Time miss is the time-weighted miss rate. Mean kB (decimal) includes both transmissions for escalation.}\label{tab:policy}\end{table}
+On LTE, bandwidth selection misses 11.73\% of deadlines compared with 98.12\% for fixed-196, with 84.39\% rather than 86.85\% accuracy. H1 holds on both traces. This does not mean it is best on every measure: on LTE, fixed-49 misses less often (9.52\%) but is less accurate (82.36\%).
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/policy_step.png}\par
+\includegraphics[width=\columnwidth]{figures/policy_lte.png}
+\caption{Accuracy against deadline misses under T4 replay for the step (top) and LTE (bottom) traces. Points summarize different image subsets, so small differences warrant caution.}\label{fig:policy}\end{figure}
+
+\subsection{Escalation recovers accuracy but costs deadlines}
+Bandwidth selection gives up accuracy to be on time; escalation tries to win some back. On LTE it raises accuracy from 84.39\% to 86.27\%, but misses rise from 11.73\% to 37.89\% and mean transmission from 25.09 to 46.87 kB. The step trace shows the same direction of trade-off. H2 holds on both traces as a point estimate. Time-weighted LTE miss rates (98.88\% for fixed-196, 15.24\% for bandwidth selection and 61.35\% for escalation) preserve the ordering of these three, though the magnitudes differ.
+
+\subsection{At matched bytes, escalation shows no gain}
+H2 compares policies that send different amounts of data, so it cannot show whether confidence is a good way to allocate bytes. H3 addresses this on all 10,000 TEST images. Escalating from a 98-token base at threshold 0.835 gives 87.61\% accuracy at 56,126.1 mean bytes; fixed-147 gives 87.59\% at 56,832 bytes. The paired difference is 0.02 points (95\% interval $[-0.307,0.347]$; McNemar $p=0.952$). A 49-token base also shows no gain ($-0.11$ points, interval $[-0.45,0.23]$). H3 is not supported.
+
+\subsection{Takeaway}
+Choosing the budget from measured bandwidth is an effective way to trade accuracy for timeliness. Confidence-triggered resending adds accuracy by spending more data, but did not demonstrably beat a fixed budget of similar cost. Neither policy is a privacy mechanism. Every budget in Study 2 was 99.4--100\% identifiable, and an escalated image sends the full 196-token representation, so it exposes at least as much as that setting.
+
+\section{Discussion}
+\subsection{What should the edge send?}
+Table~\ref{tab:summary} collects the effect of each control. Among those tested, only moving the VGG split deep sharply reduced identification. Noise and token merging both lowered reconstruction fidelity to some degree, but we did not observe token merging preventing identification, and we did not measure re-identification for the noisy decoders. Adaptation changes timeliness and accuracy.
+\begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.24\columnwidth}p{.33\columnwidth}p{.34\columnwidth}@{}}\toprule
+Control (study) & Effect on exposure & Main cost or benefit\\\midrule
+Deeper VGG split (1) & Re-ID falls from 100\% to 0.6\% & 89\% of counted MACs on the edge\\
+FP16 instead of FP32 (1) & Not compared & Halves bytes; accuracy nearly unchanged\\
+Gaussian noise within budget (1) & SSIM falls by at most 0.06 & Up to about 1.7 points of accuracy\\
+Fewer ViT tokens (2) & SSIM 0.866 to 0.676; re-ID at least 99.4\% & Fewer bytes; up to 5.82 points of accuracy\\
+Run-time adaptation (3) & No privacy benefit claimed & Fewer deadline misses than large fixed budgets\\\bottomrule
+\end{tabular}
+\caption{Summary of findings for the tested attackers.}\label{tab:summary}\end{table}
+In practice, the decision turns on trust. If the cloud may see the image, raw upload is a strong default for CIFAR-sized inputs: it is small and, with a GPU cloud, fastest or essentially tied for fastest among the networked options we compare on the bandwidth-limited profile. If the cloud may not, the options supported by our data are to run locally, which transmits nothing, or to split very deep and accept both the edge computation and the residual uncertainty about stronger attacks. In either case, privacy should be judged with a well-trained attacker and an identification test, not with SSIM from a short training run.
+
+\subsection{Scope of the byte comparison}
+Token payloads exceed raw RGB here because $32\times32$ images are upsampled to $224\times224$. For a native $224\times224$ image, uncompressed uint8 RGB would be 150,528 bytes, making 196 tokens about half and 49 tokens about one eighth of raw. Token-based adaptation might then compare more favorably with upload on constrained links. We did not test native-resolution images or compressed uploads such as JPEG, so this remains a hypothesis. Likewise, which option is fastest depends on cloud speed, and we do not identify a universally best placement or token budget.
+
+\subsection{Limitations}
+\textbf{Privacy evaluation.} Each model is attacked with one decoder design, and each decoder is trained with one seed; the three noise seeds capture noise variation only. Re-identification uses a 512-image candidate set and pixel-space matching: a larger set would likely lower the rates, and a learned matcher could raise them. The VGG and ViT decoders differ in architecture, optimizer and data use, so their SSIM values cannot rank the privacy of the two architectures. Leakage other than image reconstruction is not measured, no differential-privacy guarantee follows, and we show no VGG reconstruction examples on TEST images. The joint information in an escalated request's two transmissions was not attacked directly.
+
+\textbf{Generality.} We use one dataset. The ViT is split only at block 6, whereas VGG is examined at five depths. Evaluating earlier and later ViT splits with equal decoder budgets is the natural next experiment, since the VGG results suggest that depth matters.
+
+\textbf{Systems evaluation.} The testbed runs on a single laptop with sequential requests, no cross traffic and few traces. T4 substitution and replay omit GPU jitter, contention, batching and remote queueing. The edge-speed analysis rescales measured times. MAC counts omit some operations and do not measure energy. The end-to-end deployment has not been independently reproduced.
+
+\textbf{Adaptive policies.} Policies in the trace runs process different numbers of images, and different images coincide with the same network conditions. Pooled Wilson intervals do not capture temporal correlation, overlap between repeats or run-to-run variation. The controllers optimize deadlines and data use, not privacy, and do not enforce the two-point accuracy budget: they may select 49 tokens. Softmax confidence was not shown to be calibrated.
 
 \section{Conclusion}
-What should the edge send? In our measurements, only one knob reduced what the cloud can learn: running nearly the whole network on the edge. VGG Pool 5 carries little beyond the predicted class, and identification collapses between Pools 3 and 4. Gaussian noise within a two-point budget barely moves reconstruction. Token merging changes bytes and pixel fidelity while leaving 99.4\% or more of ViT images identifiable. Bandwidth-aware adaptation trades accuracy for deadlines without changing exposure, and confidence-triggered resends show no gain at matched bytes. Splitting never wins on latency on an edge as fast as or slower than our testbed, so the choice is about trust. If the cloud is trusted, upload the image. If it is not, run deep or local and pay the latency, and judge privacy with a well-trained attacker and an identification test, not SSIM from a short training run.
+We asked what an edge device should send. In a convolutional network, depth substantially reduced reconstruction and identification, with Pool 5 revealing little beyond the predicted class to our attacker, while noise within the accuracy budget had a small effect. In a transformer split at its midpoint, merging tokens reduced bytes and fidelity but left at least 99.4\% of images identifiable. Those token budgets still proved useful for adaptation: bandwidth-aware selection traded a modest amount of accuracy for far fewer missed deadlines than always sending the full representation, although confidence-triggered resends showed no benefit at matched cost. In our network profiles, no VGG split was the fastest option on an edge as fast as or slower than ours. In these measurements, then, the case for splitting rests on withholding the image rather than on speed, and sending a representation instead of pixels is not by itself enough to withhold it.
 
 \section*{Artifacts and Reproduction}
-Code, frozen-setting results, source manifests, dashboard, and presentation are at \url{https://github.com/networks-for-ai-coms6998-hw/project-SplitNet}. The extension uses \path{src/splitnet/models/vit.py}, \path{src/splitnet/networking/policy.py}, \path{src/splitnet/networking/benchmark.py}, and \path{src/splitnet/networking/testbed/}. Frozen ViT classification, privacy and policy evidence is under \path{results/vit/}, \path{results/networking/}, and \path{results/compute/}. Tables and figures are included with the self-contained report source; numerical evidence is retained under \path{results/}. Robustness runs (attacker strength, controls, noise frontier, identification and crossover) are in \path{src/splitnet/experiments/robustness.py} and \path{src/splitnet/experiments/vit_robustness.py}, with outputs in \path{results/vgg/}, \path{results/vit/reconstruction/tokens_49/}, \path{results/comparison/} and \path{results/networking/edge_crossover/}. Exact core commands and weight provenance are in \path{misc/guides/setup.md}; correction provenance is in \path{results/vgg/main/control_correction.json}. Code/results checks require no model weights. Inference requires the original classifier and frozen decoder files, which are intentionally excluded from Git. AI assistance and verified contribution history are documented in \path{misc/}.
+Code, frozen-setting results, source manifests, dashboard and presentation are at \url{https://github.com/networks-for-ai-coms6998-hw/project-SplitNet}. The ViT model and networking code are in \path{src/splitnet/models/vit.py}, \path{src/splitnet/networking/policy.py}, \path{src/splitnet/networking/benchmark.py} and \path{src/splitnet/networking/testbed/}. Classification, privacy and policy evidence is under \path{results/vit/}, \path{results/networking/} and \path{results/compute/}. Robustness experiments (attacker strength, baselines, noise frontier, identification and edge-speed crossover) are in \path{src/splitnet/experiments/robustness.py} and \path{src/splitnet/experiments/vit_robustness.py}, with outputs in \path{results/vgg/}, \path{results/vit/reconstruction/tokens_49/}, \path{results/comparison/} and \path{results/networking/edge_crossover/}. Setup commands and weight provenance are in \path{misc/guides/setup.md}. An earlier version of the global-mean baseline was computed from the evaluated TEST images; the correction to a TRAIN-only mean, with the original values, is recorded in \path{results/vgg/main/control_correction.json}. Code and result checks require no model weights. Inference requires the original classifier and frozen decoder files, which are intentionally excluded from Git. AI assistance and verified contribution history are documented in \path{misc/}.
 
-\bibliographystyle{plain}
-\bibliography{references}
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{bolya2023} D. Bolya, C.-Y. Fu, X. Dai, P. Zhang, C. Feichtenhofer, and J. Hoffman. Token merging: Your ViT but faster. In \emph{ICLR}, 2023.
+\bibitem{he2019} Z. He, T. Zhang, and R. B. Lee. Model inversion attacks against collaborative inference. In \emph{Proceedings of ACSAC}, pages 148--162, 2019.
+\bibitem{kang2017} Y. Kang, J. Hauswald, C. Gao, A. Rovinski, T. Mudge, J. Mars, and L. Tang. Neurosurgeon: Collaborative intelligence between the cloud and mobile edge. In \emph{Proceedings of ASPLOS}, pages 615--629, 2017.
+\bibitem{mireshghallah2020} F. Mireshghallah, M. Taram, P. Ramrakhyani, A. Jalali, D. Tullsen, and H. Esmaeilzadeh. Shredder: Learning noise distributions to protect inference privacy. In \emph{Proceedings of ASPLOS}, 2020.
+\bibitem{netravali2015} R. Netravali, A. Sivaraman, S. Das, A. Goyal, K. Winstein, J. Mickens, and H. Balakrishnan. Mahimahi: Accurate record-and-replay for HTTP. In \emph{USENIX ATC}, pages 417--429, 2015.
+\bibitem{phan} H. Phan. PyTorch\_CIFAR10: Pretrained models on CIFAR-10. \url{https://github.com/huyvnphan/PyTorch_CIFAR10}. Accessed November 23, 2026.
+\bibitem{touvron2021} H. Touvron, M. Cord, M. Douze, F. Massa, A. Sablayrolles, and H. J\'egou. Training data-efficient image transformers and distillation through attention. In \emph{ICML}, pages 10347--10357, 2021.
+\bibitem{wang2004} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE Transactions on Image Processing}, 13(4):600--612, 2004.
+\bibitem{wu2026} J. Wu, Z. Ren, J. Zhong, L. Liu, and X. Zhang. Artic: AI-oriented real-time communication for MLLM video assistant. arXiv:2602.12641, 2026.
+\end{thebibliography}
+\endgroup
 \end{document}
